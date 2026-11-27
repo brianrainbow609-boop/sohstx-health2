@@ -4,7 +4,9 @@ wrangler.jsonc
 .wrangler/
 node_modules/
 README.md
-
 server/
 .dev.vars*
 .env*
+.gitignore
+.assetsignore
+POSTHOG-INTEGRATION.md
