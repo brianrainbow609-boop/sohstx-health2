@@ -12,8 +12,10 @@ function redirect(to,cookie){const headers={...privacy,Location:to};if(cookie)he
 async function publicAsset(req,env,path){
  const response=await env.ASSETS.fetch(req);
  if(req.method!=='GET'||!response.ok||!isAnalyticsEligiblePath(path)||!response.headers.get('Content-Type')?.toLowerCase().includes('text/html'))return response;
- const html=await response.text();
- const transformed=injectAnalyticsHtml(html,{token:env.POSTHOG_PROJECT_TOKEN||'',host:env.POSTHOG_API_HOST||''});
+ const token=env.POSTHOG_PROJECT_TOKEN,host=env.POSTHOG_API_HOST;
+ if(!token||!host)return response;
+ const html=await response.clone().text();
+ const transformed=injectAnalyticsHtml(html,{token,host});
  if(transformed===html)return response;
  const headers=new Headers(response.headers);
  headers.delete('Content-Length');headers.delete('Content-Encoding');headers.delete('ETag');
