@@ -29,11 +29,11 @@
     const events = pendingEvents.splice(0);
     for (const item of events) capture(item.event, item.properties, item.options);
   }
+  const gameSlugs = new Set(["tloves-city-builder","tempest-delver","tempest-chess","island","robert","pinball","tireshop","night-shift","tire-shots-rival","hectors-pool-hall"]);
   function gameSlug(path) {
     const parts = String(path || '').split('/').filter(Boolean);
     const first = (parts[0] || '').toLowerCase() === 'games' ? (parts[1] || '') : (parts[0] || '');
-    const allowed = ['token','$lib','$lib_version','$insert_id','$time','distinct_id','$device_id','$session_id','$window_id','$current_url','$pathname','product_area','game_slug','entry_source','game_mode','start_type','action_id','page_path','error_type','source_path','line'];
-    return allowed.find(x => x.toLowerCase() === first.toLowerCase()) || 'unknown';
+    return gameSlugs.has(first.toLowerCase()) ? first.toLowerCase() : null;
   }
   function captureNavigationEntry() {
     if (!document.referrer) return;
@@ -41,11 +41,13 @@
       const source = new URL(document.referrer);
       if (source.origin !== location.origin) return;
       const from = source.pathname.toLowerCase();
-      const current = pagePath().toLowerCase();
-      if (current.endsWith('/install.html')) {
-        capture('sohstx_game_install_open', { game_slug: gameSlug(pagePath()), entry_source: from.startsWith('/games/') ? 'game_hub' : 'internal' });
+      const current = pagePath().toLowerCase().replace(/\/$/, '');
+      const slug = gameSlug(current);
+      if (!slug) return;
+      if (/\/install(?:\.html)?$/.test(current)) {
+        capture('sohstx_game_install_open', { game_slug: slug, entry_source: (from === '/games' || from === '/games/') ? 'game_hub' : 'internal' });
       } else if ((from === '/games/' || from === '/games') && current !== '/games/' && current !== '/games') {
-        capture('sohstx_game_open', { game_slug: gameSlug(pagePath()) });
+        capture('sohstx_game_open', { game_slug: slug });
       }
     } catch {}
   }
@@ -156,13 +158,15 @@
   function onInteraction(event) {
     const target = event.target instanceof Element ? event.target : null;
     if (!target || target.closest('#sohstx-analytics-consent, #sohstx-analytics-privacy')) return;
+    const slug = gameSlug(pagePath());
+    if (!slug) return;
     const mode = target.closest('button[data-mode]');
     if (mode) {
-      capture('sohstx_game_mode_selected', { game_slug: gameSlug(pagePath()), game_mode: String(mode.dataset.mode || '').slice(0, 32) });
-      capture('sohstx_game_started', { game_slug: gameSlug(pagePath()), start_type: 'mode_selected' });
+      capture('sohstx_game_mode_selected', { game_slug: slug, game_mode: String(mode.dataset.mode || '').slice(0, 32) });
+      capture('sohstx_game_started', { game_slug: slug, start_type: 'mode_selected' });
     }
     const start = target.closest('button#start, button#launch, button#start-game, button#pause[data-running="false"], button[data-analytics-event="game_start"]');
-    if (start) capture('sohstx_game_started', { game_slug: gameSlug(pagePath()), action_id: String(start.id || 'start').slice(0, 32) });
+    if (start) capture('sohstx_game_started', { game_slug: slug, action_id: String(start.id || 'start').slice(0, 32) });
   }
   function safeErrorType(value) {
     const name = typeof value === 'string' ? value : value?.name;
