@@ -1,24 +1,133 @@
-async function renderLibrary() {
-  const cards = document.querySelector('#cards');
-  const response = await fetch('/games/catalog.json', { cache: 'no-store' });
-  if (!response.ok) throw new Error('Catalog unavailable');
-  const games = await response.json();
-  const template = document.createElement('template');
-  template.innerHTML = '<article><div class="cover"><img alt=""><span></span></div><div class="copy"><h3></h3><p></p><div class="actions"><a class="primary">▶ &nbsp;Play</a><a class="secondary">Install</a></div></div></article>';
-  for (const game of games) {
-    const card = template.content.cloneNode(true);
-    card.querySelector('img').src = '/games/art/' + game.art + '.webp';
-    card.querySelector('.cover span').textContent = game.genre;
-    card.querySelector('h3').textContent = game.title;
-    card.querySelector('p').textContent = game.description;
-    for (const link of card.querySelectorAll('a')) {
-      const install = link.classList.contains('secondary');
-      link.href = install ? (game.installUrl || '/' + game.dir + '/install.html') : '/' + game.dir + '/';
-      link.setAttribute('aria-label', (install ? 'Install ' : 'Play ') + game.title);
-    }
-    cards.append(card);
+const cards = document.querySelector('#cards');
+const count = document.querySelector('#count');
+const categoryNav = document.querySelector('#game-genres');
+const viewNav = document.querySelector('#game-views');
+const planned = document.querySelector('#game-planned');
+const genreNames = {
+  simulation: 'Simulation', adventure: 'Adventure', strategy: 'Strategy',
+  arcade: 'Arcade', action: 'Action', fighting: 'Fighting', sports: 'Sports'
+};
+const filters = { featured: 'Featured', recent: 'Recently opened', favorites: 'Favorites' };
+const storageKey = 'sohstx-game-library-v1';
+
+function readLibrary() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(storageKey));
+    return {
+      favorites: new Set(Array.isArray(saved?.favorites) ? saved.favorites : []),
+      recent: Array.isArray(saved?.recent) ? saved.recent : []
+    };
+  } catch {
+    return { favorites: new Set(), recent: [] };
   }
-  document.querySelector('#count').textContent = games.length + ' games';
 }
-renderLibrary().catch(() => document.querySelector('#cards').textContent = 'The game library could not load. Refresh to try again.');
-document.querySelector('a[href="#install"]').addEventListener('click', () => document.querySelector('#install').open = true);
+
+const local = readLibrary();
+
+function saveLibrary() {
+  try {
+    localStorage.setItem(storageKey, JSON.stringify({ favorites: [...local.favorites], recent: local.recent }));
+  } catch {
+    // Use the in-memory selection when browser storage is unavailable.
+  }
+}
+
+function createFilter(label, query = '') {
+  const link = document.createElement('a');
+  link.className = 'game-filter';
+  link.href = '/games/' + query + '#library';
+  link.textContent = label;
+  return link;
+}
+
+function addFilters() {
+  categoryNav.append(createFilter('All genres'));
+  for (const [id, label] of Object.entries(genreNames)) categoryNav.append(createFilter(label, '?genre=' + id));
+  viewNav.append(createFilter('All games'));
+  for (const [id, label] of Object.entries(filters)) viewNav.append(createFilter(label, '?view=' + id));
+}
+
+function makeGameCard(game, render) {
+  const template = document.createElement('template');
+  template.innerHTML = '<article><div class="cover"><img alt="" loading="lazy"><span></span></div><div class="copy"><h3></h3><p></p><div class="actions"><a class="primary">Play</a><a class="secondary">Install</a><button type="button" class="game-favorite">Favorite</button></div></div></article>';
+  const card = template.content.firstElementChild;
+  card.querySelector('img').src = '/games/art/' + game.art + '.webp';
+  card.querySelector('.cover span').textContent = game.genre;
+  card.querySelector('h3').textContent = game.title;
+  card.querySelector('p').textContent = game.description;
+  const play = card.querySelector('.primary');
+  play.href = '/' + game.dir + '/';
+  play.setAttribute('aria-label', 'Play ' + game.title);
+  play.addEventListener('click', () => {
+    local.recent = [game.dir, ...local.recent.filter(dir => dir !== game.dir)].slice(0, 10);
+    saveLibrary();
+  });
+  const install = card.querySelector('.secondary');
+  install.href = game.installUrl || '/' + game.dir + '/install.html';
+  install.setAttribute('aria-label', 'Install ' + game.title);
+  const favorite = card.querySelector('.game-favorite');
+  favorite.setAttribute('aria-label', 'Favorite ' + game.title);
+  favorite.setAttribute('aria-pressed', String(local.favorites.has(game.dir)));
+  favorite.addEventListener('click', () => {
+    if (local.favorites.has(game.dir)) local.favorites.delete(game.dir);
+    else local.favorites.add(game.dir);
+    saveLibrary();
+    if (new URLSearchParams(location.search).get('view') === 'favorites' && !local.favorites.has(game.dir)) {
+      card.remove();
+      const remaining = cards.querySelectorAll('article').length;
+      count.textContent = remaining + (remaining === 1 ? ' game' : ' games');
+      if (remaining === 0) render();
+      viewNav.querySelector('[aria-current="page"]')?.focus();
+      return;
+    }
+    favorite.setAttribute('aria-pressed', String(local.favorites.has(game.dir)));
+  });
+  return card;
+}
+
+async function renderLibrary() {
+  const [catalogResponse, plannedResponse] = await Promise.all([
+    fetch('/games/catalog.json', { cache: 'no-store' }),
+    fetch('/games/planned.json', { cache: 'no-store' }).catch(() => null)
+  ]);
+  if (!catalogResponse.ok) throw new Error('Catalog unavailable');
+  const games = await catalogResponse.json();
+  addFilters();
+  const params = new URLSearchParams(location.search);
+  const genre = Object.hasOwn(genreNames, params.get('genre')) ? params.get('genre') : '';
+  const view = Object.hasOwn(filters, params.get('view')) ? params.get('view') : '';
+  for (const nav of [categoryNav, viewNav]) {
+    const current = Array.from(nav.querySelectorAll('a')).find(link => new URL(link.href).search === (nav === categoryNav && genre ? '?genre=' + genre : nav === viewNav && view ? '?view=' + view : ''));
+    current?.setAttribute('aria-current', 'page');
+  }
+  function render() {
+    let visible = genre ? games.filter(game => game.category === genre) : games;
+    if (view === 'recent') {
+      const byDir = new Map(visible.map(game => [game.dir, game]));
+      visible = local.recent.map(dir => byDir.get(dir)).filter(Boolean);
+    } else if (view === 'favorites') {
+      visible = visible.filter(game => local.favorites.has(game.dir));
+    } else if (view === 'featured') {
+      visible = visible.filter(game => game.featured);
+    }
+    cards.replaceChildren(...visible.map(game => makeGameCard(game, render)));
+    count.textContent = visible.length + (visible.length === 1 ? ' game' : ' games');
+    if (visible.length === 0) {
+      const empty = document.createElement('p');
+      empty.textContent = view === 'recent' ? 'Open a game to see it here.' : view === 'favorites' ? 'Favorite a game to see it here.' : 'No games in this view.';
+      cards.append(empty);
+    }
+  }
+  render();
+  if (plannedResponse?.ok) {
+    const titles = await plannedResponse.json();
+    for (const title of titles) {
+      const item = document.createElement('li');
+      item.textContent = title;
+      planned.querySelector('ul').append(item);
+    }
+    planned.hidden = titles.length === 0;
+  }
+}
+renderLibrary().catch(() => { if (!cards.firstElementChild) cards.textContent = 'The game library could not load. Refresh to try again.'; });
+document.querySelector('a[href="#install"]').addEventListener('click', () => { document.querySelector('#install').open = true; });

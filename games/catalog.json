@@ -4,63 +4,74 @@
     "title": "TLoves City Builder",
     "genre": "City building · Survival",
     "art": "tloves-city-builder",
-    "description": "Lead the red-glove hero and his crew as they farm, claim land and raise watchtowers. Hold the town against mythical raiders and the Tire Demon."
+    "description": "Lead the red-glove hero and his crew as they farm, claim land and raise watchtowers. Hold the town against mythical raiders and the Tire Demon.",
+    "category": "simulation"
   },
   {
     "dir": "games/tempest-delver",
     "title": "Tempest Delver",
     "genre": "Dungeon roguelite",
     "art": "tempest-delver",
-    "description": "Guide Rimuru through Jura’s caverns and castle strongholds. Absorb monsters, trade magic gems and evolve between expeditions."
+    "description": "Guide Rimuru through Jura’s caverns and castle strongholds. Absorb monsters, trade magic gems and evolve between expeditions.",
+    "category": "adventure"
   },
   {
     "dir": "games/tempest-chess",
     "title": "Tempest Chess",
     "genre": "Fantasy chess",
     "art": "tempest-chess-anime",
-    "description": "Take the white pieces in Rimuru’s war council. Challenge Gobta, Benimaru, or Raphael and change difficulty during the match."
+    "description": "Take the white pieces in Rimuru’s war council. Challenge Gobta, Benimaru, or Raphael and change difficulty during the match.",
+    "category": "strategy",
+    "featured": true
   },
   {
     "dir": "island",
     "title": "Driftwood Isle",
     "genre": "Island survival sim",
     "art": "island",
-    "description": "Watch the crew build a life together. Call rain, bloom, heat or gales across the island and see who thrives."
+    "description": "Watch the crew build a life together. Call rain, bloom, heat or gales across the island and see who thrives.",
+    "category": "simulation"
   },
   {
     "dir": "Robert",
     "title": "That Time I Got Reincarnated as Bobert",
     "genre": "Shop RPG",
     "art": "robert",
-    "description": "Clock in as Bobert, build your crew, and upgrade your impact wrench one shift at a time."
+    "description": "Clock in as Bobert, build your crew, and upgrade your impact wrench one shift at a time.",
+    "category": "adventure"
   },
   {
     "dir": "pinball",
     "title": "SohStx Pinball",
     "genre": "Pinball",
     "art": "pinball",
-    "description": "Drop the Tempest seals and shoot the dragon chute to unleash Veldora multiball."
+    "description": "Drop the Tempest seals and shoot the dragon chute to unleash Veldora multiball.",
+    "category": "arcade"
   },
   {
     "dir": "TireShop",
     "title": "Retread Rampage",
     "genre": "First-person shooter",
     "art": "rampage",
-    "description": "Clear the bays of rogue tire monsters with your tire iron and impact wrench in this Doom 95–style shooter."
+    "description": "Clear the bays of rogue tire monsters with your tire iron and impact wrench in this Doom 95–style shooter.",
+    "category": "action"
   },
   {
     "dir": "night-shift",
     "title": "Bobert: Night Shift",
     "genre": "Run and gun",
     "art": "night",
-    "description": "Jump the service pits, fight your way through the shop, and take on Big Lug."
+    "description": "Jump the service pits, fight your way through the shop, and take on Big Lug.",
+    "category": "action"
   },
   {
     "dir": "tire-shots-rival",
     "title": "Tire Shop Rivals",
     "genre": "Boxing upgrade simulator",
     "art": "tire-shop-rivals",
-    "description": "Put Erasmo and Hector head to head or pick from 43 fighters. Win rounds and upgrade your power, speed, and accuracy."
+    "description": "Put Erasmo and Hector head to head or pick from 43 fighters. Win rounds and upgrade your power, speed, and accuracy.",
+    "category": "fighting",
+    "featured": true
   },
   {
     "dir": "games/hectors-pool-hall",
@@ -68,6 +79,8 @@
     "genre": "Pool hall simulator",
     "art": "hectors-pool-hall",
     "installUrl": "/games/hectors-pool-hall/install",
-    "description": "Join Hector at the hall. Pick 8-ball, 9-ball, 10-ball, straight pool, cutthroat or practice, then challenge familiar faces across six difficulty levels."
+    "description": "Join Hector at the hall. Pick 8-ball, 9-ball, 10-ball, straight pool, cutthroat or practice, then challenge familiar faces across six difficulty levels.",
+    "category": "sports",
+    "featured": true
   }
 ]
