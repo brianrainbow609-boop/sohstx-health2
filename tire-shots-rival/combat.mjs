@@ -38,17 +38,21 @@ export function cooldown(speed) {
   return Math.max(120, 700 - speed * 55);
 }
 
+export function advanceRound(progress) {
+  progress.round = Math.min(limits.round, progress.round + 1);
+}
+
 export function resolvePunch(progress, fight, now, roll = Math.random) {
   if (fight.result || now < fight.readyAt) return null;
   fight.readyAt = now + cooldown(progress.speed);
   const damage = roll() < Math.min(0.98, 0.58 + progress.accuracy * 0.05)
     ? Math.min(fight.opponentHealth, 5 + progress.strength * 2 + Math.floor(roll() * 5)) : 0;
   fight.opponentHealth -= damage;
-  if (damage) progress.points += 2;
+  if (damage) progress.points = Math.min(limits.points, progress.points + 2);
   if (!fight.opponentHealth) {
     fight.result = 'win';
-    progress.points += 15;
-    progress.wins++;
+    progress.points = Math.min(limits.points, progress.points + 15);
+    progress.wins = Math.min(limits.wins, progress.wins + 1);
     return { damage, counter: 0 };
   }
 
@@ -56,14 +60,21 @@ export function resolvePunch(progress, fight, now, roll = Math.random) {
   const chance = Math.min(0.95, 0.6 + (opponent.accuracy - 1) * 0.025 + (opponent.speed - 1) * 0.015);
   const counter = roll() < chance ? Math.min(fight.health, 3 + Math.floor(roll() * 7) + (opponent.strength - 1) * 2) : 0;
   fight.health -= counter;
-  if (!fight.health) { fight.result = 'loss'; progress.losses = (progress.losses ?? 0) + 1; }
+  if (!fight.health) {
+    fight.result = 'loss';
+    progress.losses = Math.min(limits.losses, (progress.losses ?? 0) + 1);
+  }
   return { damage, counter };
 }
 
+export function upgradeCost(progress, stat) {
+  if (!stats.includes(stat) || progress[stat] >= limits[stat]) return null;
+  return progress[stat] * 5;
+}
+
 export function upgrade(progress, stat) {
-  if (!stats.includes(stat)) return false;
-  const cost = progress[stat] * 5;
-  if (progress.points < cost) return false;
+  const cost = upgradeCost(progress, stat);
+  if (cost === null || progress.points < cost) return false;
   progress.points -= cost;
   progress[stat]++;
   return true;

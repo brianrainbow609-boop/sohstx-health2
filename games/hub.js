@@ -18,11 +18,11 @@ function readLibrary() {
       recent: Array.isArray(saved?.recent) ? saved.recent : []
     };
   } catch {
-    return { favorites: new Set(), recent: [] };
+    return null;
   }
 }
 
-const local = readLibrary();
+let local = readLibrary() ?? { favorites: new Set(), recent: [] };
 
 function saveLibrary() {
   try {
@@ -32,19 +32,27 @@ function saveLibrary() {
   }
 }
 
-function createFilter(label, query = '') {
+function createFilter(label, genre, view, current) {
   const link = document.createElement('a');
+  const query = new URLSearchParams();
+  if (genre) query.set('genre', genre);
+  if (view) query.set('view', view);
   link.className = 'game-filter';
-  link.href = '/games/' + query + '#library';
+  link.href = '/games/' + (query.size ? '?' + query : '') + '#library';
   link.textContent = label;
+  if (current) link.setAttribute('aria-current', 'page');
   return link;
 }
 
-function addFilters() {
-  categoryNav.append(createFilter('All genres'));
-  for (const [id, label] of Object.entries(genreNames)) categoryNav.append(createFilter(label, '?genre=' + id));
-  viewNav.append(createFilter('All games'));
-  for (const [id, label] of Object.entries(filters)) viewNav.append(createFilter(label, '?view=' + id));
+function addFilters(genre, view) {
+  categoryNav.append(createFilter('All genres', '', view, !genre));
+  for (const [id, label] of Object.entries(genreNames)) {
+    categoryNav.append(createFilter(label, id, view, genre === id));
+  }
+  viewNav.append(createFilter('All games', genre, '', !view));
+  for (const [id, label] of Object.entries(filters)) {
+    viewNav.append(createFilter(label, genre, id, view === id));
+  }
 }
 
 function makeGameCard(game, render) {
@@ -59,6 +67,7 @@ function makeGameCard(game, render) {
   play.href = '/' + game.dir + '/';
   play.setAttribute('aria-label', 'Play ' + game.title);
   play.addEventListener('click', () => {
+    local = readLibrary() ?? local;
     local.recent = [game.dir, ...local.recent.filter(dir => dir !== game.dir)].slice(0, 10);
     saveLibrary();
   });
@@ -69,7 +78,9 @@ function makeGameCard(game, render) {
   favorite.setAttribute('aria-label', 'Favorite ' + game.title);
   favorite.setAttribute('aria-pressed', String(local.favorites.has(game.dir)));
   favorite.addEventListener('click', () => {
-    if (local.favorites.has(game.dir)) local.favorites.delete(game.dir);
+    const wasFavorite = favorite.getAttribute('aria-pressed') === 'true';
+    local = readLibrary() ?? local;
+    if (wasFavorite) local.favorites.delete(game.dir);
     else local.favorites.add(game.dir);
     saveLibrary();
     if (new URLSearchParams(location.search).get('view') === 'favorites' && !local.favorites.has(game.dir)) {
@@ -86,20 +97,15 @@ function makeGameCard(game, render) {
 }
 
 async function renderLibrary() {
-  const [catalogResponse, plannedResponse] = await Promise.all([
-    fetch('/games/catalog.json', { cache: 'no-store' }),
-    fetch('/games/planned.json', { cache: 'no-store' }).catch(() => null)
-  ]);
+  const catalogRequest = fetch('/games/catalog.json', { cache: 'no-store' });
+  const plannedRequest = fetch('/games/planned.json', { cache: 'no-store' }).catch(() => null);
+  const catalogResponse = await catalogRequest;
   if (!catalogResponse.ok) throw new Error('Catalog unavailable');
   const games = await catalogResponse.json();
-  addFilters();
   const params = new URLSearchParams(location.search);
   const genre = Object.hasOwn(genreNames, params.get('genre')) ? params.get('genre') : '';
   const view = Object.hasOwn(filters, params.get('view')) ? params.get('view') : '';
-  for (const nav of [categoryNav, viewNav]) {
-    const current = Array.from(nav.querySelectorAll('a')).find(link => new URL(link.href).search === (nav === categoryNav && genre ? '?genre=' + genre : nav === viewNav && view ? '?view=' + view : ''));
-    current?.setAttribute('aria-current', 'page');
-  }
+  addFilters(genre, view);
   function render() {
     let visible = genre ? games.filter(game => game.category === genre) : games;
     if (view === 'recent') {
@@ -119,6 +125,7 @@ async function renderLibrary() {
     }
   }
   render();
+  const plannedResponse = await plannedRequest;
   if (plannedResponse?.ok) {
     const titles = await plannedResponse.json();
     for (const title of titles) {

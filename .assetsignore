@@ -5,9 +5,12 @@ wrangler.jsonc
 node_modules/
 README.md
 server/
+games/hub.test.mjs
 .dev.vars*
 .env*
 .gitignore
 .assetsignore
 POSTHOG-INTEGRATION.md
 .git
+
+health/modules/*.test.mjs
