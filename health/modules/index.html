@@ -1,0 +1,50 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>SohStx Health Module</title>
+<link rel="stylesheet" href="/portal.css">
+<link rel="stylesheet" href="/sohstx-brand.css">
+<link rel="stylesheet" href="/apps/hub.css">
+<script type="module" src="./ui.mjs"></script><script type="module" src="./pwa.mjs"></script>
+</head>
+<body class="sohstx-portal">
+<nav class="sohstx-brandbar" aria-label="SohStx navigation">
+<a class="soh-name" href="/">[ <b>SOH/STX</b> ]</a>
+<div class="soh-links">
+<a href="/">Home</a>
+<a href="/health/">Health</a>
+<a href="/personal.html">Personal</a>
+<a href="/clinical/">Clinical</a>
+</div>
+<span class="soh-end">ETX</span>
+</nav>
+<main class="app-hub">
+<header class="intro">
+<h1 id="title">Health Module</h1><button id="install-app" type="button" hidden>Install app</button>
+<p>Personal tracking. Not a diagnostic tool.</p>
+<p>Records stay in this browser. They are not encrypted by this app.
+Avoid shared devices and keep exported files private.</p>
+</header>
+<form id="entry" class="utility-card">
+<label>Date and time
+<input id="date" type="datetime-local" required>
+</label>
+<div id="fields" class="tool-fields"></div>
+<label>Notes
+<textarea id="notes" maxlength="2000"></textarea>
+</label>
+<div class="extra-actions">
+<button id="save" type="submit">Save record</button>
+<button id="export" type="button">Export records</button><button id="import" type="button">Import backup</button><input id="import-file" type="file" accept=".json,application/json" hidden>
+</div>
+</form>
+<p id="status" role="status" aria-live="polite"></p>
+<h2>History</h2>
+<p id="count"></p>
+<section id="records" class="utility-grid"></section>
+</main>
+</body>
+</html>

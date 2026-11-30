@@ -6,7 +6,7 @@ test('public landing and games routes are eligible',()=>{
  for(const path of ['/','/games/','/games/catalog.json','/games/hectors-pool-hall/','/Robert/','/pinball/','/TireShop/install.html','/island/','/night-shift/','/tire-shots-rival/'])assert.equal(isAnalyticsEligiblePath(path),true,path);
 });
 test('health, vault, development and unrelated routes are excluded',()=>{
- for(const path of ['/apps/','/apps/index.html','/personal.html','/clinical.html','/clinical/','/vault/','/development/','/development/unlock','/api/','/health/','/superetx/','/sprites/'])assert.equal(isAnalyticsEligiblePath(path),false,path);
+ for(const path of ['/apps/','/apps/index.html','/personal.html','/clinical.html','/clinical/','/vault/','/development/','/development/unlock','/api/','/health/','/health/modules/','/superetx/','/sprites/'])assert.equal(isAnalyticsEligiblePath(path),false,path);
 });
 test('route matching is case-insensitive and bounded',()=>{
  assert.equal(isAnalyticsEligiblePath('/ROBERT/'),true);

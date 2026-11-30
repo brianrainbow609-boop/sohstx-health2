@@ -1,0 +1,22 @@
+{
+  "id": "/health/modules/?module=sleep",
+  "name": "SohStx Health Sleep",
+  "short_name": "Sleep",
+  "start_url": "/health/modules/?module=sleep",
+  "scope": "/health/modules/",
+  "display": "standalone",
+  "background_color": "#111111",
+  "theme_color": "#111111",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
