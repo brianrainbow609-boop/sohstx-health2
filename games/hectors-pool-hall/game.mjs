@@ -12,11 +12,12 @@ const modeNames={
  'straight-pool':'Straight Pool',cutthroat:'Cutthroat',practice:'Practice'
 };
 let mode='8-ball',balls=[],aim=null,turn='player',shooter='player',pocketedThisShot=[],score={player:0,computer:0},difficulty=1,aiPending=false,firstContact=null,ballInHandFor=null,groups={player:null,computer:null},lowestBallAtStart=null;
-const power=$('power');
+const power=$('power'),calledPocket=$('called-pocket');
+let calledPocketAtStart=null;
 let rackGeneration=0;
 
 function setStatus(value){status.textContent=value}
-function setTurn(){turnLabel.textContent=turn==='over'?'Rack complete':mode==='practice'?'Practice':turn==='player'?'Your shot':turn==='computer2'?'Opponent 2 shooting':turn==='computer'?'Opponent shooting':'Balls moving'}
+function setTurn(){calledPocket.disabled=turn!=='player';turnLabel.textContent=turn==='over'?'Rack complete':mode==='practice'?'Practice':turn==='player'?'Your shot':turn==='computer2'?'Opponent 2 shooting':turn==='computer'?'Opponent shooting':'Balls moving'}
 function canvasPoint(event){
  const rect=canvas.getBoundingClientRect();
  return {x:(event.clientX-rect.left)*canvas.width/rect.width,y:(event.clientY-rect.top)*canvas.height/rect.height};
@@ -108,7 +109,7 @@ function finishShot(){
  if(mode==='9-ball'||mode==='10-ball'){
   const result=resolveRotationShot({
    mode,shooter,firstContact,pocketed:pocketedThisShot,
-   lowestBallAtStart,balls,calledPocket:Number($('called-pocket').value)
+   lowestBallAtStart,balls,calledPocket:calledPocketAtStart
   });
   score[shooter]+=result.score;
   if(result.respotted!==null)respotBall(balls,result.respotted);
@@ -167,6 +168,7 @@ function finishShot(){
  if(cuePocketed){
   const cue=balls.find(b=>b.number===0);cue.active=true;cue.x=250;cue.y=280;cue.vx=cue.vy=0;
   if(mode==='practice'){
+   score.player+=objectPockets.length;
    setStatus('Scratch. Cue ball reset; practice continues.');turn='player';
   }else{
    setStatus((shooter==='player'?'Scratch. Opponent':'Opponent scratched. Your')+' turn.');
@@ -194,7 +196,7 @@ function scheduleAI(){
   const shot=chooseShot(balls,difficulty,Math.random,aiEligibleNumbers(),{ballInHand:ballInHandFor===turn});
   if(!shot||!shoot(balls,shot,shot.power)){turn='player';setTurn();return;}
   shooter=turn;pocketedThisShot=[];firstContact=null;ballInHandFor=null;
-  if(mode==='10-ball')$('called-pocket').value=String(shot.pocketIndex);
+  if(mode==='10-ball'){calledPocketAtStart=shot.pocketIndex;calledPocket.value=String(shot.pocketIndex);}
   turn='rolling';setStatus($('opponent').selectedOptions[0].textContent+' is shooting…');setTurn();
  },650);
 }
@@ -211,7 +213,7 @@ canvas.addEventListener('pointermove',event=>{if(aim)aim=canvasPoint(event)});
 canvas.addEventListener('pointerup',event=>{
  if(!aim)return;
  const p=canvasPoint(event);aim=null;shooter='player';pocketedThisShot=[];firstContact=null;lowestBallAtStart=getLowestBall();
- if(shoot(balls,p,Number(power.value)/100)){turn='rolling';setStatus('Shot taken.');setTurn();}
+ if(shoot(balls,p,Number(power.value)/100)){calledPocketAtStart=Number(calledPocket.value);turn='rolling';setStatus('Shot taken.');setTurn();}
 });
 canvas.addEventListener('pointercancel',()=>{aim=null});
 $('power').addEventListener('input',()=>{$('power-value').textContent=power.value+'%'});

@@ -1,4 +1,4 @@
-const CACHE='sohstx-hectors-pool-hall-v8';
+const CACHE='sohstx-hectors-pool-hall-v9';
 const FILES=['/sohstx-brand.css','./','./index.html','./install.html','./style.css','./game.mjs','./pool.mjs','./opponent.mjs','./rules.mjs','./arcade-rules.mjs','/games/install.js','./manifest.webmanifest','./icon-192.png','./icon-512.png','./assets/hector-idle.png','./assets/erasmo-idle.png','/games/shared/controls.css'];
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(FILES))));
 self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('sohstx-hectors-pool-hall-')&&k!==CACHE).map(k=>caches.delete(k))))));
