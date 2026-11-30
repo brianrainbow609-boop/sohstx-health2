@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1524">
+  <title>SohStx Hockey — Bev vs. London</title>
+  <link rel="icon" href="icon-192.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="/games/shared/controls.css">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="game.mjs"></script>
+</head>
+<body>
+  <header class="site-nav">
+    <a class="brand" href="/">SOH<span>/</span>STX</a>
+    <nav aria-label="Site"><a href="../">Game Hub</a><a href="install.html">Install</a></nav>
+  </header>
+  <main>
+    <header class="masthead"><h1>SohStx <span>Hockey</span></h1><p>Bev vs. London</p></header>
+    <div class="arena">
+      <section class="scoreboard" aria-label="Match scoreboard">
+        <div class="team bev"><span>Bev</span><strong id="score-bev">0</strong></div>
+        <div class="timer"><span id="period">Period 1</span><strong id="clock">0:30</strong></div>
+        <div class="team london"><strong id="score-london">0</strong><span>London</span></div>
+      </section>
+      <div class="ice">
+        <canvas id="rink" width="840" height="460" role="img" aria-label="Top-down hockey rink with Bev in cyan and London in red"></canvas>
+        <div id="overlay" class="overlay">
+          <section class="menu" aria-labelledby="menu-title">
+            <h2 id="menu-title">Bev vs. London</h2>
+            <form id="setup">
+              <label>Skater <select id="side"><option value="0">Bev</option><option value="1">London</option></select></label>
+              <label>Difficulty <select id="difficulty"><option value="rookie">Rookie</option><option value="club" selected>Club</option><option value="ace">Ace</option></select></label>
+              <label>Period length <select id="duration"><option value="20">20 sec</option><option value="30" selected>30 sec</option><option value="60">60 sec</option></select></label>
+              <button class="primary" type="submit">Play match</button>
+            </form>
+            <div id="pause-actions" hidden>
+              <button class="primary" id="resume" type="button">Resume</button>
+              <button id="restart" type="button">Restart</button>
+              <button id="menu" type="button">Main menu</button>
+            </div>
+            <p id="record">0 wins · 0 losses</p>
+          </section>
+        </div>
+      </div>
+      <div class="bar">
+        <p id="status" role="status" aria-atomic="true">Choose a skater to start.</p>
+        <button id="pause" type="button" disabled>Pause</button>
+      </div>
+      <div class="touch" aria-label="On-screen hockey controls">
+        <div class="dpad" role="group" aria-label="Skate">
+          <button data-dir="up" aria-label="Skate up">▲</button>
+          <button data-dir="left" aria-label="Skate left">◀</button>
+          <button data-dir="down" aria-label="Skate down">▼</button>
+          <button data-dir="right" aria-label="Skate right">▶</button>
+        </div>
+        <div class="actions">
+          <button data-action="pass" type="button">Pass</button>
+          <button data-action="shoot" class="primary" type="button">Shoot / Check</button>
+        </div>
+      </div>
+    </div>
+    <details><summary>Controls and rules</summary>
+      <p>Skate with WASD, arrow keys, or the on-screen arrows. Aim high or low with up or down while shooting.</p>
+      <p>Press Space to shoot when you have the puck or check when defending. Press X to pass to your wing. You take control of the teammate who receives the puck. The dashed ring shows your skater. Press Esc to pause.</p>
+      <p>Play three periods. A tie goes to sudden-death overtime. Settings and your win-loss record save on this device.</p>
+    </details>
+    <p id="save-note" role="status" hidden>Storage is unavailable. You can still play this match.</p>
+  </main>
+</body>
+</html>
