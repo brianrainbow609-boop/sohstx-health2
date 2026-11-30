@@ -90,5 +90,13 @@
     "art": "diamond-dugout",
     "description": "Set Omaha's lineup and pitching rotation, develop players, and chase the pennant in a 20-game season.",
     "category": "sports"
+  },
+  {
+    "dir": "games/shuffle-deez",
+    "title": "Shuffle Deez",
+    "genre": "Table shuffleboard",
+    "art": "shuffle-deez",
+    "description": "Challenge D or share the table with a friend. Place hangers, knock pucks off the board, and race to 15.",
+    "category": "sports"
   }
 ]

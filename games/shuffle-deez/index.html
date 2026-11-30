@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101413">
+  <title>Shuffle Deez | SohStx Games</title>
+  <link rel="icon" href="icon-192.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="/games/shared/controls.css">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="game.mjs"></script>
+</head>
+<body>
+  <header class="site-nav">
+    <a class="brand" href="/">SOH<span>/</span>STX</a>
+    <nav aria-label="Site"><a href="/games/">Game Hub</a><a href="./install.html">Install</a></nav>
+  </header>
+  <main>
+    <header class="masthead">
+      <h1>Shuffle <span>Deez</span></h1>
+      <p>Table shuffleboard</p>
+    </header>
+    <div class="play-area">
+      <section class="table-panel" aria-label="Shuffleboard table">
+        <div class="scoreboard" aria-label="Match score">
+          <div class="side first"><span id="name-0">You</span><strong id="score-0">0</strong><small id="left-0">4 pucks</small></div>
+          <p>End <strong id="end">1</strong><small>First to 15</small></p>
+          <div class="side second"><span id="name-1">D</span><strong id="score-1">0</strong><small id="left-1">4 pucks</small></div>
+        </div>
+        <canvas id="board" width="300" height="620" role="img" aria-label="Shuffleboard table with 1, 2 and 3 point zones at the far end." aria-describedby="table-description"></canvas>
+        <p id="table-description" class="sr-only"></p>
+      </section>
+      <aside class="controls">
+        <section class="opponent" aria-label="Opponent">
+          <canvas id="sprite" width="128" height="128" role="img" aria-label="D in his blue cap"></canvas>
+          <div><strong>D</strong><p id="status" role="status" aria-atomic="true">Your shot.</p></div>
+        </section>
+        <section class="shot" aria-label="Shot controls">
+          <label for="lane">Release point <output id="lane-value" for="lane">Center</output></label>
+          <input type="range" id="lane" min="9" max="91" value="50">
+          <label for="aim">Aim <output id="aim-value" for="aim">Straight</output></label>
+          <input type="range" id="aim" min="-12" max="12" value="0" step="0.5">
+          <label for="power">Power <output id="power-value" for="power">82%</output></label>
+          <input type="range" id="power" min="0" max="100" value="82">
+          <button id="shoot" class="primary" type="button">Slide puck</button>
+          <button id="next" class="primary" type="button" hidden>Next end</button>
+        </section>
+        <details id="setup">
+          <summary>Match settings</summary>
+          <div class="settings">
+            <label for="mode">Mode</label>
+            <select id="mode"><option value="cpu">Play against D</option><option value="local">Two players</option></select>
+            <label for="difficulty">D’s difficulty</label>
+            <select id="difficulty"><option value="casual">Casual</option><option value="club" selected>Club</option><option value="pro">Pro</option></select>
+            <label class="sound"><input id="sound" type="checkbox" checked> Sound</label>
+            <button id="new" type="button">New match</button>
+            <div id="confirm-new" class="confirm" hidden>
+              <p>Replace the current match on this device?</p>
+              <button id="replace" type="button">Replace match</button>
+              <button id="cancel" type="button">Keep playing</button>
+            </div>
+          </div>
+        </details>
+        <details>
+          <summary>How to play</summary>
+          <p>Slide four pucks per side, taking turns. Use the release point, aim and power to place your pucks or knock rivals off the table.</p>
+          <p>Only the side farthest down the table scores. Each of its pucks ahead of the nearest rival earns the value of the zone it clears. A puck hanging over the far edge earns four. First to 15 wins.</p>
+          <p>Use Tab to reach the sliders and arrow keys to adjust them. Your match saves on this device after every settled shot.</p>
+        </details>
+        <p id="save-note" class="save-note" hidden>Browser storage is unavailable. This match can still be played.</p>
+      </aside>
+    </div>
+  </main>
+</body>
+</html>
