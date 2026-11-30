@@ -98,5 +98,14 @@
     "art": "shuffle-deez",
     "description": "Challenge D or share the table with a friend. Place hangers, knock pucks off the board, and race to 15.",
     "category": "sports"
+  },
+  {
+    "dir": "games/hockey",
+    "title": "SohStx Hockey",
+    "genre": "Arcade hockey",
+    "art": "sohstx-hockey",
+    "description": "Skate as Bev or London. Pass to your wing, check for the puck, and play three periods of arcade hockey.",
+    "category": "sports",
+    "artAlt": "Bev and London approach the puck at center ice"
   }
 ]
