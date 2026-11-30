@@ -1,3 +1,4 @@
+import { selectAnimationFrame } from '../games/shared/animation-timing.mjs';
 export const frameSize = 128;
 export const frameCount = 8;
 export const motions = Object.freeze({
@@ -12,8 +13,7 @@ export const motions = Object.freeze({
 
 export function motionFrame(action, elapsed) {
   const { fps, loop } = motions[action];
-  const step = Math.floor(Math.max(0, elapsed) * fps / 1000);
-  return loop ? step % frameCount : Math.min(step, frameCount - 1);
+  return selectAnimationFrame({ fps, frameCount, elapsedMs: elapsed, loop });
 }
 
 export function drawMotion(canvas, image, action, frame, flip = false, x = 0) {

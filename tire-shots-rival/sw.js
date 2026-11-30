@@ -1,9 +1,10 @@
-const CACHE='sohstx-tire-shop-rivals-v5';
+const CACHE='sohstx-tire-shop-rivals-v6';
 const CORE=['/sohstx-brand.css',
  './','./index.html','./install.html','./rivals.css?v=20261127a',
- './rivals.mjs?v=20261129c','./combat.mjs?v=20261129c','./motion.mjs?v=20261127a',
+ './rivals.mjs?v=20261130r','./combat.mjs?v=20261130r','./motion.mjs?v=20261130r',
  './manifest.webmanifest','./icon-192.png','./icon-512.png',
  '/games/install.js','/games/shared/controls.css','/games/shared/legacy-storage.js',
+ '/games/shared/combat-timing.mjs','/games/shared/animation-timing.mjs',
  './roster/index.json'
 ];
 self.addEventListener('install',event=>event.waitUntil((async()=>{

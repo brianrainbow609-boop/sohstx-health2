@@ -1,3 +1,4 @@
+import { scaledCooldown } from '../games/shared/combat-timing.mjs';
 const stats = ['strength', 'speed', 'accuracy'];
 const defaults = { points: 0, wins: 0, losses: 0, round: 1, strength: 1, speed: 1, accuracy: 1 };
 const limits = { points: 1_000_000, wins: 1_000_000, losses: 1_000_000, round: 1_000_000, strength: 100, speed: 100, accuracy: 100 };
@@ -35,7 +36,7 @@ export function newFight(progress, roll = Math.random) {
 }
 
 export function cooldown(speed) {
-  return Math.max(120, 700 - speed * 55);
+  return scaledCooldown(700, 55, speed, 120);
 }
 
 export function advanceRound(progress) {

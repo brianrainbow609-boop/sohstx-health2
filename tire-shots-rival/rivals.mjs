@@ -1,6 +1,6 @@
-import { advanceRound, cooldown, newFight, resolvePunch, restoreProgress, upgrade, upgradeCost } from './combat.mjs?v=20261129c';
+import { advanceRound, cooldown, newFight, resolvePunch, restoreProgress, upgrade, upgradeCost } from './combat.mjs?v=20261130r';
 
-import { drawMotion, frameCount, motionFrame, motions } from './motion.mjs?v=20261127a';
+import { drawMotion, frameCount, motionFrame, motions } from './motion.mjs?v=20261130r';
 
 const storageKey = 'tireShotsRival';
 const version = '20261127a';
