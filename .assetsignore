@@ -12,5 +12,3 @@ games/hub.test.mjs
 .assetsignore
 POSTHOG-INTEGRATION.md
 .git
-
-health/modules/*.test.mjs
