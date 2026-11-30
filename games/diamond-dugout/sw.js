@@ -1,4 +1,4 @@
-const cacheName = 'sohstx-diamond-dugout-v1';
+const cacheName = 'sohstx-diamond-dugout-v2';
 const shell = [
   './', './index.html', './install.html', './style.css', './app.mjs', './sim.mjs',
   './manifest.webmanifest', './icon-192.png', './icon-512.png',
@@ -20,12 +20,13 @@ self.addEventListener('fetch', event => {
     if (request.mode === 'navigate') {
       try {
         const response = await fetch(request);
-        if (response.ok) return response;
+        if (response.ok || response.type === 'opaqueredirect') return response;
       } catch {}
       const exact = await cache.match(request, { ignoreSearch: true });
-      if (exact) return exact;
       const fallback = new URL(request.url).pathname.endsWith('/install') ? './install.html' : './';
-      return await cache.match(fallback) ?? Response.error();
+      const cached = exact ?? await cache.match(fallback);
+      if (!cached) return Response.error();
+      return cached.redirected ? new Response(cached.body, { status: cached.status, headers: cached.headers }) : cached;
     }
     return await cache.match(request) ?? fetch(request);
   })());
