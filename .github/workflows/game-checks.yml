@@ -11,8 +11,16 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 22
-      - run: node games/shared/game-kit.test.mjs
-      - run: node games/shared/catalog.test.mjs
+      - name: Run game rules, progression, and catalog tests
+        run: >
+          node --test
+          games/shared/game-kit.test.mjs
+          games/shared/catalog.test.mjs
+          games/hub.test.mjs
+          games/hectors-pool-hall/rules.test.mjs
+          games/hectors-pool-hall/arcade-rules.test.mjs
+          games/hectors-pool-hall/pool.test.mjs
+          tire-shots-rival/combat.test.mjs
       - run: node games/shared/game-qa.mjs
       - run: npm install --no-save playwright
       - run: npx playwright install chromium

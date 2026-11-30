@@ -1,4 +1,4 @@
-import { cooldown, newFight, resolvePunch, restoreProgress, upgrade } from './combat.mjs?v=20261127a';
+import { advanceRound, cooldown, newFight, resolvePunch, restoreProgress, upgrade, upgradeCost } from './combat.mjs?v=20261129c';
 
 import { drawMotion, frameCount, motionFrame, motions } from './motion.mjs?v=20261127a';
 
@@ -152,9 +152,10 @@ function renderStatus() {
     const level = progress[stat];
     const name = stat === 'strength' ? 'Power' : stat[0].toUpperCase() + stat.slice(1);
     label.textContent = `${name} Lv ${level}`;
-    button.textContent = `Upgrade · ${level * 5} pts`;
-    button.setAttribute('aria-label', `Upgrade ${name} for ${level * 5} points`);
-    button.disabled = progress.points < level * 5;
+    const cost = upgradeCost(progress, stat);
+    button.textContent = cost === null ? 'Max level' : `Upgrade · ${cost} pts`;
+    button.setAttribute('aria-label', cost === null ? `${name} is at max level` : `Upgrade ${name} for ${cost} points`);
+    button.disabled = cost === null || progress.points < cost;
   }
 }
 
@@ -190,20 +191,23 @@ function matchup() {
 
 function nextRound() {
   if (!fight.result) return;
-  progress.round++;
+  advanceRound(progress);
   resetFight('New round.');
 }
 
 function punch() {
   if (document.hidden) return;
   const at = performance.now();
+  const previousPoints = progress.points;
   const shot = resolvePunch(progress, fight, at);
   if (!shot) return;
   lastExchange = { ...shot, at, duration: Math.min(550, cooldown(progress.speed)) };
-  const lines = [shot.damage ? `Hit for ${shot.damage}. +2 points.` : 'Your punch missed.'];
+  const lines = [shot.damage ? `Hit for ${shot.damage}.` : 'Your punch missed.'];
   if (shot.counter) lines.push(`Countered for ${shot.counter}.`);
-  if (fight.result === 'win') lines.push('Knockout! +15 bonus points.');
+  if (fight.result === 'win') lines.push('Knockout!');
   if (fight.result === 'loss') lines.push('You were knocked out.');
+  const earned = progress.points - previousPoints;
+  if (earned) lines.push(`+${earned} ${earned === 1 ? 'point' : 'points'}.`);
   if (fight.result) setAuto(false);
   get('message').textContent = lines.join(' ');
   renderStatus();

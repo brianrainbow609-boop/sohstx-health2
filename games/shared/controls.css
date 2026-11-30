@@ -9,3 +9,19 @@
     outline-color: Highlight;
   }
 }
+
+/* Give game controls and navigation room for touch on narrow screens. */
+@media (max-width: 650px) {
+  body :where(button, select) {
+    min-block-size: 40px;
+    min-inline-size: 40px;
+  }
+
+  body :where(.sohstx-brandbar a[href], a[href="/games/"], a[href="../"], a[href$="install.html"], a[download]) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-block-size: 40px;
+    min-inline-size: 40px;
+  }
+}

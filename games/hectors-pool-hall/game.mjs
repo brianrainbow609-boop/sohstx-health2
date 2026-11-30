@@ -1,4 +1,4 @@
-import {createRack,shoot,stepPhysics,isMoving,POCKETS,BALL_RADIUS,TABLE} from './pool.mjs';
+import {createRack,placeCueBall,respotBall,shoot,stepPhysics,isMoving,POCKETS,BALL_RADIUS} from './pool.mjs';
 import {chooseShot,DIFFICULTIES} from './opponent.mjs';
 import {resolveEightBallShot,resolveRotationShot} from './rules.mjs';
 
@@ -111,10 +111,7 @@ function finishShot(){
    lowestBallAtStart,balls,calledPocket:Number($('called-pocket').value)
   });
   score[shooter]+=result.score;
-  if(result.respotted!==null){
-   const ball=balls.find(b=>b.number===result.respotted);
-   if(ball){ball.active=true;ball.x=620;ball.y=280;ball.vx=ball.vy=0;delete ball.pocketIndex;}
-  }
+  if(result.respotted!==null)respotBall(balls,result.respotted);
   if(result.winner){
    setStatus((result.winner==='player'?'You win':'Opponent wins')+'! '+(mode==='9-ball'?'9-ball':'Called 10-ball')+' legally pocketed.');
    turn='over';updateScore();setTurn();return;
@@ -194,18 +191,19 @@ function scheduleAI(){
   aiPending=false;
   if(!['computer','computer2'].includes(turn)||isMoving(balls))return;
   lowestBallAtStart=getLowestBall();
-  const shot=chooseShot(balls,difficulty,Math.random,aiEligibleNumbers());
-  if(!shot){turn='player';setTurn();return;}
-  shooter=turn;pocketedThisShot=[];firstContact=null;if(ballInHandFor==='computer'){const cue=balls.find(b=>b.number===0);cue.x=250;cue.y=280;cue.vx=cue.vy=0;ballInHandFor=null;}if(mode==='10-ball')$('called-pocket').value=String(shot.pocketIndex);shoot(balls,shot,shot.power);turn='rolling';setStatus($('opponent').selectedOptions[0].textContent+' is shooting…');setTurn();
+  const shot=chooseShot(balls,difficulty,Math.random,aiEligibleNumbers(),{ballInHand:ballInHandFor===turn});
+  if(!shot||!shoot(balls,shot,shot.power)){turn='player';setTurn();return;}
+  shooter=turn;pocketedThisShot=[];firstContact=null;ballInHandFor=null;
+  if(mode==='10-ball')$('called-pocket').value=String(shot.pocketIndex);
+  turn='rolling';setStatus($('opponent').selectedOptions[0].textContent+' is shooting…');setTurn();
  },650);
 }
 canvas.addEventListener('pointerdown',event=>{
  if(turn!=='player'||isMoving(balls))return;
  const cue=balls.find(b=>b.number===0&&b.active),p=canvasPoint(event);
  if(ballInHandFor==='player'&&cue){
-  cue.x=Math.max(TABLE.left+BALL_RADIUS,Math.min(TABLE.right-BALL_RADIUS,p.x));
-  cue.y=Math.max(TABLE.top+BALL_RADIUS,Math.min(TABLE.bottom-BALL_RADIUS,p.y));
-  cue.vx=cue.vy=0;ballInHandFor=null;setStatus('Cue ball placed. Drag from it to aim and shoot.');return;
+  if(!placeCueBall(balls,p)){setStatus('Choose a clear spot for the cue ball.');return;}
+  ballInHandFor=null;setStatus('Cue ball placed. Drag from it to aim and shoot.');return;
  }
  if(cue&&Math.hypot(p.x-cue.x,p.y-cue.y)<58){canvas.setPointerCapture(event.pointerId);aim=p;}
 });
