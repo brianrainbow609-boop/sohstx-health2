@@ -49,5 +49,9 @@ details p{margin:.5rem 0;line-height:1.5}
 .install-panel{margin:2rem auto;max-width:34rem;padding:1.4rem;background:var(--panel);border-radius:10px}
 .install-panel > *{margin-bottom:.7rem;display:block}
 [hidden]{display:none!important}
-@media (pointer:coarse),(max-width:700px){.touch{display:flex}.arena{width:100%}}
+@media (pointer:coarse),(max-width:700px){
+  .touch{display:flex}
+  .arena{width:100%}
+  .menu :is(button,select),.bar button{min-height:40px}
+}
 @media(max-width:350px){.site-nav nav{gap:.6rem}.menu{padding:.3rem}.menu h2,#record{margin-bottom:.15rem;margin-top:.15rem}.actions button{font-size:.74rem;padding:.3rem}.dpad{grid-template-columns:repeat(3,41px)}}

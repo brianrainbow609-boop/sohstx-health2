@@ -36,13 +36,19 @@ test('desktop launches from Sports, loads both sprites, plays, pauses and saves 
     });
     const skaters = () => page.locator('#rink').evaluate(canvas => {
       const context = canvas.getContext('2d');
-      return [337, 471].map(x => Array.from(context.getImageData(x, 215, 32, 30).data).join(','));
+      return [337, 471].map(x => context.getImageData(x, 215, 32, 30).data
+        .reduce((hash, byte) => Math.imul(hash ^ byte, 16777619), 2166136261));
     });
-    const before = await skaters();
-    await page.clock.runFor(275);
-    const after = await skaters();
-    assert.notEqual(after[0], before[0], 'Bev animates on the rink');
-    assert.notEqual(after[1], before[1], 'London animates on the rink');
+    const samples = [new Set(), new Set()];
+    for (let frame = 0; frame < 8; frame++) {
+      const [bev, london] = await skaters();
+      samples[0].add(bev);
+      samples[1].add(london);
+      if (samples.every(set => set.size > 1)) break;
+      await page.clock.runFor(125);
+    }
+    assert.ok(samples[0].size > 1, 'Bev animates on the rink');
+    assert.ok(samples[1].size > 1, 'London animates on the rink');
     assert.ok(await page.locator('#rink').evaluate(element => element.getBoundingClientRect().bottom <= innerHeight));
     await page.locator('#side').selectOption('1');
     await page.locator('#duration').selectOption('20');
@@ -95,6 +101,9 @@ test('mobile touch moves a skater and offline reload preserves settings and othe
     assert.ok(cacheKeys.includes('sohstx-unrelated-game-v1'));
     assert.ok(!cacheKeys.includes('sohstx-hockey-v0'));
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    for (const selector of ['#side', '#difficulty', '#duration', '#setup button', '#pause']) {
+      assert.ok((await page.locator(selector).boundingBox()).height >= 40, selector + ' tap target');
+    }
     await page.locator('#difficulty').selectOption('ace');
     await page.getByRole('button', { name: 'Play match' }).tap();
     const cdp = await context.newCDPSession(page);
