@@ -82,5 +82,13 @@
     "description": "Join Hector at the hall. Pick 8-ball, 9-ball, 10-ball, straight pool, cutthroat or practice, then challenge familiar faces across six difficulty levels.",
     "category": "sports",
     "featured": true
+  },
+  {
+    "dir": "games/diamond-dugout",
+    "title": "Diamond Dugout",
+    "genre": "Baseball management",
+    "art": "diamond-dugout",
+    "description": "Set Omaha's lineup and pitching rotation, develop players, and chase the pennant in a 20-game season.",
+    "category": "sports"
   }
 ]

@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#102820">
+<title>Diamond Dugout | SohStx Games</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="/games/shared/controls.css">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.mjs"></script>
+</head>
+<body>
+<header class="nav"><a href="/games/">SohStx Games</a><a href="install.html">Install game</a></header>
+<main>
+  <section class="hero">
+    <div><h1>Diamond Dugout</h1><p>Manage Omaha through a 20-game baseball season.</p></div>
+    <div class="hero-actions"><button id="play" class="primary" type="button">Play next game</button><button id="new" type="button" hidden>Start next season</button></div>
+  </section>
+  <p id="status" class="status" role="status"></p>
+  <div class="board">
+    <section class="panel" aria-labelledby="league-title">
+      <h2 id="league-title">League standings</h2>
+      <div class="scroll"><table><thead><tr><th scope="col">Club</th><th scope="col">W</th><th scope="col">L</th><th scope="col">Run diff.</th></tr></thead><tbody id="league"></tbody></table></div>
+    </section>
+    <section class="panel" aria-labelledby="result-title">
+      <h2 id="result-title">Last game</h2>
+      <div id="result"></div>
+      <details id="history" hidden><summary>Season results</summary><ol id="results"></ol></details>
+    </section>
+    <section class="panel roster" aria-labelledby="lineup-title">
+      <h2 id="lineup-title">Lineup and rotation</h2>
+      <div class="filters">
+        <label>Batting approach <select id="tactic"></select></label>
+        <label>Starting pitcher <select id="starter"></select></label>
+        <label class="check"><input id="rotation" type="checkbox"> Rotate starters automatically</label>
+      </div>
+      <p>Rest fatigued players by swapping them with the bench. Selecting another starter swaps their lineup slots.</p>
+      <div class="scroll"><table><thead><tr><th scope="col">Slot</th><th scope="col">Player</th><th scope="col">Contact</th><th scope="col">Power</th><th scope="col">Fielding</th><th scope="col">Fatigue</th></tr></thead><tbody id="lineup"></tbody></table></div>
+    </section>
+    <section class="panel roster" aria-labelledby="bench-title">
+      <h2 id="bench-title">Bench and player development</h2>
+      <p>Spend $350 to improve a bench player's contact and power. Games earn development funds.</p>
+      <div id="bench" class="bench"></div>
+    </section>
+  </div>
+</main>
+</body></html>

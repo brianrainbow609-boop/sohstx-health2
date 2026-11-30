@@ -21,6 +21,7 @@ jobs:
           games/hectors-pool-hall/arcade-rules.test.mjs
           games/hectors-pool-hall/pool.test.mjs
           tire-shots-rival/combat.test.mjs
+          games/diamond-dugout/sim.test.mjs
       - run: node games/shared/game-qa.mjs
       - run: npm install --no-save playwright
       - run: npx playwright install chromium
