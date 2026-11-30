@@ -31,6 +31,9 @@ h1 span { color: var(--gold); }
 .first { color: var(--teal); }
 .second { color: var(--red); }
 #board { display: block; height: auto; width: min(100%, 20rem); margin-inline: auto; }
+@media (min-width: 39.01rem) {
+  #board { width: min(100%, 20rem, max(11rem, calc(48svh - 9rem))); }
+}
 .controls { display: grid; gap: .65rem; }
 .opponent { display: flex; min-height: 5.5rem; align-items: center; padding-inline: .35rem .85rem; }
 #sprite { flex: 0 0 auto; width: 5rem; height: 5rem; image-rendering: pixelated; }

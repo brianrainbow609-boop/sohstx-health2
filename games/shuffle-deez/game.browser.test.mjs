@@ -17,7 +17,7 @@ const setRange = (page, id, value) => page.locator('#' + id).evaluate((input, ne
 test('desktop opens from the hub and D plays a turn that survives reload', { timeout: 45000 }, async () => {
   const browser = await chromium.launch();
   try {
-    const page = await browser.newPage();
+    const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
     await go(page, '/games/?genre=sports');
@@ -27,6 +27,7 @@ test('desktop opens from the hub and D plays a turn that survives reload', { tim
     await page.waitForFunction(() => [...document.images].some(img => img.src.endsWith('/shuffle-deez.webp') && img.naturalWidth > 0));
     await card.getByRole('link', { name: 'Play Shuffle Deez' }).click();
     await statusIs(page, 'Your shot.');
+    assert.ok(await page.locator('#board').evaluate(canvas => canvas.getBoundingClientRect().bottom <= innerHeight));
     await page.waitForFunction(() => document.querySelector('#sprite').getContext('2d')
       .getImageData(0, 0, 128, 128).data.some(Boolean));
     const shoot = page.getByRole('button', { name: 'Slide puck' });
