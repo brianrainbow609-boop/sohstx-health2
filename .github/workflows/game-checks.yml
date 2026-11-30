@@ -22,6 +22,7 @@ jobs:
           games/hectors-pool-hall/pool.test.mjs
           tire-shots-rival/combat.test.mjs
           games/diamond-dugout/sim.test.mjs
+          games/shuffle-deez/rules.test.mjs
       - run: node games/shared/game-qa.mjs
       - run: npm install --no-save playwright
       - run: npx playwright install chromium
@@ -36,6 +37,7 @@ jobs:
           done
           node games/shared/browser-smoke.mjs
           node games/shared/game-interaction.mjs
+          node --test games/shuffle-deez/game.browser.test.mjs
       - name: Upload game screenshots
         if: always()
         uses: actions/upload-artifact@v7

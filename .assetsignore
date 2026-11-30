@@ -13,3 +13,4 @@ games/hub.test.mjs
 POSTHOG-INTEGRATION.md
 .git
 games/diamond-dugout/sim.test.mjs
+games/shuffle-deez/*.test.mjs
