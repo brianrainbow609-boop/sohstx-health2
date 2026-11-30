@@ -12,3 +12,4 @@ games/hub.test.mjs
 .assetsignore
 POSTHOG-INTEGRATION.md
 .git
+games/diamond-dugout/sim.test.mjs

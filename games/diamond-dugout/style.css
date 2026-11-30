@@ -1,0 +1,31 @@
+* { box-sizing: border-box; }
+:root { color-scheme: dark; font-family: system-ui, sans-serif; color: #f4f2e5; background: #101914; }
+body { margin: 0; }
+a { color: #bde4aa; }
+button, select { font: inherit; color: inherit; min-height: 44px; border: 1px solid #769580; border-radius: 7px; padding: .55em .8em; background: #233d32; }
+button:not(:disabled) { cursor: pointer; }
+button:disabled { opacity: .5; }
+.primary { background: #c7e8a9; color: #132319; font-weight: 750; border-color: transparent; }
+.nav { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .8rem max(1rem, calc((100% - 1120px)/2)); background: #17271f; }
+.nav a { min-height: 44px; display: inline-flex; align-items: center; }
+main { max-width: 1152px; margin: auto; padding: 1rem; }
+.hero { display: flex; flex-wrap: wrap; gap: 1rem; align-items: end; justify-content: space-between; min-height: 13rem; padding: clamp(1rem, 3.5vw, 2.4rem); border: 1px solid #456454; border-radius: 14px; background: linear-gradient(90deg, #142b22, #142b2280), url('/games/art/diamond-dugout.webp') center 45%/cover; }
+h1 { font: 700 clamp(2.25rem, 5vw, 4rem)/1 Georgia, serif; letter-spacing: -.035em; margin: 0 0 .45em; }
+h2 { font: 700 1.5rem Georgia, serif; margin: 0 0 .65rem; }
+h3, p { margin: .4rem 0 .75rem; }
+.status { color: #d8ebc9; min-height: 1.5em; margin: .9rem .15rem; }
+.board { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 1rem; }
+.panel { min-width: 0; background: #192a22; border: 1px solid #3d584b; border-radius: 12px; padding: clamp(.85rem, 2.5vw, 1.35rem); }
+.roster { grid-column: 1 / -1; }
+.scroll { overflow: auto; }
+table { border-collapse: collapse; width: 100%; text-align: left; font-variant-numeric: tabular-nums; }
+caption { text-align: left; padding: .45em 0; color: #cfdbca; }
+th, td { padding: .48em .55em; border-bottom: 1px solid #3b5446; white-space: nowrap; }
+.our-club { background: #2d4838; color: #d9f5c7; }
+.filters, .bench { display: flex; flex-wrap: wrap; gap: .8rem; align-items: end; margin: 1rem 0; }
+.filters label { display: grid; gap: .3rem; }
+.filters .check { display: flex; min-height: 44px; align-items: center; }
+.bench article { flex: 1 1 12rem; border: 1px solid #486253; border-radius: 8px; padding: .75rem; }
+summary { display: list-item; padding: .65rem 0; cursor: pointer; }
+[hidden] { display: none !important; }
+@media (max-width: 660px) { .board { grid-template-columns: minmax(0, 1fr); } }
