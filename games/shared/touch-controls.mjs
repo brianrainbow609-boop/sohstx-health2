@@ -34,7 +34,7 @@ export function bindTouchControls(root, { enabled, onAction }) {
     if (element.hasPointerCapture(pointerId)) element.releasePointerCapture(pointerId);
   }
 
-  for (const element of [stick, ...buttons]) {
+  for (const element of (stick ? [stick, ...buttons] : buttons)) {
     element.addEventListener('pointerdown', event => {
       if (!enabled() || event.button !== 0 || (element === stick && stickPointer !== null)) return;
       event.preventDefault();
@@ -45,7 +45,7 @@ export function bindTouchControls(root, { enabled, onAction }) {
         stickPointer = event.pointerId;
         move(event);
       } else {
-        onAction(element.dataset.action);
+        onAction?.(element.dataset.action);
       }
     });
     for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) {
@@ -53,10 +53,10 @@ export function bindTouchControls(root, { enabled, onAction }) {
     }
   }
 
-  stick.addEventListener('pointermove', move);
+  stick?.addEventListener('pointermove', move);
   for (const button of buttons) {
     button.addEventListener('click', event => {
-      if (event.detail === 0 && enabled()) onAction(button.dataset.action);
+      if (event.detail === 0 && enabled()) onAction?.(button.dataset.action);
     });
   }
 
