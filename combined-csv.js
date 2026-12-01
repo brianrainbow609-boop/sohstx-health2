@@ -29,7 +29,14 @@
       if(values.length!==columns.length)throw Error('Incomplete row.');
       const r=Object.fromEntries(columns.map((k,i)=>[k,values[i]]));
       if(r.format!==version || !Number.isFinite(Date.parse(r.date)))throw Error('Unknown format or invalid date.');
-      if(r.type==='record'){const obj=JSON.parse(r.record_json);if(!r.id||obj.id!==r.id||obj.date!==r.date||obj.source!==r.source||!obj.raw||typeof obj.raw!=='object')throw Error('Invalid health record.');records.push(obj);}
+      if(r.type==='record'){
+        const obj=JSON.parse(r.record_json);
+        if(!r.id || !obj || obj.id!==r.id || obj.date!==r.date || obj.source!==r.source ||
+          !obj.raw || typeof obj.raw!=='object' || Array.isArray(obj.raw)){
+          throw Error('Invalid health record.');
+        }
+        records.push(obj);
+      }
       else if(r.type==='lab' && r.test.trim() && r.result.trim() && /^\d{4}-\d{2}-\d{2}$/.test(r.date) && new Date(r.date).toISOString().slice(0,10)===r.date)labs.push(Object.fromEntries(labFields.map(k=>[k,r[k]])));
       else throw Error('Invalid lab or record type.');
     }
