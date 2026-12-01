@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SohLar · Alpha 0.1</title>
+<link rel="stylesheet" href="/games/shared/controls.css">
+<link rel="stylesheet" href="./style.css">
+<main>
+  <header><a href="/games/">← Game Hub</a><h1>SohLar <small>Alpha 0.1</small></h1></header>
+  <section class="cockpit" aria-label="Flight deck">
+    <div class="viewport">
+      <canvas aria-label="Top-down flight view"></canvas>
+      <p id="telemetry"></p>
+      <p id="contact" role="status">Docked at Lantern Station</p>
+    </div>
+    <div id="touch" aria-label="Touch flight controls">
+      <div data-stick aria-label="Directional thrust" role="group"><span></span></div>
+      <div><button data-action="brake">Brake</button> <button data-action="fire">Fire</button></div>
+    </div>
+    <aside>
+      <h2>Navigation</h2>
+      <label for="course">Destination</label>
+      <select id="course"></select>
+      <p id="range"></p>
+      <div class="actions">
+        <button id="pilot">Autopilot</button><button id="rate">Time ×1</button>
+        <button id="dock">Launch</button><button id="tow">Emergency tow</button>
+      </div>
+      <section id="market" aria-label="Station services">
+        <h2>Station market</h2>
+        <p id="prices"></p>
+        <div class="actions">
+          <button data-market="buy">Buy ore</button><button data-market="sell">Sell ore</button>
+          <button data-market="fuel">Refuel</button><button data-market="repair">Repair (20 cr)</button>
+          <button data-market="upgrade">Upgrade thrusters</button>
+        </div>
+      </section>
+      <p class="help">WASD or arrows to thrust, Shift to brake, Space to fire, E to dock. Brake near a station to dock. Weapons track nearby raiders automatically.</p>
+      <p id="save" aria-live="polite"></p>
+    </aside>
+  </section>
+</main>
+<script type="module" src="./app.mjs"></script>
+</html>
