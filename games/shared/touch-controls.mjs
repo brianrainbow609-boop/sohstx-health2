@@ -62,6 +62,9 @@ export function bindTouchControls(root, { enabled, onAction }) {
 
   return {
     get movement() { return movement; },
+    isHeld(action) {
+      return buttons.some(button => button.dataset.action === action && Object.hasOwn(button.dataset, 'held'));
+    },
     reset() { for (const pointerId of active.keys()) release(pointerId); }
   };
 }

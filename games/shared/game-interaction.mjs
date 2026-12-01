@@ -11,7 +11,7 @@ const interactions = {
   Robert: ['#pause'],
   pinball: ['#launch', '#left', '#right'],
   TireShop: ['#swap', '#use'],
-  'night-shift': ['#start', '[data-key="right"]', '#fire'],
+  'night-shift': ['#start', '[data-stick]', '#fire'],
   'tire-shots-rival': ['#motion-replay']
 };
 const browser = await chromium.launch({ headless: true });
