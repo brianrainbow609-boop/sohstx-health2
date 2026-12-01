@@ -11,7 +11,7 @@ const modeNames={
  '8-ball':'Eight Ball','9-ball':'Nine Ball','10-ball':'Ten Ball',
  'straight-pool':'Straight Pool',cutthroat:'Cutthroat',practice:'Practice'
 };
-let mode='8-ball',balls=[],aim=null,turn='player',shooter='player',pocketedThisShot=[],score={player:0,computer:0},difficulty=1,aiPending=false,firstContact=null,ballInHandFor=null,groups={player:null,computer:null},lowestBallAtStart=null;
+let mode='8-ball',balls=[],aim=null,aimPointer=null,turn='player',shooter='player',pocketedThisShot=[],score={player:0,computer:0},difficulty=1,aiPending=false,firstContact=null,ballInHandFor=null,groups={player:null,computer:null},lowestBallAtStart=null;
 const power=$('power');
 let rackGeneration=0;
 
@@ -23,7 +23,7 @@ function canvasPoint(event){
 }
 function start(modeId){
  rackGeneration++;
- mode=modeId;balls=createRack(mode);score={player:0,computer:0,computer2:0};turn='player';shooter='player';pocketedThisShot=[];aim=null;aiPending=false;firstContact=null;ballInHandFor=null;groups={player:null,computer:null};lowestBallAtStart=null;$('called-pocket-wrap').hidden=mode!=='10-ball';
+ mode=modeId;balls=createRack(mode);score={player:0,computer:0,computer2:0};turn='player';shooter='player';pocketedThisShot=[];clearAim();aiPending=false;firstContact=null;ballInHandFor=null;groups={player:null,computer:null};lowestBallAtStart=null;$('called-pocket-wrap').hidden=mode!=='10-ball';
  hall.hidden=true;game.hidden=false;$('mode-title').textContent=modeNames[mode];
  $('opponent-name').textContent=$('opponent').selectedOptions[0].textContent;
  difficulty=Number($('difficulty').value);
@@ -198,24 +198,28 @@ function scheduleAI(){
   turn='rolling';setStatus($('opponent').selectedOptions[0].textContent+' is shooting…');setTurn();
  },650);
 }
+function clearAim(){aim=null;aimPointer=null;}
 canvas.addEventListener('pointerdown',event=>{
+ if(event.button!==0||aimPointer!==null)return;
  if(turn!=='player'||isMoving(balls))return;
  const cue=balls.find(b=>b.number===0&&b.active),p=canvasPoint(event);
  if(ballInHandFor==='player'&&cue){
   if(!placeCueBall(balls,p)){setStatus('Choose a clear spot for the cue ball.');return;}
   ballInHandFor=null;setStatus('Cue ball placed. Drag from it to aim and shoot.');return;
  }
- if(cue&&Math.hypot(p.x-cue.x,p.y-cue.y)<58){canvas.setPointerCapture(event.pointerId);aim=p;}
+ if(cue&&Math.hypot(p.x-cue.x,p.y-cue.y)<58){canvas.setPointerCapture(event.pointerId);aimPointer=event.pointerId;aim=p;}
 });
-canvas.addEventListener('pointermove',event=>{if(aim)aim=canvasPoint(event)});
+canvas.addEventListener('pointermove',event=>{if(aimPointer===event.pointerId)aim=canvasPoint(event)});
 canvas.addEventListener('pointerup',event=>{
- if(!aim)return;
- const p=canvasPoint(event);aim=null;shooter='player';pocketedThisShot=[];firstContact=null;lowestBallAtStart=getLowestBall();
+ if(aimPointer!==event.pointerId)return;
+ const p=canvasPoint(event);clearAim();shooter='player';pocketedThisShot=[];firstContact=null;lowestBallAtStart=getLowestBall();
  if(shoot(balls,p,Number(power.value)/100)){turn='rolling';setStatus('Shot taken.');setTurn();}
 });
-canvas.addEventListener('pointercancel',()=>{aim=null});
+for(const type of ['pointercancel','lostpointercapture']){
+ canvas.addEventListener(type,event=>{if(aimPointer===event.pointerId)clearAim();});
+}
 $('power').addEventListener('input',()=>{$('power-value').textContent=power.value+'%'});
-$('back').addEventListener('click',()=>{rackGeneration++;aiPending=false;game.hidden=true;hall.hidden=false;turn='player';aim=null});
+$('back').addEventListener('click',()=>{rackGeneration++;aiPending=false;game.hidden=true;hall.hidden=false;turn='player';clearAim()});
 $('rack-again').addEventListener('click',()=>start(mode));
 $('mode-grid').addEventListener('click',event=>{
  const button=event.target.closest('[data-mode]');if(button)start(button.dataset.mode);

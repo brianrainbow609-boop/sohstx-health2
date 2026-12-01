@@ -25,11 +25,13 @@ try {
       if (!(await page.locator('body').innerText()).trim()) failures.push(game.title + ': page body is empty');
       await page.waitForTimeout(400);
       await page.screenshot({ path: 'artifacts/game-screenshots/' + game.dir.replaceAll('/', '_') + '-mobile.png', fullPage: true });
-      const installUrl = base + '/' + game.dir + '/install.html';
-      const installResponse = await page.goto(installUrl, { waitUntil: 'networkidle', timeout: 20000 });
-      if (!installResponse?.ok()) failures.push(game.title + ': install page returned HTTP ' + installResponse?.status());
-      if (!(await page.locator('body').innerText()).trim()) failures.push(game.title + ': install page body is empty');
-      await page.screenshot({ path: 'artifacts/game-screenshots/' + game.dir.replaceAll('/', '_') + '-install-mobile.png', fullPage: true });
+      if (game.installable !== false) {
+        const installUrl = base + '/' + game.dir + '/install.html';
+        const installResponse = await page.goto(installUrl, { waitUntil: 'networkidle', timeout: 20000 });
+        if (!installResponse?.ok()) failures.push(game.title + ': install page returned HTTP ' + installResponse?.status());
+        if (!(await page.locator('body').innerText()).trim()) failures.push(game.title + ': install page body is empty');
+        await page.screenshot({ path: 'artifacts/game-screenshots/' + game.dir.replaceAll('/', '_') + '-install-mobile.png', fullPage: true });
+      }
       const desktop = await browser.newPage({ viewport: { width: 1365, height: 900 } });
       await desktop.setDefaultTimeout(10000);
       desktop.on('pageerror',error=>pageErrors.push(error.message));
