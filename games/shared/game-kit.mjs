@@ -3,3 +3,5 @@ export function saveGame(storage,key,state){if(!/^[a-z0-9-]{1,64}$/.test(key))th
 export function loadGame(storage,key){if(!/^[a-z0-9-]{1,64}$/.test(key))throw Error('Invalid game key');const text=storage.getItem('sohstx-game-'+key);if(text==null)return null;const value=JSON.parse(text);if(!value||typeof value.name!=='string'||!Number.isInteger(value.version)||typeof value.data!=='object'||value.data===null)throw Error('Invalid save');return value}
 export function animationFrame({frameCount,fps=8,elapsedMs=0}){if(!Number.isInteger(frameCount)||frameCount<1||frameCount>1024||!(fps>0&&fps<=120)||!Number.isFinite(elapsedMs))throw Error('Invalid animation');return Math.floor(Math.max(0,elapsedMs)*fps/1000)%frameCount}
 export function spriteMetadata({id,name,type,tags=[]}){if(!/^[a-z0-9-]{1,64}$/.test(id)||!name?.trim()||!type?.trim()||!Array.isArray(tags))throw Error('Invalid sprite');return {id,name:name.trim(),type:type.trim(),tags:[...new Set(tags.map(String))]}}
+
+export {createGameMonetization} from './monetization/index.mjs'

@@ -1,10 +1,11 @@
 const prefix = 'sohstx-hockey-';
-const version = prefix + 'v2';
+const version = prefix + 'v3';
 const shell = [
   './', './install.html', './style.css', './game.mjs', './rules.mjs',
   './engine/game-loop.mjs', './sprites.mjs', './manifest.webmanifest',
   './icon-192.png', './icon-512.png', '/games/install.js', '/games/shared/controls.css',
-  '/games/shared/game-kit.mjs', '/games/shared/touch-controls.mjs', './sprites/bev.png', './sprites/london.png'
+  '/games/shared/monetization/index.mjs', '/games/shared/monetization/config.mjs',
+  '/games/shared/monetization/guard.mjs', '/games/shared/game-kit.mjs', '/games/shared/touch-controls.mjs', './sprites/bev.png', './sprites/london.png'
 ];
 
 self.addEventListener('install', event => {

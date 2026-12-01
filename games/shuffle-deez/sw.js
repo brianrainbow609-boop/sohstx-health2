@@ -1,10 +1,11 @@
 const prefix = 'sohstx-shuffle-deez-';
-const version = prefix + 'v1';
+const version = prefix + 'v2';
 const shell = [
   './', './install.html', './style.css', './game.mjs', './rules.mjs',
   './engine/game-loop.mjs', './engine/game-audio.mjs', './manifest.webmanifest',
   './icon-192.png', './icon-512.png', '/games/install.js', '/games/shared/controls.css',
-  '/games/shared/game-kit.mjs', '/tire-shots-rival/roster/motion/blue-cap-retread-tech.png'
+  '/games/shared/monetization/index.mjs', '/games/shared/monetization/config.mjs',
+  '/games/shared/monetization/guard.mjs', '/games/shared/game-kit.mjs', '/tire-shots-rival/roster/motion/blue-cap-retread-tech.png'
 ];
 
 self.addEventListener('install', event => {
