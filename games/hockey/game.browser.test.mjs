@@ -89,36 +89,49 @@ test('mobile touch moves a skater and offline reload preserves settings and othe
     const context = await browser.newContext({ viewport: { width: 360, height: 780 }, isMobile: true, hasTouch: true });
     const page = await context.newPage();
     const errors = [];
+    await page.clock.install();
     page.on('pageerror', error => errors.push(error.message));
     await page.goto(origin + '/games/');
     await page.evaluate(async () => {
-      await caches.open('sohstx-hockey-v0');
+      await caches.open('sohstx-hockey-v1');
       await caches.open('sohstx-unrelated-game-v1');
     });
     await page.goto(origin + path);
     await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
     const cacheKeys = await page.evaluate(() => caches.keys());
     assert.ok(cacheKeys.includes('sohstx-unrelated-game-v1'));
-    assert.ok(!cacheKeys.includes('sohstx-hockey-v0'));
+    assert.ok(!cacheKeys.includes('sohstx-hockey-v1'));
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     for (const selector of ['#side', '#difficulty', '#duration', '#setup button', '#pause']) {
       assert.ok((await page.locator(selector).boundingBox()).height >= 40, selector + ' tap target');
     }
     await page.locator('#difficulty').selectOption('ace');
+    await page.locator('#side').selectOption('1');
     await page.getByRole('button', { name: 'Play match' }).tap();
     const cdp = await context.newCDPSession(page);
-    const direction = await page.getByRole('button', { name: 'Skate right' }).boundingBox();
-    const point = { x: Math.round(direction.x + direction.width / 2), y: Math.round(direction.y + direction.height / 2) };
-    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point] });
+    const joystick = page.getByRole('img', { name: 'Skate joystick' });
+    await joystick.scrollIntoViewIfNeeded();
+    const direction = await joystick.boundingBox();
+    const point = { x: Math.round(direction.x + direction.width * 0.13), y: Math.round(direction.y + direction.height / 2) };
+    const center = { ...point, x: Math.round(direction.x + direction.width / 2), id: 0 };
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [center] });
+    await joystick.locator('xpath=self::*[@data-held]').waitFor();
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ ...point, id: 0 }] });
     try {
-      await page.getByText('Your puck', { exact: true }).waitFor({ timeout: 4500 });
+      await page.clock.runFor(1250);
+      assert.ok(await page.locator('#rink').evaluate(canvas => {
+        const pixels = canvas.getContext('2d').getImageData(420, 215, 43, 30).data;
+        return pixels.some((r, i) => i % 4 === 0 && r > 150 && pixels[i + 1] < 85 && pixels[i + 2] < 120);
+      }), 'London skates left with the joystick');
       const shot = await page.getByRole('button', { name: 'Shoot / Check' }).boundingBox();
       const action = { x: Math.round(shot.x + shot.width / 2), y: Math.round(shot.y + shot.height / 2) };
       await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ ...point, id: 0 }, { ...action, id: 1 }] });
-      await page.getByText('Loose puck', { exact: true }).waitFor({ timeout: 3000 });
+      assert.equal(await joystick.getAttribute('data-held'), '');
+      assert.equal(await page.getByRole('button', { name: 'Shoot / Check' }).getAttribute('data-held'), '');
     } finally {
       await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
     }
+    assert.equal(await joystick.getAttribute('data-held'), null);
     await page.getByRole('button', { name: 'Pause' }).tap();
     await page.getByRole('button', { name: 'Main menu' }).tap();
     await page.getByRole('link', { name: 'Install' }).tap();
@@ -132,6 +145,7 @@ test('mobile touch moves a skater and offline reload preserves settings and othe
     await page.getByRole('button', { name: 'Play match' }).waitFor();
     assert.equal(await page.locator('#difficulty').inputValue(), 'ace');
     await page.getByRole('button', { name: 'Play match' }).tap();
+    await page.clock.runFor(1250);
     await page.getByText('Loose puck', { exact: true }).waitFor();
     assert.deepEqual(errors, []);
   } finally {

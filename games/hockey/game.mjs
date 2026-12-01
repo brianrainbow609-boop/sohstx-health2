@@ -1,4 +1,5 @@
 import { createGameState, loadGame, saveGame } from '../shared/game-kit.mjs';
+import { bindTouchControls } from '../shared/touch-controls.mjs';
 import { startGameLoop } from './engine/game-loop.mjs';
 import { advance, center, grades, newMatch, rink, step, teams } from './rules.mjs';
 import { drawSkater } from './sprites.mjs';
@@ -44,7 +45,6 @@ let screen = 'menu';
 let accumulator = 0;
 let animationTime = 0;
 const keys = new Set();
-const pointers = new Map();
 const queued = new Set();
 const directions = {
   ArrowLeft: 'left', a: 'left', ArrowRight: 'right', d: 'right',
@@ -54,8 +54,7 @@ const directions = {
 function clearInput() {
   keys.clear();
   queued.clear();
-  for (const button of pointers.values()) delete button.dataset.held;
-  pointers.clear();
+  touch.reset();
 }
 
 function show(next, title) {
@@ -129,25 +128,10 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden && screen === 'playing') pauseMatch();
 });
 
-for (const button of document.querySelectorAll('.touch button')) {
-  button.addEventListener('pointerdown', event => {
-    if (screen !== 'playing') return;
-    event.preventDefault();
-    if (button.dataset.action) queued.add(button.dataset.action);
-    button.setPointerCapture(event.pointerId);
-    pointers.set(event.pointerId, button);
-    button.dataset.held = '';
-  });
-  for (const event of ['pointerup', 'pointercancel', 'lostpointercapture']) {
-    button.addEventListener(event, ({ pointerId }) => {
-      pointers.delete(pointerId);
-      if (![...pointers.values()].includes(button)) delete button.dataset.held;
-    });
-  }
-  button.addEventListener('click', event => {
-    if (event.detail === 0 && screen === 'playing' && button.dataset.action) queued.add(button.dataset.action);
-  });
-}
+const touch = bindTouchControls(document.querySelector('.touch'), {
+  enabled: () => screen === 'playing',
+  onAction: action => queued.add(action)
+});
 
 function renderScore() {
   const seconds = Math.max(0, match.period === 4 ? Math.floor(match.clock) : Math.ceil(match.clock - 1e-7));
@@ -250,13 +234,13 @@ startGameLoop(elapsed => {
   animationTime += Math.min(elapsed, 0.1) * 1000;
   if (screen === 'playing') {
     const held = new Set([...keys].map(key => directions[key]));
-    for (const button of pointers.values()) held.add(button.dataset.dir);
+    const movement = touch.movement;
     accumulator += Math.min(elapsed, 0.10);
     let stepped = false;
     while (accumulator >= step && screen === 'playing') {
       advance(match, {
-        x: Number(held.has('right')) - Number(held.has('left')),
-        y: Number(held.has('down')) - Number(held.has('up')),
+        x: Number(held.has('right')) - Number(held.has('left')) || movement.x,
+        y: Number(held.has('down')) - Number(held.has('up')) || movement.y,
         shoot: queued.has('shoot'), pass: queued.has('pass')
       });
       accumulator -= step;

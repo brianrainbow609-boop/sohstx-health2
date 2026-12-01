@@ -25,3 +25,25 @@
     min-inline-size: 40px;
   }
 }
+
+.touch-stick {
+  position: relative;
+  flex: 0 0 auto;
+  width: 96px;
+  height: 96px;
+  border: 2px solid #74869a;
+  border-radius: 50%;
+  background: #172438;
+  touch-action: none;
+  user-select: none;
+}
+.touch-stick::after {
+  position: absolute;
+  inset: 25%;
+  border-radius: 50%;
+  background: #92a9bd;
+  transform: translate(var(--stick-x, 0px), var(--stick-y, 0px));
+  content: "";
+  pointer-events: none;
+}
+.touch-stick[data-held]::after { background: #b3f4fb; }

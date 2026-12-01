@@ -38,9 +38,6 @@ button:focus-visible,a:focus-visible,select:focus-visible{outline:2px solid var(
 .bar{padding:.35rem .75rem;display:flex;justify-content:space-between;align-items:center;gap:.5rem}
 #status{font-size:.84rem;color:#d5e3f3}
 .touch{display:none;justify-content:space-between;gap:.5rem;align-items:center;padding:.45rem .55rem .7rem}
-.dpad{display:grid;grid-template-columns:repeat(3,44px);gap:4px}
-.dpad button:first-child{grid-column:2}
-.dpad button:nth-child(2){grid-column:1}
 .touch button{min-height:44px;touch-action:none;user-select:none}
 .touch button[data-held]{background:#b3f4fb;color:#0b1524}
 .actions{display:flex;gap:.4rem;align-items:center}
@@ -54,4 +51,4 @@ details p{margin:.5rem 0;line-height:1.5}
   .arena{width:100%}
   .menu :is(button,select),.bar button{min-height:40px}
 }
-@media(max-width:350px){.site-nav nav{gap:.6rem}.menu{padding:.3rem}.menu h2,#record{margin-bottom:.15rem;margin-top:.15rem}.actions button{font-size:.74rem;padding:.3rem}.dpad{grid-template-columns:repeat(3,41px)}}
+@media(max-width:350px){.site-nav nav{gap:.6rem}.menu{padding:.3rem}.menu h2,#record{margin-bottom:.15rem;margin-top:.15rem}.actions button{font-size:.74rem;padding:.3rem}}
