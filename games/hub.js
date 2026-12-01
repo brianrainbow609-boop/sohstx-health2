@@ -55,14 +55,14 @@ function addFilters(genre, view) {
   }
 }
 
-function makeGameCard(game, render) {
+function makeGameCard(game, render, titleTag = 'h3') {
   const template = document.createElement('template');
-  template.innerHTML = '<article><div class="cover"><img alt="" loading="lazy"><span></span></div><div class="copy"><h3></h3><p></p><div class="actions"><a class="primary">Play</a><a class="secondary">Install</a><button type="button" class="game-favorite">Favorite</button></div></div></article>';
+  template.innerHTML = '<article><div class="cover"><img alt="" loading="lazy"><span></span></div><div class="copy"><' + titleTag + '></' + titleTag + '> <p></p><div class="actions"><a class="primary">Play</a><a class="secondary">Install</a><button type="button" class="game-favorite">Favorite</button></div></div></article>';
   const card = template.content.firstElementChild;
   card.querySelector('img').src = game.artUrl?.startsWith('/games/art/')
     ? game.artUrl : '/games/art/' + game.art + '.webp';
   card.querySelector('.cover span').textContent = game.genre;
-  card.querySelector('h3').textContent = game.title;
+  card.querySelector(titleTag).textContent = game.title;
   card.querySelector('p').textContent = game.description;
   const play = card.querySelector('.primary');
   play.href = '/' + game.dir + '/';
@@ -118,7 +118,32 @@ async function renderLibrary() {
     } else if (view === 'featured') {
       visible = visible.filter(game => game.featured);
     }
-    cards.replaceChildren(...visible.map(game => makeGameCard(game, render)));
+    const entries = [];
+    if (!genre && !view) {
+      const groups = new Map(Object.keys(genreNames).map(id => [id, []]));
+      for (const game of visible) {
+        const id = Object.hasOwn(genreNames, game.category) ? game.category : 'other';
+        if (!groups.has(id)) groups.set(id, []);
+        groups.get(id).push(game);
+      }
+      for (const [id, gamesInGenre] of groups) {
+        if (!gamesInGenre.length) continue;
+        const section = document.createElement('section');
+        const heading = document.createElement('h3');
+        const grid = document.createElement('div');
+        section.className = 'genre-group';
+        heading.id = 'genre-group-' + id;
+        heading.textContent = genreNames[id] ?? 'Other games';
+        section.setAttribute('aria-labelledby', heading.id);
+        grid.className = 'grid';
+        grid.append(...gamesInGenre.map(game => makeGameCard(game, render, 'h4')));
+        section.append(heading, grid);
+        entries.push(section);
+      }
+    } else {
+      entries.push(...visible.map(game => makeGameCard(game, render)));
+    }
+    cards.replaceChildren(...entries);
     count.textContent = visible.length + (visible.length === 1 ? ' game' : ' games');
     if (visible.length === 0) {
       const empty = document.createElement('p');
