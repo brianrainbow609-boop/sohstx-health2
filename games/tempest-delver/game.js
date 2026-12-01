@@ -1,4 +1,4 @@
-'use strict';
+import { Dungeon } from './dungeon.js';
 const $ = id => document.getElementById(id);
 const roll = n => Math.floor(Math.random()*n);
 const pick = list => list[roll(list.length)];
@@ -104,7 +104,7 @@ function renderTree(){
   button(list,name+(owned?' · Learned':' · '+cost+' ◆'),()=>{if(has(i)||state.gems<cost||(parent>=0&&!has(parent)))return;state.gems-=cost;state.traits.push(i);message='Learned '+name+'.';update();renderTree();},owned||locked||state.gems<cost,description+(locked?' Requires '+traits[parent][0]+'.':''));
  });
 }
-function openTree(){renderTree();$('tree').showModal();}
+function openTree(){Dungeon.resetTouch();renderTree();$('tree').showModal();}
 Dungeon.init({
  enter, fight, persist:save,
  select(name){state.avatar=name;update();},
