@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SohStx Hockey | Rewards sandbox</title>
+<link rel="stylesheet" href="./monetization-demo.css">
+<main>
+  <a href="./">Back to Hockey</a>
+  <h1>Hockey rewards sandbox</h1>
+  <p>Try fictional ads and free demo points. Your game save and any real balances are separate.</p>
+  <p class="balance"><strong id="points">0</strong> demo points</p>
+  <section>
+    <h2>Postgame reward</h2>
+    <button id="milestone">Simulate a match win · +50 points</button>
+  </section>
+  <section>
+    <h2>Ad preview</h2>
+    <div class="actions">
+      <button id="banner">Show rink banner</button>
+      <button id="rewarded">Preview rewarded ad · +25 points</button>
+    </div>
+    <article id="rink-banner" class="sponsor" hidden>
+      <small>FICTIONAL AD · RINK BANNER</small>
+      <h3>Blue Line Skate Shop</h3>
+      <p>Fresh edges for overtime.</p>
+    </article>
+    <dialog id="ad">
+      <small>FICTIONAL AD · REWARDED PLACEMENT</small>
+      <h3>Overtime Ice Co.</h3>
+      <p>Keep your cool in the third period.</p>
+      <div class="actions">
+        <button id="skip">Skip</button>
+        <button id="finish">Finish demo ad · +25 points</button>
+      </div>
+    </dialog>
+  </section>
+  <section>
+    <h2>Cosmetic shop</h2>
+    <div id="jersey" class="jersey" role="img" aria-label="Jersey color preview">19</div>
+    <button id="buy" disabled>Unlock Arctic Blue jersey · 75 points</button>
+  </section>
+  <p id="status" role="status"></p>
+  <button id="reset">Reset sandbox</button>
+</main>
+<script type="module" src="./monetization-demo.mjs"></script>
+</html>

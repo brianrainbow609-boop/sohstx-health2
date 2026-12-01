@@ -1,0 +1,15 @@
+body { margin: 0; background: #101b2a; color: #f0f6ff; font: 1rem system-ui, sans-serif; }
+main { width: min(42rem, calc(100% - 2rem)); margin: 2rem auto; }
+a { color: #ade3ff; }
+section { padding: 1rem; margin-block: 1rem; border: 1px solid #536b83; border-radius: .75rem; }
+h2 { margin-top: 0; }
+button { min-height: 44px; padding: .55rem .8rem; font: inherit; color: #102135; background: #c5eaff; border: 0; border-radius: .4rem; cursor: pointer; }
+button:disabled { opacity: .55; cursor: default; }
+.actions { display: flex; flex-wrap: wrap; gap: .55rem; }
+.balance strong { font-size: 1.75rem; }
+.sponsor, dialog { background: #e8f6ff; color: #102135; border: 2px solid #6196b9; border-radius: .75rem; padding: 1rem; }
+.sponsor { margin-top: 1rem; }
+dialog { max-width: min(26rem, calc(100% - 3rem)); }
+dialog::backdrop { background: #000b; }
+.jersey { display: grid; place-items: center; width: 6rem; height: 5rem; margin-bottom: .75rem; border-radius: 1rem; background: #465971; font-weight: 800; font-size: 2rem; }
+.jersey.unlocked { color: #102135; background: #93ddff; }
