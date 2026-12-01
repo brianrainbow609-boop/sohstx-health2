@@ -45,7 +45,13 @@ for (const game of games) {
   if (seenDirs.has(game.dir)) fail('duplicate catalog directory: ' + game.dir);
   if (seenTitles.has(game.title)) fail('duplicate game title: ' + game.title);
   seenDirs.add(game.dir); seenTitles.add(game.title);
-  for (const file of [game.dir + '/index.html', game.dir + '/install.html', 'games/art/' + game.art + '.webp']) {
+  const art = game.artUrl?.startsWith('/games/art/') ? game.artUrl.slice(1) : 'games/art/' + game.art + '.webp';
+  const files = [game.dir + '/index.html', art];
+  if (game.installable !== false) {
+    const install = game.installUrl?.slice(1) || game.dir + '/install.html';
+    files.push(path.extname(install) ? install : install + '.html');
+  }
+  for (const file of files) {
     if (!exists(file)) fail(game.title + ': required catalog file missing: ' + file);
   }
 }

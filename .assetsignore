@@ -17,3 +17,4 @@ games/shuffle-deez/game.browser.test.mjs
 games/shuffle-deez/rules.test.mjs
 games/hockey/game.browser.test.mjs
 games/hockey/rules.test.mjs
+games/sohlar/*.test.mjs

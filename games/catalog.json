@@ -1,5 +1,15 @@
 [
   {
+    "dir": "games/sohlar",
+    "title": "SohLar Alpha 0.1",
+    "genre": "Spaceflight simulation",
+    "art": "sohlar",
+    "artUrl": "/games/art/sohlar.png",
+    "installable": false,
+    "description": "Pilot a small freighter, chart courses between planets, trade ore at stations, and defend your cargo from raiders.",
+    "category": "simulation"
+  },
+  {
     "dir": "games/sohstx-dungeon-crawler",
     "title": "SohStx Dungeon Crawler",
     "genre": "First-person dungeon crawler",
