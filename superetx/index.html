@@ -4,79 +4,34 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#09121f">
-  <meta name="description" content="SuperETX coordinates project work, runs repeatable checks, and preserves verified checkpoints so work can resume safely.">
-  <title>SuperETX | SohStx</title>
+  <meta name="description" content="See how SuperETX helps projects keep moving across tools, devices, and interruptions.">
+  <title>Overview | SuperETX by SohStx</title>
   <link rel="stylesheet" href="advert.css">
 </head>
 <body>
-  <a class="skip" href="#hero">Skip to content</a>
-  <header class="site-header">
-    <div class="shell header-inner">
-      <a class="brand" href="/">SohStx</a>
-      <nav aria-label="Main navigation">
-        <a href="#capabilities">Capabilities</a>
-        <a href="#workflow">Workflow</a>
-        <a href="#updates">Verification</a>
-      </nav>
-    </div>
-  </header>
-  <main>
-    <section class="shell hero" id="hero" tabindex="-1">
-      <div>
-        <p class="product">SuperETX</p>
-        <h1>Keep complex projects moving.</h1>
-        <p class="lead">Coordinate queued work, run repeatable checks, and pick up from a verified checkpoint after an interruption.</p>
-        <div class="actions">
-          <a class="button primary" href="#workflow">See how it works</a>
-          <a class="button" href="#updates">View verification</a>
-        </div>
-      </div>
-      <div class="hero-art" aria-hidden="true">
-        <img src="../assets/brand/sohstx-gear-emblem.png" alt="" fetchpriority="high">
-      </div>
-    </section>
-    <section class="shell section" id="capabilities" aria-labelledby="capabilities-title">
-      <h2 id="capabilities-title">One workflow for recurring project work</h2>
-      <div class="cards">
-        <article><h3>Coordinate the queue</h3><p>Track priorities and dependencies, and keep work that requires approval on hold.</p></article>
-        <article><h3>Reuse existing tools</h3><p>Run registered project scripts and test suites. Reuse valid check results when the inputs support it.</p></article>
-        <article><h3>Recover with evidence</h3><p>Verify checkpoint integrity before restoring state. Quarantine interrupted attempts for review before replay.</p></article>
-      </div>
-    </section>
-    <section class="workflow section" id="workflow" aria-labelledby="workflow-title">
-      <div class="shell">
-        <h2 id="workflow-title">From intake to checkpoint</h2>
-        <ol class="flow">
-          <li><h3>Intake</h3><p>Reconcile the handoff and identify eligible work.</p></li>
-          <li><h3>Execute</h3><p>Run the task through a registered tool or script.</p></li>
-          <li><h3>Verify</h3><p>Record test results and flag issues for review.</p></li>
-          <li><h3>Checkpoint</h3><p>Save the verified state and identify the next task.</p></li>
-        </ol>
-      </div>
-    </section>
-    <section class="shell section" id="suites" aria-labelledby="uses-title">
-      <h2 id="uses-title">Where SuperETX fits</h2>
-      <div class="cards">
-        <article><h3>Release preparation</h3><p>Collect regression results and keep deployment behind an approval gate.</p></article>
-        <article><h3>Project handoffs</h3><p>Pass along what ran, what succeeded, and which issues still need attention.</p></article>
-        <article><h3>Interrupted runs</h3><p>Restore a verified snapshot and review unfinished attempts before continuing.</p></article>
-      </div>
-    </section>
-    <section class="shell section evidence" id="updates" aria-labelledby="proof-title">
-      <div>
-        <h2 id="proof-title">Verified in local testing</h2>
-        <p>November 29, 2026</p>
-      </div>
-      <dl>
-        <div><dt>50 passed</dt><dd>Integration checks covering pickup, synchronization, and recovery</dd></div>
-        <div><dt>4 completed</dt><dd>Regression jobs dispatched by the local supervisor</dd></div>
-      </dl>
-    </section>
-    <section class="shell section close" id="roadmap" aria-labelledby="projects-title">
-      <h2 id="projects-title">Explore SohStx projects</h2>
-      <a class="button primary" href="/games/">Open the Game Hub</a>
-    </section>
-  </main>
-  <footer class="shell"><a href="/">SohStx home</a></footer>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header"><div class="shell header-inner">
+    <a class="brand" href="/">SohStx</a>
+    <nav aria-label="SuperETX"><a href="index.html" aria-current="page">Overview</a><a href="workflow.html">Workflow</a><a href="router.html">Router</a><a href="engine.html">Modular Engine</a></nav>
+  </div></header>
+  <main id="main" tabindex="-1">
+<section class="shell hero">
+  <div><p class="product">SuperETX</p><h1>Pick up where the work left off.</h1>
+  <p class="lead">SuperETX helps you build, test, and hand off a project using the tools you already have. It keeps a record of what passed and what comes next.</p>
+  <div class="actions"><a class="button primary" href="workflow.html">See how it works</a><a class="button" href="#hockey">See a real project</a></div></div>
+  <div class="hero-art"><img src="../assets/brand/sohstx-gear-emblem.png" alt="" fetchpriority="high"></div>
+</section>
+<section class="shell section" id="capabilities"><h2>Spend less time starting over.</h2><p class="lead">When a tool hits a limit or you switch devices, the next session can read the last progress record and continue. When a fix can be shared across projects, the next project can start with that piece already built.</p></section>
+<section class="shell section case" id="hockey">
+  <div><h2>One problem, more than one game</h2><p>On a phone, SohStx Hockey needed better controls. That feedback turned into a shared joystick and buttons that other SohStx games could use. Hockey and Retread Rampage use the same touch-control code with different actions.</p><a class="button" href="/games/hockey/">Play SohStx Hockey</a></div><figure class="case-image"><picture><source srcset="assets/hockey-mobile.webp" type="image/webp"><img src="../games/art/sohstx-hockey.webp" alt="SohStx Hockey — Bev vs. London"></picture><figcaption>SohStx Hockey — Bev vs. London</figcaption></figure>
+</section>
+<section class="shell section" id="workflow"><h2>Explore how SuperETX works</h2><div class="cards">
+  <article><h3><a href="workflow.html">Workflow</a></h3><p>Follow the hockey project from phone feedback to a tested change and a handoff.</p></article>
+  <article><h3><a href="router.html">Router</a></h3><p>See how SuperETX picks an available tool with permission to do the job.</p></article>
+  <article><h3><a href="engine.html">Modular Engine</a></h3><p>See how two games can share controls and still play differently.</p></article>
+</div></section>
+<section class="shell section" id="updates"><h2>What a handoff captures</h2><p>The progress record includes the change, the checks that ran, any blockers and the next action. A release can wait for approval while other eligible work continues.</p></section>
+</main>
+  <footer class="shell"><a href="index.html">SuperETX overview</a> <a href="/games/">Game Hub</a> <a href="/">SohStx home</a></footer>
 </body>
 </html>
