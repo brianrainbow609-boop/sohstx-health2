@@ -117,5 +117,14 @@
     "description": "Skate as Bev or London. Pass to your wing, check for the puck, and play three periods of arcade hockey.",
     "category": "sports",
     "artAlt": "Bev and London approach the puck at center ice"
+  },
+  {
+    "dir": "games/superetx-engine-preview",
+    "title": "SuperETX Engine Preview",
+    "genre": "First-person prototype",
+    "art": "rampage",
+    "description": "Explore four tire shop levels and face the Tire Monster with ranged and melee combat.",
+    "category": "action",
+    "installable": false
   }
 ]

@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<script type="module" crossorigin src="./assets/index-LMQR5NFX.js"></script>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="/games/shared/controls.css">
+<title>After Hours | SuperETX Engine</title>
+<style>*{box-sizing:border-box}:root{--lightningcss-light: ;--lightningcss-dark:initial;color-scheme:dark;--ink:#0d141b;--line:#38505b;--amber:#ffd27a;--mint:#99f4dd}body{color:#ecf4f7;background:radial-gradient(at top,#1b323d,#0d141b 68%);min-height:100vh;margin:0;font:15px system-ui}main{width:min(94vw,1000px);margin:auto;padding-block:20px}h1{letter-spacing:-.045em;margin:0;font-size:clamp(1.6rem,4vw,2.6rem)}.masthead{flex-wrap:wrap;justify-content:space-between;align-items:end;gap:12px;padding-bottom:12px;display:flex}.brand{color:var(--mint);letter-spacing:.12em;text-transform:uppercase;margin:0 0 3px;font:700 .74rem ui-monospace,monospace}.tour{flex-wrap:wrap;gap:5px;margin-bottom:9px;display:flex}.tour a{color:#dbedf0;border:1px solid var(--line);border-radius:5px;min-height:36px;padding:7px 11px;text-decoration:none}.tour a[aria-current=page]{border-color:var(--amber);color:var(--amber);background:#3a3222}.viewport{background:#111b22;border:1px solid #526978;position:relative}canvas{width:100%;image-rendering:pixelated;display:block}.viewport:after{content:"";pointer-events:none;background:radial-gradient(#0000 55%,#0a131c54);position:absolute;inset:0}p{color:#d0d6de}a{color:var(--mint)}button{color:inherit;border:1px solid var(--line);font:inherit;cursor:pointer;background:#253645;border-radius:5px;padding:7px 11px}:focus-visible{outline:2px solid var(--amber);outline-offset:2px}.hud{border:1px solid var(--line);background:#182633;border-top:0;justify-content:space-between;gap:8px;padding:8px 12px;display:flex}.hud p{margin:0;font-weight:700}#shield{color:var(--amber);white-space:nowrap}.texture-controls{flex-wrap:wrap;align-items:center;gap:8px;margin-block:12px;display:flex}.texture-controls select{color:inherit;font:inherit;background:#253246;border:1px solid #66778a;border-radius:6px;padding:8px}#touch-controls{display:none}@media (any-pointer:coarse){#touch-controls{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-block:16px;display:grid}#touch-controls button{touch-action:none;-webkit-user-select:none;user-select:none;color:#fff;background:#253246;border:1px solid #566474;border-radius:6px;min-height:48px}}</style>
+<main>
+  <header class="masthead">
+    <div><p class="brand">SuperETX Engine</p><h1>After Hours</h1></div>
+    <div><a id="combat-link" href="?combat">Combat test room</a><a id="course-link" href="?" hidden>Return to course</a></div>
+  </header>
+  <nav class="tour" aria-label="Tour a room">
+    <a href="?tour=service" data-tour="service">Service Bay</a>
+    <a href="?tour=warehouse" data-tour="warehouse">Warehouse</a>
+    <a href="?tour=inspection" data-tour="inspection">Inspection Lane</a>
+    <a href="?tour=containment" data-tour="containment">Containment</a>
+  </nav>
+  <div class="viewport"><canvas width="384" height="216" tabindex="0" aria-label="First-person grid map" aria-describedby="controls"></canvas></div>
+  <div class="hud"><p id="level-status" role="status"></p><p id="shield"></p></div>
+  <div class="texture-controls">
+    <label for="level-finish">Level finish</label>
+    <select id="level-finish">
+      <option value="authored" selected>After Hours</option>
+      <option value="">Original course</option>
+      <option value="retro">Retro shop (64 px)</option>
+      <option value="realistic">Realistic shop</option>
+      <option value="timber">Timber and steel</option>
+    </select>
+    <span id="texture-status" aria-live="polite"></span>
+  </div>
+  <div id="weapon-controls" hidden>
+    <button type="button" data-weapon="ranged">Ranged</button>
+    <button type="button" data-weapon="melee">Melee</button>
+    <p id="weapon-status" aria-live="polite"></p>
+  </div>
+  <p id="objectives" hidden></p>
+  <p id="level-message" aria-live="polite" hidden></p>
+  <p id="controls">Use WASD and the arrow keys to move. Use Space or the Pulse touch control when sharing a tile with a training drone. Visit cyan objective markers to unlock the gold exit on the minimap.</p>
+  <div id="touch-controls" role="group" aria-label="Movement controls">
+    <button type="button" data-action="turn-left">Turn left</button>
+    <button type="button" data-action="forward">Forward</button>
+    <button type="button" data-action="turn-right">Turn right</button>
+    <button type="button" data-action="left">Strafe left</button>
+    <button type="button" data-action="back">Back</button>
+    <button type="button" data-action="right">Strafe right</button>
+    <button type="button" data-action="attack">Pulse</button>
+  </div>
+  <button id="pause" type="button">Pause</button>
+  <button id="retry" type="button" hidden>Retry level</button>
+  <button id="restart" type="button">Restart course</button>
+  <p><a style="color:#8bdcff" href="/games/">Return to Game Hub</a> <a style="color:#8bdcff;margin-inline-start:.65rem" href="/superetx/">SuperETX</a></p>
+</main>
+</html>
