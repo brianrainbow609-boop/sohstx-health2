@@ -9,7 +9,10 @@ for (const game of games) {
   const page = read(game.dir + '/index.html').toString();
   assert.match(page, /name=["']viewport["']/i, game.title);
   assert.ok(page.includes('/games/shared/controls.css'), game.title + ' focus style');
-  for (const path of [game.dir + '/install.html', 'games/art/' + game.art + '.webp']) {
+  const art = game.artUrl?.startsWith('/games/art/')
+    ? game.artUrl.slice(1) : 'games/art/' + game.art + '.webp';
+  const paths = game.installable === false ? [art] : [game.dir + '/install.html', art];
+  for (const path of paths) {
     assert.ok(fs.statSync(fileURLToPath(new URL(path, root))).size, path);
   }
 }

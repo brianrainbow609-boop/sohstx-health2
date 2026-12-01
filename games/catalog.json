@@ -1,5 +1,15 @@
 [
   {
+    "dir": "games/sohstx-dungeon-crawler",
+    "title": "SohStx Dungeon Crawler",
+    "genre": "First-person dungeon crawler",
+    "art": "sohstx-dungeon-crawler",
+    "artUrl": "/games/art/sohstx-dungeon-crawler.png",
+    "installable": false,
+    "description": "Leave Ashgate for the Ember Vault. Find the brass key, defeat the Vault Warden, and bring home the ember relic.",
+    "category": "adventure"
+  },
+  {
     "dir": "games/tloves-city-builder",
     "title": "TLoves City Builder",
     "genre": "City building · Survival",

@@ -59,7 +59,8 @@ function makeGameCard(game, render) {
   const template = document.createElement('template');
   template.innerHTML = '<article><div class="cover"><img alt="" loading="lazy"><span></span></div><div class="copy"><h3></h3><p></p><div class="actions"><a class="primary">Play</a><a class="secondary">Install</a><button type="button" class="game-favorite">Favorite</button></div></div></article>';
   const card = template.content.firstElementChild;
-  card.querySelector('img').src = '/games/art/' + game.art + '.webp';
+  card.querySelector('img').src = game.artUrl?.startsWith('/games/art/')
+    ? game.artUrl : '/games/art/' + game.art + '.webp';
   card.querySelector('.cover span').textContent = game.genre;
   card.querySelector('h3').textContent = game.title;
   card.querySelector('p').textContent = game.description;
@@ -74,6 +75,7 @@ function makeGameCard(game, render) {
   const install = card.querySelector('.secondary');
   install.href = game.installUrl || '/' + game.dir + '/install.html';
   install.setAttribute('aria-label', 'Install ' + game.title);
+  if (game.installable === false) install.remove();
   const favorite = card.querySelector('.game-favorite');
   favorite.setAttribute('aria-label', 'Favorite ' + game.title);
   favorite.setAttribute('aria-pressed', String(local.favorites.has(game.dir)));
