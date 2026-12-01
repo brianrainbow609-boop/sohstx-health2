@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#09121f">
-  <meta name="description" content="See how SuperETX helps projects keep moving across tools, devices, and interruptions.">
+  <meta name="description" content="How SuperETX went from manual assistance to routing work across tools.">
   <title>Overview | SuperETX by SohStx</title>
-  <link rel="stylesheet" href="advert.css">
+  <link rel="stylesheet" href="/superetx/advert.css">
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -15,22 +15,10 @@
     <nav aria-label="SuperETX"><a href="./" aria-current="page">Overview</a><a href="workflow">Workflow</a><a href="router">Router</a><a href="engine">Modular Engine</a></nav>
   </div></header>
   <main id="main" tabindex="-1">
-<section class="shell hero">
-  <div><p class="product">SuperETX</p><h1>Pick up where the work left off.</h1>
-  <p class="lead">SuperETX helps you build, test, and hand off a project using the tools you already have. It keeps a record of what passed and what comes next.</p>
-  <div class="actions"><a class="button primary" href="workflow">See how it works</a><a class="button" href="#hockey">See a real project</a></div></div>
-  <div class="hero-art"><img src="../assets/brand/sohstx-gear-emblem.png" alt="" fetchpriority="high"></div>
-</section>
-<section class="shell section" id="capabilities"><h2>Spend less time starting over.</h2><p class="lead">When a tool hits a limit or you switch devices, the next session can read the last progress record and continue. When a fix can be shared across projects, the next project can start with that piece already built.</p></section>
-<section class="shell section case" id="hockey">
-  <div><h2>One problem, more than one game</h2><p>On a phone, SohStx Hockey needed better controls. That feedback turned into a shared joystick and buttons that other SohStx games could use. Hockey and Retread Rampage use the same touch-control code with different actions.</p><a class="button" href="/games/hockey/">Play SohStx Hockey</a></div><figure class="case-image"><picture><source srcset="assets/hockey-mobile.webp" type="image/webp"><img src="../games/art/sohstx-hockey.webp" alt="SohStx Hockey — Bev vs. London"></picture><figcaption>SohStx Hockey — Bev vs. London</figcaption></figure>
-</section>
-<section class="shell section" id="workflow"><h2>Explore how SuperETX works</h2><div class="cards">
-  <article><h3><a href="workflow">Workflow</a></h3><p>Follow the hockey project from phone feedback to a tested change and a handoff.</p></article>
-  <article><h3><a href="router">Router</a></h3><p>See how SuperETX picks an available tool with permission to do the job.</p></article>
-  <article><h3><a href="engine">Modular Engine</a></h3><p>See how two games can share controls and still play differently.</p></article>
-</div></section>
-<section class="shell section" id="updates"><h2>What a handoff captures</h2><p>The progress record includes the change, the checks that ran, any blockers and the next action. A release can wait for approval while other eligible work continues.</p></section>
+<section class="shell hero"><div><p class="product">SuperETX</p><h1>How SuperETX learned to route work</h1><p class="lead">It started with copying commands between chat and the terminal. Follow one failed build to see how SuperETX chooses a tool, checks the fix and saves where to resume.</p><div class="actions"><a class="button primary" href="#workflow">Follow the story</a></div></div><div class="hero-art"><img src="/assets/brand/sohstx-gear-emblem.png" alt="" fetchpriority="high"></div></section>
+<section class="shell section" id="workflow"><h2><a href="/superetx/workflow">The manual assistance loop</a></h2><p class="lead">SuperETX began as a way to keep programming when ChatGPT Work was unavailable. Manual assistance kept the project moving, one round trip at a time.</p><div class="story-flow"><div><h3>Copy the command</h3><p>Take the next command from chat.</p></div><span class="story-arrow" aria-hidden="true">&#8595;</span><div><h3>Switch windows and run it</h3><p>Paste it into the terminal and run it.</p></div><span class="story-arrow" aria-hidden="true">&#8595;</span><div><h3>Bring the result back</h3><p>Copy the output into chat to get the next step.</p></div></div></section>
+<section class="shell section" id="router"><h2><a href="/superetx/router">How the router picks a tool</a></h2><p class="lead">The turning point was giving SuperETX a way to choose how each step gets done. In this example, a failed build needs a code change and a test, so the router picks Local Codex when it is available.</p><div class="story-flow"><div><h3>A build fails</h3><p>The workflow passes the error and the next step to the router.</p></div><span class="story-arrow" aria-hidden="true">&#8595;</span><div><h3>Router</h3><p>Check which tools can do the job and are available with permission.</p></div><span class="story-arrow" aria-hidden="true">&#8595;</span><div class="story-branches"><div><h3>Local Codex</h3><p>Inspect the error, edit the code and rerun the test.</p></div><div><h3>Connected tools</h3><p>Use an authorized integration when it can do the step.</p></div><div><h3>Manual assistance</h3><p>Give you a copy-ready command and resume from the result.</p></div></div></div></section>
+<section class="shell section" id="engine"><h2><a href="/superetx/engine">From failed build to verified fix</a></h2><p class="lead">Reusable pieces handle the check and save the result. The workflow uses the checkpoint to pick up the next task or resume in another session.</p><div class="story-flow"><div><h3>Fix the build</h3><p>Local Codex makes a targeted code change.</p></div><span class="story-arrow" aria-hidden="true">&#8595;</span><div><h3>Rerun the failing test</h3><p>If it still fails, the workflow uses the new output to choose the next step.</p></div><span class="story-arrow" aria-hidden="true">&#8595;</span><div><h3>Save a checkpoint</h3><p>When the check passes, record what changed, what passed and where to resume.</p></div></div></section>
 </main>
   <footer class="shell"><a href="./">SuperETX overview</a> <a href="/games/">Game Hub</a> <a href="/">SohStx home</a></footer>
 </body>

@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#09121f">
-  <meta name="description" content="See how SohStx Hockey and Retread Rampage reuse the same touch-control module.">
+  <meta name="description" content="Reusable pieces handle the check and save the result. The workflow uses the checkpoint to pick up the next task or resume in another session.">
   <title>Modular Engine | SuperETX by SohStx</title>
-  <link rel="stylesheet" href="advert.css">
+  <link rel="stylesheet" href="/superetx/advert.css">
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -14,7 +14,9 @@
     <a class="brand" href="/">SohStx</a>
     <nav aria-label="SuperETX"><a href="./">Overview</a><a href="workflow">Workflow</a><a href="router">Router</a><a href="engine" aria-current="page">Modular Engine</a></nav>
   </div></header>
-  <main id="main" tabindex="-1"><header class="shell section page-intro"><p class="product">Modular Engine</p><h1>Build the controls once. Give each game its own moves.</h1><p class="lead">A module is a piece of code a project can reuse. The same module can turn screen touches into movement and button presses across different games.</p></header><section class="shell section"><h2>How the same controls serve two games</h2><div class="module-diagram"><div><h3>Phone input</h3><p>Joystick movement and button presses</p></div><div><h3>Shared touch-controls module</h3><p>Reads movement and sends button actions to the game.</p></div><div class="module-branches"><article><h3>SohStx Hockey</h3><p>Skate, pass, shoot, or check.</p></article><article><h3>Retread Rampage</h3><p>Move through the shop and attack tire monsters.</p></article></div></div></section><section class="shell section"><h2>What reuse saves</h2><p>A fix in the shared controls can benefit every game that calls that module. Each game still needs its own checks because its layout and buttons have different jobs.</p><div class="actions"><a class="button primary" href="/games/hockey/">Play SohStx Hockey</a><a class="button" href="/TireShop/">Play Retread Rampage</a></div></section></main>
+  <main id="main" tabindex="-1">
+<header class="shell section page-intro"><h1>From failed build to verified fix</h1><p class="lead">Reusable pieces handle the check and save the result. The workflow uses the checkpoint to pick up the next task or resume in another session.</p></header><section class="shell section"><div class="story-flow"><div><h3>Fix the build</h3><p>Local Codex makes a targeted code change.</p></div><span class="story-arrow" aria-hidden="true">&#8595;</span><div><h3>Rerun the failing test</h3><p>If it still fails, the workflow uses the new output to choose the next step.</p></div><span class="story-arrow" aria-hidden="true">&#8595;</span><div><h3>Save a checkpoint</h3><p>When the check passes, record what changed, what passed and where to resume.</p></div></div><div class="actions"><a class="button primary" href="/superetx/">Back to the overview</a></div></section>
+</main>
   <footer class="shell"><a href="./">SuperETX overview</a> <a href="/games/">Game Hub</a> <a href="/">SohStx home</a></footer>
 </body>
 </html>
