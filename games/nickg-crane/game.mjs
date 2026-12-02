@@ -27,7 +27,34 @@ let accumulated = 0;
 let meterTime = 0;
 let storageMessage = '';
 
-function sound(notes) {
+const nickTips = [
+  'Easy on the controls. Slow is smooth, smooth is fast.',
+  'Watch the swing before you lower. The load has momentum.',
+  'A centered hook makes the whole job easier.',
+  'Clear that barrier before traveling across the yard.',
+  'Use creep mode for the last few feet of a placement.',
+  'The green crosshair is your friend. Settle over it before release.'
+];
+let nickTipIndex = 0;
+let lastNickMood = '';
+function nickSays(message, mood = 'ON COMMS') {
+  if ($('mentor-advice').textContent !== message) $('mentor-advice').textContent = message;
+  if (lastNickMood !== mood) { $('mentor-mood').textContent = mood; lastNickMood = mood; }
+}
+$('mentor-tip').addEventListener('click', () => {
+  nickSays(nickTips[nickTipIndex++ % nickTips.length], 'OPERATOR TIP');
+});
+function nickBrief(lift, isPreview = false) {
+  const data = telemetry(lift);
+  if (data.demand > data.capacity) return nickSays('Hold it! Your selected crane setup is over its game-rated capacity. Change the rig, boom or outriggers.', 'CHECK SETUP');
+  if (isPreview) return nickSays('Job briefing: ' + jobs[lift.index].name + '. Set your hook at the balance point, check the clearance, then take it steady.', 'JOB BRIEFING');
+  if (lift.result) return nickSays(lift.result.failed ? 'That lift went sideways. Reset the plan and we will get it right.' : 'Beautiful landing! That is how you run a clean yard. On to the next one!', lift.result.failed ? 'RESET & RETRY' : 'NICE WORK');
+  if (lift.warning) return nickSays('Eyes up! ' + lift.warning, 'CAUTION');
+  if (!lift.attached) return nickSays('Line up the hook with the yellow marker. Lower the hoist and attach when you are close.', 'PICKUP');
+  if (lift.height < jobs[lift.index].obstacle[4] + 2) return nickSays('Get some height on that cargo before you cross the barrier.', 'CLEARANCE');
+  if (Math.abs(data.error) < jobs[lift.index].clearance * 2) return nickSays('You are close to the landing pad. Creep in, settle the swing, then lower gently.', 'FINAL APPROACH');
+  return nickSays('Good pickup. Keep the load steady and move toward the green target.', 'IN TRANSIT');
+}function sound(notes) {
   if (progress.muted) return;
   try {
     audio ??= new AudioContext();
@@ -89,6 +116,7 @@ function updateBrief() {
   $('cargo').textContent = job.cargo + ' · ' + parts + ' · Load ' + mass + ' · Balance ' + balance +
     ' · Barrier ' + job.obstacle[4] + ' · Pad tolerance ' + job.clearance;
   preview = plan();
+  nickBrief(preview, true);
   updateGauges(preview, true);
 }
 
@@ -155,6 +183,7 @@ function showResult() {
   finished = true;
   clearInput();
   const result = state.result;
+  nickBrief(state);
   const finalJob = state.index === jobs.length - 1;
   $('result').hidden = false;
   $('result-title').textContent = result.failed ? 'Lift stopped' : finalJob ? 'Breakwater delivered' : 'Cargo delivered';
@@ -253,6 +282,7 @@ function frame(now) {
     }
     if (now - meterTime > 95 || state.result) {
       updateGauges(state);
+      nickBrief(state);
       syncMessage();
       meterTime = now;
     }
