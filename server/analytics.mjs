@@ -2,6 +2,7 @@ const GAME_ROOTS=['/robert','/pinball','/tireshop','/island','/night-shift','/ti
 export function isAnalyticsEligiblePath(path){
  if(typeof path!=='string'||!path.startsWith('/'))return false;
  const value=path.toLowerCase();
+ if(/^\/games\/nickg-crane\/calculator(?:\.html)?\/?$/.test(value))return false;
  if(value==='/'||value==='/games'||value.startsWith('/games/'))return true;
  return GAME_ROOTS.some(root=>value===root||value.startsWith(root+'/'));
 }

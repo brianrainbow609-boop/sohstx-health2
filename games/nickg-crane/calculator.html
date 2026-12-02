@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101923">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Rigging Calculator | NickG's Crane and Rigging</title>
+  <link rel="icon" href="icon192.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="calculator.css">
+  <script type="module" src="calculator.mjs"></script>
+</head>
+<body>
+  <main class="calculator">
+    <header class="mast"><a href="./">← NickG's Crane and Rigging</a></header>
+    <div class="calculator-intro">
+      <h1>Rigging Calculator</h1>
+      <p>These idealized equations are independent of the game’s fictional physics. Results are for mathematical reference only. Do not use them to approve a lift or determine equipment ratings.</p>
+      <p>Calculations use SI units internally. Results are approximate and displayed to six significant digits.</p>
+    </div>
+    <nav aria-label="Calculations"><a href="#units">Unit conversion</a><a href="#volume">Mass and weight from volume</a><a href="#sling">Two-leg sling tension</a><a href="#cg">Center of gravity</a><a href="#beam">Beam support reactions</a><a href="#reach">Boom geometry</a><a href="#pressure">Average ground pressure</a></nav>
+    <noscript><p>Enable JavaScript to use the calculator.</p></noscript>
+    <div class="calculator-grid">
+      <section id="units" class="console" aria-labelledby="units-title">
+        <h2 id="units-title">Unit conversion</h2>
+        <p class="equation">lb × 0.45359237 = kg · ft × 0.3048 = m · degrees × π / 180 = radians</p>
+        <p>The pound (lb) here is a unit of mass. Each conversion stays within one dimension.</p>
+        <form>
+          <label>Value<input name="value" type="number" step="any" required></label>
+<label>Conversion<select name="pair"><option value="lb kg">lb → kg</option><option value="kg lb">kg → lb</option><option value="ft m">ft → m</option><option value="m ft">m → ft</option><option value="deg rad">deg → rad</option><option value="rad deg">rad → deg</option></select></label>
+          <button type="submit" disabled>Calculate</button>
+          <output aria-live="polite" aria-atomic="true"></output>
+        </form>
+      </section>
+      <section id="volume" class="console" aria-labelledby="volume-title">
+        <h2 id="volume-title">Mass and weight from volume</h2>
+        <p class="equation">m = V × ρ · W = m × g</p>
+        <p>Use the occupied material volume and your supplied uniform density. Weight is a force calculated at standard gravity, 9.80665 m/s².</p>
+        <form>
+          <label>Volume (m³)<input name="volume" type="number" step="any" min="0" required></label>
+          <label>Material density (kg/m³)<input name="density" type="number" step="any" min="0" required></label>
+          <button type="submit" disabled>Calculate</button>
+          <output aria-live="polite" aria-atomic="true"></output>
+        </form>
+      </section>
+      <section id="sling" class="console" aria-labelledby="sling-title">
+        <h2 id="sling-title">Two-leg sling tension</h2>
+        <p class="equation">T = W / (2 × sin θ)</p>
+        <p>θ is each leg’s angle above horizontal, greater than 0° and at most 90°. Both legs share a centered static load equally. Tension rises as the legs approach horizontal. The model omits sling weight and dynamic loads.</p>
+        <form>
+          <label>Load weight force (N)<input name="weight" type="number" step="any" min="0" required></label>
+          <label>Angle above horizontal (°)<input name="angle" type="number" step="any" min="0" max="90" required></label>
+          <button type="submit" disabled>Calculate</button>
+          <output aria-live="polite" aria-atomic="true"></output>
+        </form>
+      </section>
+      <section id="cg" class="console" aria-labelledby="cg-title">
+        <h2 id="cg-title">Center of gravity</h2>
+        <p class="equation">rCG = Σ(mᵢ × rᵢ) / Σmᵢ</p>
+        <p>Use a shared origin and uniform gravity. Coordinates may be signed. At least one mass must be positive.</p>
+        <form>
+          <label>Point masses (kg, x m, y m, z m)<textarea name="rows" required rows="4" aria-describedby="cg-rows"></textarea></label><p id="cg-rows">Enter one point per line as four comma-separated numbers, for example <code>2, -2, 1, 4</code>.</p>
+          <button type="submit" disabled>Calculate</button>
+          <output aria-live="polite" aria-atomic="true"></output>
+        </form>
+      </section>
+      <section id="beam" class="console" aria-labelledby="beam-title">
+        <h2 id="beam-title">Beam support reactions</h2>
+        <p class="equation">Rright = Σ(Fᵢ × xᵢ / L) · Rleft = Σ(Fᵢ × (L − xᵢ) / L)</p>
+        <p>Use a horizontal, simply supported beam with supports at both ends. Enter only downward point forces within the span, measured from the left support. Include beam weight as a separate force at its center of gravity if applicable.</p>
+        <form>
+          <label>Span (m)<input name="span" type="number" step="any" min="0" required></label><label>Point loads (N, position m)<textarea name="rows" required rows="4" aria-describedby="beam-rows"></textarea></label><p id="beam-rows">Enter one load per line as two comma-separated numbers, for example <code>1000, 2</code>.</p>
+          <button type="submit" disabled>Calculate</button>
+          <output aria-live="polite" aria-atomic="true"></output>
+        </form>
+      </section>
+      <section id="reach" class="console" aria-labelledby="reach-title">
+        <h2 id="reach-title">Boom geometry</h2>
+        <p class="equation">Radius = d + L × cos θ · Tip height = h + L × sin θ</p>
+        <p>θ is the elevation above horizontal (0° to 90°). The pivot offset d is measured outward from the rotation axis along the boom’s horizontal projection. Pivot height h is measured from ground. This straight rigid boom model omits deflection and hook geometry.</p>
+        <form>
+          <label>Boom length (m)<input name="length" type="number" step="any" min="0" required></label>
+          <label>Elevation above horizontal (°)<input name="angle" type="number" step="any" min="0" max="90" required></label>
+          <label>Pivot height (m)<input name="height" type="number" step="any" min="0" required></label>
+          <label>Outward pivot offset (m)<input name="offset" type="number" step="any" min="0" required></label>
+          <button type="submit" disabled>Calculate</button>
+          <output aria-live="polite" aria-atomic="true"></output>
+        </form>
+      </section>
+      <section id="pressure" class="console" aria-labelledby="pressure-title">
+        <h2 id="pressure-title">Average ground pressure</h2>
+        <p class="equation">p = F / A · 1 Pa = 1 N/m²</p>
+        <p>Use the specified normal force and effective contact area. The result is average pressure across that area. Peak pressure and ground bearing capacity require other information.</p>
+        <form>
+          <label>Normal force (N)<input name="force" type="number" step="any" min="0" required></label>
+          <label>Contact area (m²)<input name="area" type="number" step="any" min="0" required></label>
+          <button type="submit" disabled>Calculate</button>
+          <output aria-live="polite" aria-atomic="true"></output>
+        </form>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

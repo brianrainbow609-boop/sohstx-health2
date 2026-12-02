@@ -1,0 +1,44 @@
+export const frames = { idle: 4, walk: 4, operate: 4, win: 4 };
+
+export function nick(g, x, y, scale, action, frame) {
+  const stride = action === 'walk' ? [0, 2, 0, -2][frame] : 0;
+  const bounce = action === 'win' ? [0, -2, -3, -1][frame] : [0, 0, 1, 0][frame];
+  g.save();
+  g.translate(Math.round(x), Math.round(y));
+  g.scale(scale, scale);
+  const box = (color, a, b, w, h) => { g.fillStyle = color; g.fillRect(a, b, w, h); };
+  box('#080f19', 5 + stride, 23 + bounce, 6, 7);
+  box('#080f19', 12 - stride, 23 + bounce, 6, 7);
+  box('#355875', 6 + stride, 23 + bounce, 4, 5);
+  box('#426789', 13 - stride, 23 + bounce, 4, 5);
+  box('#211c23', 4 + stride, 28 + bounce, 7, 3);
+  box('#211c23', 12 - stride, 28 + bounce, 7, 3);
+  box('#8b6244', 4 + stride, 28 + bounce, 6, 1);
+  box('#8b6244', 13 - stride, 28 + bounce, 6, 1);
+  g.translate(0, bounce);
+  box('#0c1724', 4, 12, 15, 12);
+  box('#71828d', 5, 12, 13, 4);
+  box('#17232d', 7, 14, 9, 10);
+  box('#33434b', 7, 15, 2, 8);
+  box('#a4a8a6', 11, 16, 1, 6);
+  box('#485a63', 9, 20, 2, 2);
+  box('#485a63', 13, 20, 2, 2);
+  const arm = action === 'win' ? -7 : action === 'operate' ? -3 - (frame % 2) : stride;
+  box('#657680', 4, 14, 3, 6);
+  box('#657680', 16, 14, 3, 6);
+  box('#657680', 2, Math.min(18, 18 + arm), 4, Math.abs(arm) + 2);
+  box('#657680', 18, Math.min(18, 18 + arm), 4, Math.abs(arm) + 2);
+  box('#be8e52', 1, 18 + arm, 4, 3);
+  box('#dfac64', 19, 18 + arm, 4, 3);
+  box('#4d3d35', 7, 3, 10, 10);
+  box('#9d694d', 8, 4, 8, 7);
+  box('#dca179', 9, 5, 7, 4);
+  box('#352823', 7, 3, 10, 2);
+  box('#594034', 8, 9, 9, 3);
+  box('#382a28', 9, 11, 7, 3);
+  box('#1b2631', 10, 7, 1, 1);
+  box('#1b2631', 14, 7, 1, 1);
+  box('#e7b28b', 12, 8, 2, 1);
+  box('#ab7857', 11, 10, 3, 1);
+  g.restore();
+}

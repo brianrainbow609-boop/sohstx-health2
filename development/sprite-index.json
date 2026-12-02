@@ -91,6 +91,17 @@
       ]
     }
   ],
+  "procedural": [
+    {
+      "name": "NickG",
+      "type": "character",
+      "project": "games/nickg-crane",
+      "projectTitle": "NickG's Crane and Rigging",
+      "file": "games/nickg-crane/nickg-procedural.png",
+      "metadata": "games/nickg-crane/sprite.json",
+      "sourceSheetStatus": "pending-import"
+    }
+  ],
   "embedded": [
     {
       "project": "Robert",

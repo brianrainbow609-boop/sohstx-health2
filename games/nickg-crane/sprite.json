@@ -1,0 +1,22 @@
+{
+  "id": "nickg",
+  "name": "NickG",
+  "type": "character",
+  "project": "NickG's Crane and Rigging",
+  "tags": ["pixel art", "operator", "beard"],
+  "source": {
+    "referencePhoto": "User-provided NickG photo in conversation",
+    "referenceSheet": "User-generated NickG pixel sprite sheet in conversation",
+    "originalSheetStatus": "pending-import",
+    "originalSheetFile": null
+  },
+  "asset": {
+    "kind": "original procedural pixel art",
+    "renderer": "sprite.mjs",
+    "atlas": "nickg-procedural.png",
+    "frameWidth": 24,
+    "frameHeight": 32,
+    "columns": 4,
+    "rows": ["idle", "walk", "operate", "win"]
+  }
+}

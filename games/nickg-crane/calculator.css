@@ -1,0 +1,24 @@
+.calculator { max-width: 980px; }
+.calculator-intro { margin: 24px 0 16px; max-width: 72ch; }
+.calculator p { line-height: 1.5; color: var(--dim); }
+.calculator nav { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-bottom: 16px; }
+.calculator a { display: inline-flex; align-items: center; min-height: 44px; }
+.calculator-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr)); gap: 16px; }
+.calculator section { padding: 18px; scroll-margin-top: 12px; }
+.calculator .equation { color: var(--gold); font-family: ui-monospace, monospace; overflow-wrap: anywhere; }
+.calculator label { font-size: 1rem; }
+.calculator input, .calculator textarea, .calculator select {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px;
+  border: 1px solid #748da1;
+  border-radius: 6px;
+  color: inherit;
+  background: #101923;
+  font: inherit;
+}
+.calculator textarea { resize: vertical; }
+.calculator form p { margin: 0; }
+.calculator :focus-visible { outline: 3px solid var(--mint); outline-offset: 3px; }
+.calculator output { display: block; min-height: 1.5em; color: var(--mint); overflow-wrap: anywhere; }
+.calculator output.error { color: #ffac9d; }

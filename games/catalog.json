@@ -1,5 +1,15 @@
 [
   {
+    "dir": "games/nickg-crane",
+    "title": "NickG's Crane and Rigging",
+    "genre": "Crane simulation · Precision puzzle",
+    "art": "nickg-crane",
+    "artUrl": "/games/art/nickg-crane.png",
+    "description": "Balance industrial cargo, work the crane and land each load on its marked pad through wind and swing.",
+    "category": "simulation",
+    "featured": true
+  },
+  {
     "dir": "games/sohlar",
     "title": "SohLar Alpha 0.1",
     "genre": "Spaceflight simulation",

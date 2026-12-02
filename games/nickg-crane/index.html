@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101923">
+  <meta name="description" content="Rig, lift and land industrial cargo in an original crane precision game.">
+  <title>NickG's Crane and Rigging</title>
+  <link rel="icon" href="icon192.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="/games/shared/controls.css">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="game.mjs"></script>
+</head>
+<body>
+  <main>
+    <header class="mast">
+      <a class="back" href="/games/">← Games Hub</a>
+      <div class="utilities">
+        <button id="sound" aria-pressed="false">Sound</button>
+        <a href="calculator.html">Rigging calculator</a>
+        <a href="install.html">Install</a>
+      </div>
+    </header>
+    <div class="title">
+      <div><p class="brand">SOH/STX · YARD OPERATIONS</p><h1><span>NickG's</span> Crane and Rigging</h1></div>
+      <p id="job-label"></p>
+    </div>
+    <div class="deck">
+      <section class="scene" aria-label="Crane yard and instruments">
+        <canvas id="yard" width="320" height="218" role="img" aria-label="Overhead yard with a striped barrier and green cargo pad, plus a side elevation"></canvas>
+        <dl class="gauges">
+          <div><dt>Demand / capacity</dt><dd id="capacity"></dd><meter id="capacity-meter" min="0" max="1.2" low=".75" high="1" optimum="0" value="0" aria-label="Capacity utilization"></meter></div>
+          <div><dt>Height</dt><dd id="height">—</dd></div>
+          <div><dt>Radius</dt><dd id="radius">—</dd></div>
+          <div><dt>Damage</dt><dd id="damage">—</dd></div>
+        </dl>
+        <p id="telemetry" class="telemetry"></p>
+      </section>
+
+      <section class="console" aria-label="Operator console">
+        <form id="setup">
+          <h2>Lift plan</h2>
+          <label>Job <select id="job"></select></label>
+          <p class="brief" id="cargo"></p>
+          <div class="configuration">
+            <label>Crane <select id="rig"></select></label>
+            <label>Hook point <select id="hook"><option>Left −10</option><option selected>Center 0</option><option>Right +10</option></select></label>
+            <label>Boom <select id="boom"><option value="low">Low · max 33</option><option value="high">High · max 62</option></select></label>
+            <label class="check"><input type="checkbox" id="outriggers" checked> Outriggers</label>
+          </div>
+          <button class="primary" type="submit">Start lift</button>
+          <details class="workshop">
+            <summary>Workshop <span id="workshop-label"></span></summary>
+            <p>Heavy carrier unlocks after First shift. Long boom and the swing damper unlock after Foundry transfer.</p>
+            <label class="check"><input id="damper" type="checkbox"> Fit swing damper</label>
+          </details>
+        </form>
+
+        <div id="controls" hidden>
+          <div class="console-heading"><h2>Crane controls</h2><button id="restart">Lift plan</button></div>
+          <p id="message" role="status"></p>
+          <div class="operators" id="touch-controls">
+            <div class="joystick">
+              <div class="stick-caption">TROLLEY</div>
+              <div class="stick" data-stick aria-hidden="true"><i></i></div>
+              <div class="stick-caption">← SLEW →</div>
+            </div>
+            <div class="commands">
+              <button data-action="up">▲ Hoist</button>
+              <button data-action="down">▼ Lower</button>
+              <button data-action="latch" class="primary" id="latch">Attach</button>
+              <button id="creep" aria-pressed="false">Creep</button>
+            </div>
+          </div>
+          <div class="directional" aria-label="Single-step movement">
+            <button data-action="left" aria-label="Slew left">↶ Left</button>
+            <button data-action="right" aria-label="Slew right">↷ Right</button>
+            <button data-action="out" aria-label="Trolley outward">↑ Out</button>
+            <button data-action="in" aria-label="Trolley inward">↓ In</button>
+          </div>
+          <div class="result" id="result" hidden>
+            <h3 id="result-title"></h3>
+            <p id="result-score"></p>
+            <button class="primary" id="next">Next job</button>
+          </div>
+        </div>
+      </section>
+    </div>
+    <details class="help">
+      <summary>How to operate</summary>
+      <ol>
+        <li>Pick the hook nearest the cargo’s balance point. Use the demand and capacity meter to check the starting setup.</li>
+        <li>Lower to 2 or less and attach at the yellow point. Hoist above the striped barrier before traveling.</li>
+        <li>Move the cargo center onto the green crosshair. Use Creep for small corrections. Lower to 2 or less, let the swing settle, then release.</li>
+      </ol>
+      <p>Joystick up/down moves the trolley out/in. Left/right slews the boom. The movement buttons also work with keyboard focus. Hold arrows or WASD to move, Q/E to hoist/lower, Space to attach/release and Shift to creep.</p>
+    </details>
+    <footer>Fictional, simplified game physics. All values are in game units. Never use this game for real crane lift planning or safety decisions.</footer>
+  </main>
+</body>
+</html>
