@@ -21,16 +21,18 @@
   <div class="workspace">
     <section class="map-panel" aria-label="City map">
       <div class="map-bar">
-        <label>Map view <select id="view"><option value="city">City</option><option value="traffic">Traffic</option><option value="utilities">Utilities</option><option value="services">Services</option></select></label>
+        <label>Map view <select id="view"><option value="city">City</option><option value="traffic">Traffic</option><option value="utilities">Utilities</option><option value="services">Services</option><option value="value">Land value</option><option value="industry">Industry</option><option value="education">Education</option><option value="transit">Transit</option></select></label>
         <div class="map-actions"><button id="overview">Overview</button><button id="recenter">City Hall</button><button id="zoom-out" aria-label="Zoom out">−</button><button id="zoom-in" aria-label="Zoom in">+</button></div>
       </div>
-      <canvas id="map" tabindex="0" aria-label="City map. Arrow keys move the selected plot. Enter applies the current tool. Drag to pan."></canvas>
+      <div class="map-stage"><canvas id="map" tabindex="0" aria-label="City map. Arrow keys move the selected plot. Hold Shift to move 16 tiles. Enter applies the current tool. Drag to pan."></canvas><canvas id="minimap" width="144" height="144" aria-label="Territory minimap. Tap a location to pan."></canvas></div>
       <p id="legend"></p>
       <div class="plot-bar"><output id="plot"></output><button id="apply">Use selected plot</button></div>
       <p id="status" role="status"></p>
+      <section class="build-panel" aria-labelledby="build-title"><div class="build-bar"><h2 id="build-title">Build</h2><label class="line-tool" hidden><input id="line" type="checkbox"> Build road in a line</label><label>Tools <select id="tool-group"><option value="all">All</option><option value="zones">Zones</option><option value="roads">Roads</option><option value="services">Services</option><option value="industry">Industry</option></select></label></div><div id="tools" class="tools"></div></section>
     </section>
     <aside>
-      <section aria-labelledby="build-title"><h2 id="build-title">Build</h2><div id="tools" class="tools"></div></section>
+      <section aria-labelledby="growth-title"><h2 id="growth-title">City demand</h2><p id="demand"></p><p id="households"></p></section>
+      <section aria-labelledby="trade-title"><h2 id="trade-title">Industry &amp; trade</h2><p id="inventory"></p><p id="trade"></p><p id="freight"></p></section>
       <section aria-labelledby="advisor-title"><h2 id="advisor-title">Advisor</h2><ul id="advice"></ul></section>
       <section aria-labelledby="budget-title">
         <h2 id="budget-title">Budget</h2>
@@ -39,7 +41,7 @@
         <p id="balance"></p>
       </section>
       <section aria-labelledby="milestone-title"><h2 id="milestone-title">Milestones</h2><ol id="progress"></ol></section>
-      <form id="new-city"><label for="seed">New map seed</label><div><input id="seed" type="number" min="0" max="4294967295" step="1" placeholder="Random"><button>New city</button></div><p id="world"></p></form>
+      <form id="new-city"><label for="seed">New map seed</label><div><input id="seed" type="number" min="0" max="4294967295" step="1" placeholder="Random"><button>New city</button></div></form><section aria-labelledby="territory-title"><h2 id="territory-title">Territory</h2><button id="expand">Open territory</button><p id="world"></p></section>
     </aside>
   </div>
 </main>

@@ -1,7 +1,7 @@
 ﻿import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createGameState, loadGame, saveGame } from '../shared/game-kit.mjs';
-import { CENTER, SIZE, SAVE_KEY, terrainFor, newCity, validCity, build, survey, advance, advice } from './city-model.mjs';
+import { CENTER, SIZE, SAVE_KEY, owns, packCity, unpackCity, migrateCity, expand, terrainFor, newCity, validCity, build, survey, advance, advice } from './city-model.mjs';
 
 const seed = 701;
 const terrain = terrainFor(seed);
@@ -21,13 +21,13 @@ function starter() {
 }
 
 test('terrain is reproducible, varied and starts with an open construction area', () => {
-  assert.equal(terrain.length, 128 ** 2);
+  assert.equal(terrain.length, 512 ** 2);
   assert.deepEqual(terrainFor(seed), terrain);
   assert.notDeepEqual(terrainFor(seed + 1), terrain);
   assert.equal(new Set(terrain).size, 4);
   assert.equal(terrain[CENTER], 1);
   const city = newCity(seed);
-  assert.equal(build(city, terrain, terrain.indexOf(0), 'road'), 'Build on grass or forest.');
+  assert.equal(build(city, terrain, terrain.findIndex((tile, i) => tile === 0 && owns(city, i)), 'road'), 'Build on grass or forest.');
   assert.equal(build(city, terrain, CENTER, 'clear'), 'City Hall is the road network’s connection point.');
   assert.match(build(city, terrain, CENTER + 1, 'avenue'), /milestone/);
   assert.equal(city.cash, 850);
@@ -51,8 +51,8 @@ test('a starter city makes money, unlocks clinics and persists a versioned save'
   assert.equal(city.balance.grant, 0);
   const data = new Map();
   const storage = { setItem: (k, v) => data.set(k, v), getItem: k => data.get(k) };
-  saveGame(storage, SAVE_KEY, createGameState({ name: 'TLoves City Builder', version: 2, initial: city }));
-  assert.deepEqual(loadGame(storage, SAVE_KEY).data, city);
+  saveGame(storage, SAVE_KEY, createGameState({ name: 'TLoves City Builder', version: 3, initial: packCity(city) }));
+  assert.deepEqual(unpackCity(loadGame(storage, SAVE_KEY).data), city);
   assert.equal(validCity(city), true);
   assert.equal(validCity({ ...city, plots: { ...city.plots, '-1': { type: 'home' } } }), false);
 });
@@ -102,4 +102,95 @@ test('a connected town can reach City and upgrade bottlenecks', () => {
     advance(city);
   }
   assert.equal(city.tier, 3);
+});
+
+test('2.0 migration and land purchases preserve the starter district', () => {
+  const { size, ...legacy } = starter();
+  legacy.plots = Object.fromEntries(Object.entries(legacy.plots).map(([i, plot]) =>
+    [(Math.floor(i / SIZE) - 192) * 128 + i % SIZE - 192, plot]));
+  const city = migrateCity(legacy);
+  assert.deepEqual(city, starter());
+  assert.match(build(city, terrain, CENTER + 65, 'road'), /Purchase/);
+  assert.match(expand(city), /Town/);
+  city.tier = 3;
+  city.cash = 5000;
+  assert.equal(expand(city), '');
+  assert.equal(city.size, 256);
+  assert.equal(expand(city), '');
+  assert.equal(city.size, 512);
+  assert.equal(city.cash, 3750);
+  assert.deepEqual(unpackCity(packCity(city)), city);
+  assert.equal(owns(city, SIZE ** 2 - 1), true);
+  assert.throws(() => migrateCity({ ...legacy, plots: {} }));
+});
+
+test('education raises land value and skilled employment, and transit relieves traffic', () => {
+  const city = starter();
+  city.tier = 2;
+  city.cash = 1500;
+  advance(city);
+  place(city, 'school', [[-1, 1]]);
+  advance(city);
+  advance(city);
+  const before = survey(city);
+  assert.ok(before.educated > 0);
+  assert.ok(before.skilledJobs > 0);
+  assert.ok(before.landValue.get(at(-1, -1)) > 52);
+  assert.equal(before.households * 4, before.population);
+  place(city, 'road', [[3, 0]]);
+  place(city, 'bus', [[3, -1]]);
+  const after = survey(city);
+  assert.ok(after.traffic.get(CENTER) < before.traffic.get(CENTER));
+  assert.equal(after.coverage.bus.has(at(-1, -1)), true);
+  place(city, 'clear', [[3, 0]]);
+  assert.equal(survey(city).coverage.bus.size, 0);
+});
+
+test('connected extraction supplies factories, depots export surplus, and congestion stops shipments', () => {
+  const city = starter();
+  city.tier = 3;
+  city.cash = 5000;
+  const maps = terrain.slice();
+  maps[at(3, -1)] = 3;
+  maps[at(3, 1)] = 2;
+  maps[at(4, 0)] = 0;
+  for (const [tool, x, y] of [
+    ['avenue', 1, 0], ['avenue', 2, 0], ['road', 3, 0], ['mine', 3, -1],
+    ['lumber', 3, 1], ['bridge', 4, 0], ['road', 5, 0], ['depot', 5, 1],
+  ]) assert.equal(build(city, maps, at(x, y), tool), '');
+  advance(city);
+  advance(city);
+  assert.equal(survey(city).trade.imports.ore, 0);
+  assert.equal(survey(city).trade.imports.timber, 0);
+  assert.equal(survey(city).trade.capacity, 18);
+  assert.ok(city.balance.exports > 0);
+  const cash = city.cash;
+  const forecast = survey(city).trade;
+  advance(city);
+  assert.deepEqual(city.stock, forecast.stock);
+  assert.equal(city.cash - cash, city.balance.taxes - city.balance.upkeep - city.balance.imports + city.balance.exports);
+  assert.deepEqual(unpackCity(packCity(city)), city);
+  place(city, 'clear', [[1, 0]]);
+  place(city, 'road', [[1, 0]]);
+  assert.ok(survey(city).congested.has(at(1, 0)));
+  assert.equal(survey(city).trade.capacity, 0);
+  place(city, 'avenue', [[1, 0]]);
+  assert.equal(survey(city).trade.capacity, 18);
+  assert.equal(build(city, maps, at(4, 0), "clear"), "");
+  assert.equal(survey(city).supply.depot, 0);
+});
+
+test('a densely developed max map fits the shared storage envelope', () => {
+  const city = newCity(seed);
+  city.tier = 4;
+  city.size = SIZE;
+  for (let i = 0; i < SIZE ** 2; i++) {
+    if (!city.plots[i]) city.plots[i] = { type: 'home', level: i % 4 };
+  }
+  const packed = packCity(city);
+  assert.equal(packed.plots.length, SIZE ** 2);
+  assert.ok(JSON.stringify(packed).length < 1_000_000);
+  const restored = unpackCity(packed);
+  assert.equal(Object.keys(restored.plots).length, SIZE ** 2);
+  assert.deepEqual(restored.plots[SIZE ** 2 - 1], city.plots[SIZE ** 2 - 1]);
 });
