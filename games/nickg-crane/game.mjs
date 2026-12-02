@@ -2,6 +2,7 @@ import { bindTouchControls } from '../shared/touch-controls.mjs';
 import { STEP, jobs, rigs, hooks, createLift, estimate, tick, latch, telemetry, swing } from './model.mjs';
 import { readProgress, persist, unlocked } from './save.mjs';
 import { drawYard } from './yard.mjs';
+import { nick } from './sprite.mjs';
 
 const $ = id => document.getElementById(id);
 const yard = $('yard').getContext('2d');
