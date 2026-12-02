@@ -1,1 +1,107 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#163f42"><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><link rel="stylesheet" href="style.css"><title>Driftwood Isle · SohStx Games</title><script src="/games/shared/legacy-storage.js"></script><link rel="stylesheet" href="/games/shared/controls.css"><link rel="stylesheet" href="/sohstx-brand.css"></head><body class="sohstx-game-shell"><main><nav><a href="/games/">‹ Game hub</a> <a href="/superetx/" style="display:inline-block;color:#27cefa;font-size:.8rem;font-weight:700;margin-inline-start:.65rem">SuperETX</a><a href="install.html">Install game</a></nav><header><div><small>SOHSTX GAMES</small><h1>Driftwood Isle</h1></div><div class="clock"><b id="day"></b><span id="phase"></span></div></header><section class="map"><canvas width="900" height="565" aria-label="Animated island with crew working at the spring, orchard, lodge and camp"></canvas><div class="weather" id="weather"></div><div class="playback"><button id="pause" aria-label="Pause simulation">Ⅱ</button><button id="speed" aria-label="Change simulation speed">1×</button></div></section><div class="stats" id="stats"></div><section class="powers"><div class="heading"><h2>Island powers</h2><b id="charge"></b></div><div id="powers"></div></section><section class="log"><div class="heading"><h2>Camp journal</h2><span id="crew"></span></div><ol id="journal"></ol><details><summary>How to play</summary><p>Keep the crew thriving for 10 days. They gather food, haul water, repair shelter and rest on their own. The dogs forage with them. Each power changes conditions everywhere for 16 game seconds. A new power replaces the current weather. Divine energy returns over time. Empty stores drain camp vitality. Reach day 11 to continue in free play.</p></details><button id="restart" hidden>Start a new island</button></section></main><script src="game.js"></script><script src="art.js"></script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#163f42">
+  <title>Driftwood Isle · SohStx Games</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icon-192.png">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+  <link rel="stylesheet" href="/sohstx-brand.css">
+  <link rel="stylesheet" href="/games/shared/controls.css">
+  <link rel="stylesheet" href="./style.css">
+  <script src="/games/shared/legacy-storage.js"></script>
+  <script type="module" src="./play.mjs"></script>
+</head>
+<body class="sohstx-game-shell">
+  <main>
+    <nav aria-label="SohStx">
+      <a href="/games/">← Game hub</a>
+      <a href="/superetx/">SuperETX</a>
+      <a href="./install.html">Install game ↗</a>
+    </nav>
+    <header>
+      <div>
+        <p class="eyebrow">SohStx Games</p>
+        <h1>Driftwood Isle</h1>
+      </div>
+      <div class="mode" role="group" aria-label="Play mode">
+        <button id="expedition" aria-pressed="true">Expedition</button>
+        <button id="camp" aria-pressed="false">Camp</button>
+      </div>
+    </header>
+    <div class="layout">
+      <section class="playfield" aria-label="Island gameplay">
+        <div class="map">
+          <canvas id="scene" width="900" height="600" tabindex="0" aria-label="Island terrain" aria-describedby="controls-hint action-detail"></canvas>
+          <div class="map-top">
+            <div class="landmark"><span class="eyebrow" id="region">Shelter Bay</span><strong id="tide">Low tide</strong></div>
+            <div class="map-buttons">
+              <button id="chart" aria-haspopup="dialog">Chart</button>
+              <button id="pause" aria-pressed="false">Pause</button>
+            </div>
+          </div>
+          <div id="paused-banner" class="pause-banner" hidden>Paused</div>
+          <div id="toast" class="toast" role="status" aria-atomic="true"></div>
+        </div>
+        <div class="controls" id="controls">
+          <div class="touch-stick" data-stick aria-hidden="true"></div>
+          <div class="action-copy">
+            <span id="controls-hint">Focus map · WASD / arrows · E interact · Shift sprint</span>
+            <span id="action-detail">Approach a marked landmark.</span>
+          </div>
+          <div class="actions">
+            <button data-action="sprint" id="sprint" aria-label="Toggle sprint" aria-pressed="false">Sprint</button>
+            <button data-action="interact" id="interact" aria-describedby="action-detail">Interact</button>
+          </div>
+        </div>
+      </section>
+      <aside class="sidebar" aria-label="Expedition and camp status">
+        <section class="panel objective" aria-labelledby="goal">
+          <div class="rail"><p class="eyebrow" id="goal-label">Expedition objective</p><span id="day">Day 1</span></div>
+          <h2 id="goal">Make a trail kit</h2>
+          <p id="goal-detail">Gather driftwood and basalt. Craft at the Longhouse.</p>
+          <div class="intel"><span id="phase">Dawn</span><span id="weather">Clear skies</span><span id="discovery">1 / 7 charted</span></div>
+        </section>
+        <section class="panel" aria-labelledby="stores-title">
+          <div class="rail"><h2 id="stores-title">Camp stores</h2><button id="speed" aria-label="Change simulation speed" title="Camp speed">1×</button></div>
+          <div id="stats" class="stats"></div>
+          <p class="crew" id="crew">15 islanders · 2 dogs</p>
+        </section>
+        <section class="panel" id="pack-panel" aria-labelledby="pack-title">
+          <div class="rail"><h2 id="pack-title">Trail pack</h2><span id="stamina">100% stamina</span></div>
+          <div id="pack" class="pack"></div>
+        </section>
+        <section class="panel" aria-labelledby="powers-title">
+          <div class="rail"><h2 id="powers-title">Island powers</h2><span id="charge">4 / 6 energy</span></div>
+          <div id="powers" class="powers"></div>
+        </section>
+      </aside>
+      <section class="panel journal" aria-labelledby="journal-title">
+        <div class="rail"><h2 id="journal-title">Camp journal</h2><button id="sound" aria-pressed="false">Sound off</button></div>
+        <ol id="journal"></ol>
+        <details>
+          <summary>How to play</summary>
+          <p>In Expedition, follow the trail markers and interact when a landmark is in reach. Gather supplies for the crew, build a trail kit and repair the eastern footbridge. Recover the lens and tideglass, then light the Crown beacon. Low tide runs from dawn through midday.</p>
+          <p>In Camp mode, the crew gathers food, hauls water, repairs shelter and rests. Use island powers to steer conditions for 16 game seconds. Empty stores drain vitality. Reach day 11 for free play.</p>
+          <p>On touch screens, drag the joystick and use the action buttons. On a keyboard, WASD or arrows move, E interacts, Shift sprints and Escape pauses.</p>
+          <p>For step-by-step movement, use these buttons. Your landmark and distance are shown below.</p>
+          <div class="directions" role="group" aria-label="Step-by-step movement">
+            <button data-step="0,-1">North</button><button data-step="-1,0">West</button>
+            <button data-step="0,1">South</button><button data-step="1,0">East</button>
+          </div>
+          <p id="position" role="status"></p>
+          <button id="guide-action">Interact at landmark</button>
+        </details>
+        <button id="restart" hidden>Start a new island</button>
+      </section>
+    </div>
+  </main>
+  <dialog id="chart-dialog" aria-labelledby="chart-title">
+    <div class="rail"><h2 id="chart-title">Island chart</h2><form method="dialog"><button autofocus>Close</button></form></div>
+    <canvas id="chart-map" width="660" height="440" role="img" aria-label="Map of island trails and your position"></canvas>
+    <ol id="chart-list"></ol>
+  </dialog>
+</body>
+</html>

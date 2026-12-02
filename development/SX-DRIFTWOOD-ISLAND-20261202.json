@@ -1,0 +1,51 @@
+{
+  "schema": 1,
+  "checkpoint": "SX-DRIFTWOOD-ISLAND-20261202",
+  "timestamp": "2026-12-02T09:44:11.3123086-06:00",
+  "task": "SUPERETX P0 Driftwood Isle exploration, survival and adventure overhaul",
+  "base": "60084b04f5bfb592b41f562c535de3e9e950a306",
+  "status": "Implemented and verified locally. Protected release pending.",
+  "changes": [
+    "Expedition mode shares camp stores and time with Camp mode. Explore seven regions, forage, deliver provisions, build a trail kit and cistern, repair the crossing, recover the brass lens and tideglass, and light the Crown beacon.",
+    "Retained 15 islanders, two dogs, four island powers, playback controls, ten-day survival, and free play. Added day and tide interactions, reef squalls, stamina, and upgrade effects.",
+    "Original procedural terrain, animated sprites, landmark art, install icons, catalog cover and optional Web Audio cues. The original crew atlas remains available through the sprite index.",
+    "Keyboard and shared touch controls, independent joystick and context actions, chart, pause, reduced motion, step-by-step movement with spoken status support, and responsive HUD.",
+    "Kept the sohstx-driftwood-1 save key, installed identity, /island/ scope and start URL, and /island/install.html. Valid legacy saves open in Camp. New games open in Expedition.",
+    "Island service worker v5 precaches the game, both entry pages, art icons and shared control dependencies, and removes older Island caches after a successful install."
+  ],
+  "verification": {
+    "unitCommand": "node --test island/model.test.mjs games/shared/catalog.test.mjs games/hub.test.mjs games/shared/game-kit.test.mjs",
+    "passed": 12,
+    "failed": 0,
+    "browserCommand": "Set ISLAND_PLAYWRIGHT to the local playwright-core package and ISLAND_ISOLATED_HOST=1 on the managed host, then run node island/acceptance.mjs",
+    "browserVersion": "Edg/158.0.4370.45",
+    "desktop": {
+      "viewport": "1366x900",
+      "keyboard": true,
+      "offlineBeaconAndReload": true,
+      "installabilityErrors": [],
+      "pageErrors": []
+    },
+    "androidEmulation": {
+      "viewport": "390x844",
+      "devicePixelRatio": 2,
+      "actualCdpMultitouch": true,
+      "offlineJoystick": true,
+      "installabilityErrors": [],
+      "pageErrors": []
+    },
+    "accessibility": "Keyboard focus, modal focus and dismissal, named context controls, reduced-motion emulation, no horizontal overflow, visible target heights at least 44 CSS pixels, and 12 sampled text contrast pairs at least 5.21:1.",
+    "performance": "Median 16.6 ms RAF cadence in both short headless desktop-host samples, zero frames over 50 ms. The canvas paints up to 30 times per second.",
+    "offline": "Verified a simulated active v4 service worker updating from the install route, eviction limited to old island caches, install page, both icon dimensions and offline play. Verified legacy camp progress and migration across offline reload.",
+    "limits": [
+      "Android testing used desktop Chromium device emulation. Physical Android performance, OS installation dialogs and home-screen launch were not exercised.",
+      "Contrast samples and interaction checks are not a full accessibility audit."
+    ]
+  },
+  "deployment": {
+    "pushed": false,
+    "deployed": false,
+    "productionModified": false
+  },
+  "nextAction": "Review the local diff and run the protected release workflow under the separate release authorization."
+}
