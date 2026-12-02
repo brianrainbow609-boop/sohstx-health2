@@ -1,4 +1,5 @@
 import { Dungeon } from './dungeon.js';
+import { dungeon3D } from './delver-3d.mjs';
 const $ = id => document.getElementById(id);
 const roll = n => Math.floor(Math.random()*n);
 const pick = list => list[roll(list.length)];
@@ -22,12 +23,12 @@ function route(){
  return [['fight','cache'],[pick(['altar','fight']),'shop'],[pick(['cache','fight']),pick(['altar','fight'])],['shop','fight'],['boss']].map(pair=>Math.random()<.5?pair.reverse():pair);
 }
 function start(){
- state.run={zone:0,step:0,hp:40,mp:7,max:40,power:0,armor:0,potions:1,mode:'route',map:route(),enemy:null};
+ state.run={seed:roll(0x100000000),zone:0,step:0,hp:40,mp:7,max:40,power:0,armor:0,potions:1,mode:'route',map:route(),enemy:null};
  message='Great Sage has charted a new route.'; update();
 }
 function restore(hp,mp){const r=state.run;r.hp=Math.min(r.max,r.hp+hp);r.mp=Math.min(9,r.mp+mp);}
 function next(){
- const r=state.run;delete r.tile;r.step++;r.mode='route';r.enemy=null;
+ const r=state.run;delete r.tile;delete r.delver3d;r.step++;r.mode='route';r.enemy=null;
  if(r.step===5){if(r.zone===2){r.mode='won';state.wins++;}else{r.zone++;r.step=0;r.map=route();restore(12,4);message+=' Recovered 12 HP and 4 magicules at camp.';}}
 }
 function enter(kind){
@@ -62,7 +63,14 @@ function button(parent,label,fn,disabled=false,detail=''){
 }
 const names={fight:'Monster den',cache:'Treasure vault',shop:'Kaijin’s store',altar:'Spirit spring',boss:'Castle gate'};
 function render(){
- const r=state.run, z=r?.zone||0, mode=r?.mode||'home', a=$('actions');a.replaceChildren();Dungeon.sync(r, state.avatar || 'Hector');
+ const r=state.run, z=r?.zone||0, mode=r?.mode||'home', a=$('actions');
+ const avatar=state.avatar || 'Hector';
+ $('delver').value=[...$('delver').options].some(option=>option.value===avatar)?avatar:'Hector';
+ try {view.sync(r,avatar);} catch(error) {
+  if(view===threeD){showClassic(true);return;}
+  throw error;
+ }
+ a.replaceChildren();
  $('area').textContent=lands[z];$('stats').textContent=(r?'HP '+r.hp+'/'+r.max+'   ·   Magicules '+r.mp+'/9   ·   ':'')+'◆ '+state.gems+' gems'+(r?'   ·   Draughts '+r.potions:'');
  $('path').replaceChildren();
  if(r)for(let i=0;i<5;i++){const el=document.createElement('i');if(i<=r.step)el.className='done';$('path').append(el);}
@@ -71,13 +79,13 @@ function render(){
  if(mode==='home'){copy('The labyrinth awaits','Guide Rimuru through Jura’s caverns and two castle strongholds. Choose your rooms, absorb monsters and carry gems into your next life.');act('Enter the labyrinth',start);}
  if(mode==='route'){
   copy('Choose your passage','Depth '+(z+1)+' of 3 · Chamber '+(r.step+1)+' of 5. '+(r.step===4?'A guardian blocks the way forward.':'Great Sage senses '+[...new Set(r.map[r.step])].map(k=>({fight:'a hostile aura',cache:'buried treasure',shop:'a merchant',altar:'healing water'})[k]).join(' and ')+'.'));
-  for(const k of new Set(r.map[r.step])) act(names[k],()=>Dungeon.go(k));
+  for(const k of new Set(r.map[r.step])) act(names[k],()=>view.go(k));
   if(r.potions && r.hp<r.max)act('Drink draught (+18 HP)',()=>{r.potions--;restore(18,0);message='Drank a healing draught.';update();});
  }
  if(mode==='fight'||mode==='boss'){
   const e=r.enemy;copy(e.name,(mode==='boss'?'Guardian':'Monster')+' · '+e.hp+'/'+e.max+' HP. '+(e.turn%3===0?'Charging a heavy blow':'Preparing a strike')+' for '+Math.max(0,incoming()-r.armor)+' damage.');
-  act('Strike · +1 MP',()=>Dungeon.attack('strike'));act('Water Blade · '+(has(1)?2:3)+' MP',()=>Dungeon.attack('blade'),r.mp<(has(1)?2:3));
-  act('Predator · 2 MP',()=>Dungeon.attack('feed'),r.mp<2);act('Guard · +3 MP',()=>Dungeon.attack('guard'));act('Draught · +18 HP',()=>Dungeon.attack('potion'),!r.potions||r.hp===r.max);
+  act('Strike · +1 MP',()=>view.attack('strike'));act('Water Blade · '+(has(1)?2:3)+' MP',()=>view.attack('blade'),r.mp<(has(1)?2:3));
+  act('Predator · 2 MP',()=>view.attack('feed'),r.mp<2);act('Guard · +3 MP',()=>view.attack('guard'));act('Draught · +18 HP',()=>view.attack('potion'),!r.potions||r.hp===r.max);
  }
  function finish(txt){message=txt;next();update();}
  if(mode==='cache'){
@@ -104,11 +112,55 @@ function renderTree(){
   button(list,name+(owned?' · Learned':' · '+cost+' ◆'),()=>{if(has(i)||state.gems<cost||(parent>=0&&!has(parent)))return;state.gems-=cost;state.traits.push(i);message='Learned '+name+'.';update();renderTree();},owned||locked||state.gems<cost,description+(locked?' Requires '+traits[parent][0]+'.':''));
  });
 }
-function openTree(){Dungeon.resetTouch();renderTree();$('tree').showModal();}
-Dungeon.init({
+function openTree(){view.resetTouch();renderTree();$('tree').showModal();}
+const callbacks={
  enter, fight, persist:save,
  select(name){state.avatar=name;update();},
- canFight(move){return state.run?.enemy && (move!=='blade'||state.run.mp>=(has(1)?2:3)) && (move!=='feed'||state.run.mp>=2) && (move!=='potion'||state.run.potions>0);}
+ canFight(move){return state.run?.enemy && (move!=='blade'||state.run.mp>=(has(1)?2:3)) && (move!=='feed'||state.run.mp>=2) && (move!=='potion'||(state.run.potions>0 && state.run.hp<state.run.max));}
+};
+Dungeon.init(callbacks);
+const preference=key+'.view';
+const viewPicker=$('view');
+const option3D=viewPicker.querySelector('[value="3d"]');
+const classicHelp=$('controls-help').textContent;
+const threeD=dungeon3D({...callbacks,fallback:()=>showClassic(true),retry(){option3D.disabled=false;}});
+let view=Dungeon;
+function showClassic(fallback=false) {
+ const returnFocus=document.activeElement===$('first-person') || $('delver-3d-touch').contains(document.activeElement);
+ threeD.deactivate();
+ view=Dungeon;
+ $('first-person').hidden=true;
+ $('delver-hint').hidden=true;
+ $('actors').hidden=false;
+ Dungeon.setActive(true);
+ viewPicker.value='classic';
+ option3D.disabled=fallback;
+ $('view-status').textContent=fallback?'3D is unavailable. Classic mode is active.':'';
+ $('controls-help').textContent=classicHelp;
+ render();
+ if(returnFocus)$('actors').focus({preventScroll:true});
+}
+function selectView(mode) {
+ if(mode==='classic') {showClassic();return;}
+ Dungeon.setActive(false);
+ $('actors').hidden=true;
+ $('first-person').hidden=false;
+ $('delver-hint').hidden=false;
+ view=threeD;
+ try {
+  threeD.activate(state.run);
+  viewPicker.value='3d';
+  $('view-status').textContent='';
+  $('controls-help').textContent='Focus the dungeon to walk with WASD, turn with the arrow keys, or press Enter near a passage. Use 1 to 5 for the combat actions in order. On touch screens, use the joystick and turn buttons.';
+  render();
+ } catch {showClassic(true);}
+}
+viewPicker.addEventListener('change',()=>{
+ const mode=viewPicker.value;
+ selectView(mode);
+ if(viewPicker.value===mode)try{localStorage.setItem(preference,mode);}catch{}
 });
-$('research').onclick=openTree;$('close').onclick=()=>$('tree').close();render();
+let preferred='3d';
+try{if(localStorage.getItem(preference)==='classic')preferred='classic';}catch{}
+$('research').onclick=openTree;$('close').onclick=()=>$('tree').close();selectView(preferred);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});

@@ -1,0 +1,215 @@
+﻿import assert from 'node:assert/strict';
+import { createServer } from 'node:http';
+import { readFile } from 'node:fs/promises';
+import { createRequire } from 'node:module';
+import { extname, join } from 'node:path';
+import { after, before, test } from 'node:test';
+
+const {chromium}=createRequire(import.meta.url)(process.env.DELVER_PLAYWRIGHT || 'playwright');
+const saveKey='sohstx.tempest-delver.v1';
+const manifest='/games/tempest-delver/manifest.webmanifest';
+const mime={'.html':'text/html','.css':'text/css','.js':'text/javascript','.mjs':'text/javascript','.png':'image/png','.webp':'image/webp','.webmanifest':'application/manifest+json'};
+const root=new URL('../../',import.meta.url);
+const server=createServer(async (req,res)=>{
+  try {
+    const file=new URL(req.url.replace(/^\//,''),root);
+    if (!file.href.startsWith(root.href)) throw new Error('Outside test root');
+    const path=file.pathname.endsWith('/') ? new URL('index.html',file) : file;
+    const content=await readFile(path);
+    res.writeHead(200,{'Content-Type':mime[extname(path.pathname)] || 'application/octet-stream'});
+    res.end(content);
+  } catch {res.writeHead(404).end();}
+});
+let url;
+before(async ()=>{
+  await new Promise((resolve,reject)=>server.once('error',reject).listen(0,'127.0.0.1',resolve));
+  url='http://127.0.0.1:'+server.address().port+'/games/tempest-delver/';
+});
+after(async ()=>{
+  if (server.listening) await new Promise(resolve=>server.close(resolve));
+});
+
+const legacy={
+  gems:17,traits:[0],wins:2,avatar:'Erasmo',
+  run:{zone:0,step:4,hp:40,mp:7,max:40,power:50,armor:2,potions:2,mode:'route',
+    map:[['cache'],['cache'],['cache'],['cache'],['boss']],tile:{x:7,y:6},enemy:null}
+};
+const button=(page,name)=>page.locator('#actions').getByRole('button',{name,exact:true});
+const save=page=>page.evaluate(key=>JSON.parse(localStorage.getItem(key)),saveKey);
+const phase=(page,...modes)=>page.waitForFunction(({key,modes})=>modes.includes(JSON.parse(localStorage.getItem(key))?.run?.mode),{key:saveKey,modes});
+async function view(page, mode) {
+  try {await page.waitForFunction(m=>document.querySelector('#view').value===m,mode);}
+  catch (error) {
+    throw new Error('Expected '+mode+' view: '+await page.locator('#view-status').textContent(),{cause:error});
+  }
+}
+async function session(options, exercise, setup) {
+  const browser=await chromium.launch({executablePath:process.env.DELVER_CHROMIUM || undefined,args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']});
+  try {
+    const context=await browser.newContext(options);
+    if (setup) await setup(context);
+    const page=await context.newPage();
+    const errors=[];
+    page.on('pageerror',err=>errors.push(err.message));
+    page.on('console',message=>{if (message.type()==='error') errors.push(message.text());});
+    page.setDefaultTimeout(45000);
+    await page.goto(url);
+    await exercise(page,context);
+    assert.deepEqual(errors,[]);
+  } finally {await browser.close();}
+}
+function seed(context,data=legacy) {
+  return context.addInitScript(({key,data})=>{
+    if (!localStorage.getItem(key)) localStorage.setItem(key,JSON.stringify(data));
+  },{key:saveKey,data});
+}
+
+test('desktop renders via WebGL, walks, fights, and clears the three-zone progression',async ()=>{
+  await session({viewport:{width:1365,height:900}},async page=>{
+    await view(page,'3d');
+    assert.deepEqual(await save(page),legacy);
+    const canvas=page.locator('#first-person');
+    assert.ok(await canvas.isVisible());
+    assert.ok(await canvas.evaluate(el=>el.width>300 && el.getContext('webgl').getError()===0));
+    assert.ok(await canvas.evaluate(el=>{
+      const gl=el.getContext('webgl');
+      const sample=new Uint8Array(el.width*el.height*4);
+      gl.readPixels(0,0,el.width,el.height,gl.RGBA,gl.UNSIGNED_BYTE,sample);
+      const colors=new Set();
+      for (let i=0;i<sample.length;i+=64) colors.add(sample[i]*65536+sample[i+1]*256+sample[i+2]);
+      return colors.size>40;
+    }));
+    if (process.env.DELVER_SCREENSHOTS) await canvas.screenshot({path:join(process.env.DELVER_SCREENSHOTS,'delver-desktop.png')});
+    await canvas.focus();
+    await page.keyboard.down('KeyW');
+    await page.waitForFunction(key=>JSON.parse(localStorage.getItem(key)).run.delver3d?.z<12.2,saveKey);
+    await page.keyboard.up('KeyW');
+    await canvas.blur();
+    const pose=(await save(page)).run.delver3d;
+    await page.reload();
+    await view(page,'3d');
+    assert.deepEqual((await save(page)).run.delver3d,pose);
+    for (let zone=0;zone<3;zone++) {
+      assert.match(await page.locator('#area').textContent(),[/Jura/,/Dwargon/,/Storm Dragon/][zone]);
+      for (let step=(await save(page)).run.step;step<5;step++) {
+        const passage=page.locator('#actions button').first();
+        await passage.click();
+        await phase(page,'boss','fight','shop','altar','cache');
+        const mode=(await save(page)).run.mode;
+        if (mode==='fight' || mode==='boss') {
+          await canvas.focus();
+          await page.keyboard.press('Digit1');
+          assert.equal(await canvas.getAttribute('data-effect'),'strike');
+          await phase(page,'route','won');
+          assert.match(await page.locator('#report').textContent(),/defeated/);
+        } else {
+          const choices={cache:'Take magic gems',altar:'Recover 15 HP',shop:'Leave store'};
+          await button(page,choices[mode]).click();
+          await phase(page,'route');
+        }
+      }
+    }
+    const state=await save(page);
+    assert.equal(state.run.mode,'won');
+    assert.equal(state.wins,3);
+    assert.deepEqual(state.traits,[0]);
+    assert.ok(state.gems>legacy.gems);
+  },async context=>{
+    await seed(context);
+    await context.addInitScript(()=>{
+      const original=HTMLCanvasElement.prototype.getContext;
+      HTMLCanvasElement.prototype.getContext=function(type,options){
+        return original.call(this,type,type==='webgl'?{...options,preserveDrawingBuffer:true}:options);
+      };
+      Math.random=()=>.37;
+    });
+  });
+});
+
+test('390px Android emulation supports joystick, turn and combat taps, plus an offline reload',async ()=>{
+  await session({viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:2,userAgent:'Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Mobile Safari/537.36'},async (page,context)=>{
+    await view(page,'3d');
+    const fits=()=>page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth);
+    assert.ok(await fits());
+    await button(page,'Enter the labyrinth').tap();
+    if (process.env.DELVER_SCREENSHOTS) await page.screenshot({path:join(process.env.DELVER_SCREENSHOTS,'delver-android-390.png')});
+    const touch=page.locator('#delver-3d-touch');
+    const stick=touch.locator('[data-stick]');
+    const right=touch.getByRole('button',{name:'Turn right'});
+    await stick.scrollIntoViewIfNeeded();
+    const box=await stick.boundingBox(), turn=await right.boundingBox();
+    const move={x:box.x+box.width*.5,y:box.y+box.height*.12,id:1};
+    const rotate={x:turn.x+turn.width*.5,y:turn.y+turn.height*.5,id:2};
+    const cdp=await context.newCDPSession(page);
+    const send=(type,touchPoints)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints});
+    await send('touchStart',[move]);
+    await page.waitForFunction(key=>JSON.parse(localStorage.getItem(key)).run.delver3d?.z<12.3,saveKey);
+    await send('touchStart',[move,rotate]);
+    assert.equal(await right.getAttribute('data-held'),'');
+    await page.waitForFunction(key=>JSON.parse(localStorage.getItem(key)).run.delver3d?.yaw>.15,saveKey);
+    await send('touchCancel',[]);
+    assert.equal(await stick.getAttribute('data-held'),null);
+    assert.equal(await right.getAttribute('data-held'),null);
+    await button(page,'Monster den').tap();
+    await phase(page,'fight');
+    const before=(await save(page)).run.enemy.hp;
+    await touch.getByRole('button',{name:'Strike'}).tap();
+    await page.waitForFunction(({key,before})=>JSON.parse(localStorage.getItem(key)).run.enemy?.hp<before,{key:saveKey,before});
+    await page.waitForFunction(()=>navigator.serviceWorker.controller);
+    const app=await page.evaluate(async path=>(await fetch(path)).json(),manifest);
+    assert.equal(app.display,'standalone');
+    const state=await save(page);
+    await context.setOffline(true);
+    await page.reload();
+    await view(page,'3d');
+    assert.deepEqual(await save(page),state);
+    assert.ok(await fits());
+    await button(page,'Guard · +3 MP').tap();
+    await page.waitForFunction(({key,turn})=>JSON.parse(localStorage.getItem(key)).run.enemy.turn===turn+1,{key:saveKey,turn:state.run.enemy.turn});
+    await page.locator('#view').selectOption('classic');
+    assert.ok(await page.locator('#actors').isVisible());
+    await page.reload();
+    await view(page,'classic');
+  });
+});
+
+test('unsupported WebGL preserves the legacy run and Classic canvas progression',async ()=>{
+  await session({},async page=>{
+    await view(page,'classic');
+    assert.match(await page.locator('#view-status').textContent(),/unavailable/);
+    assert.ok(await page.locator('#actors').isVisible());
+    assert.deepEqual(await save(page),legacy);
+    await button(page,'Castle gate').click();
+    await phase(page,'boss');
+    await button(page,'Strike · +1 MP').click();
+    await phase(page,'route');
+    assert.equal((await save(page)).run.zone,1);
+  },async context=>{
+    await seed(context);
+    await context.addInitScript(()=>{
+      const original=HTMLCanvasElement.prototype.getContext;
+      HTMLCanvasElement.prototype.getContext=function(type,...args){
+        return type.startsWith('webgl') ? null : original.call(this,type,...args);
+      };
+    });
+  });
+});
+
+test('context loss switches to Classic with the same active fight and allows retry after restoration',async ()=>{
+  await session({},async page=>{
+    await view(page,'3d');
+    await button(page,'Castle gate').click();
+    await phase(page,'boss');
+    const before=await save(page);
+    await page.locator('#first-person').evaluate(el=>{
+      window.delverLoss=el.getContext('webgl').getExtension('WEBGL_lose_context');
+      window.delverLoss.loseContext();
+    });
+    await view(page,'classic');
+    assert.deepEqual(await save(page),before);
+    await page.evaluate(()=>window.delverLoss.restoreContext());
+    await page.locator('#view').selectOption('3d');
+    await view(page,'3d');
+    assert.deepEqual(await save(page),before);
+  },seed);
+});

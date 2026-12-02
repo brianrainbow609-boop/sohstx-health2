@@ -1,9 +1,16 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#101a21"><title>Tempest Delver · SohStx Games</title><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon192.png"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="/games/shared/controls.css"><script type="module" src="game.js"></script><script src="/games/shared/legacy-storage.js"></script><link rel="stylesheet" href="/games/shared/controls.css"><link rel="stylesheet" href="/sohstx-brand.css"></head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#101a21"><title>Tempest Delver · SohStx Games</title><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon192.png"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="/games/shared/controls.css"><script type="module" src="game.js"></script><script src="/games/shared/legacy-storage.js"></script><link rel="stylesheet" href="/sohstx-brand.css"></head>
 <body class="sohstx-game-shell"><main><header><a href="/games/">‹ Game Hub</a> <a href="/superetx/" style="display:inline-block;color:#27cefa;font-size:.8rem;font-weight:700;margin-inline-start:.65rem">SuperETX</a><button id="research">Evolution tree</button></header><h1>Tempest <em>Delver</em></h1>
-<div class="stage"><canvas id="actors" width="360" height="232" tabindex="0" aria-label="Dungeon floor. Tap a floor tile to walk, or use the arrow keys. Walk onto a marked passage to enter."></canvas><span id="area"></span></div>
+<div class="viewbar"><label>View <select id="view"><option value="classic">Classic</option><option value="3d">3D</option></select></label><small id="view-status" role="status"></small></div>
+<div class="stage"><canvas id="actors" width="360" height="232" tabindex="0" aria-label="Dungeon floor. Tap a floor tile to walk, or use the arrow keys. Walk onto a marked passage to enter."></canvas><canvas id="first-person" hidden tabindex="0" aria-label="First-person dungeon" aria-describedby="controls-help"></canvas><span id="delver-hint"></span><span id="area"></span></div>
 <div id="delver-touch" hidden><div class="touch-stick" data-stick role="img" aria-label="Walk joystick"></div></div>
-<div class="crewbar"><label>Delver <select id="delver"></select></label><small>Tap a floor tile, use the touch joystick, or press arrow keys or WASD.</small></div>
+<div id="delver-3d-touch" hidden aria-label="3D dungeon controls">
+<div data-roam class="touch-stick" data-stick role="img" aria-label="Movement joystick"></div>
+<button data-roam data-action="left">Turn left</button>
+<button data-roam data-action="right">Turn right</button>
+<button data-roam data-action="use">Enter</button>
+<button data-action="strike">Strike</button></div>
+<div class="crewbar"><label>Delver <select id="delver"></select></label><small id="controls-help">Tap a floor tile, use the touch joystick, or press arrow keys or WASD.</small></div>
 <div class="stats" id="stats"></div><section class="panel"><div class="path" id="path"></div><h2 id="title"></h2><p id="story"></p><div id="actions"></div><p id="report" role="status"></p></section>
 <footer>Tempest Delver · An unofficial Slime fan game</footer></main>
 <dialog id="tree"><div class="dialoghead"><h2>Evolution tree</h2><button id="close">Close</button></div><p>Spend magic gems on traits that survive reincarnation.</p><div id="traits"></div></dialog></body></html>

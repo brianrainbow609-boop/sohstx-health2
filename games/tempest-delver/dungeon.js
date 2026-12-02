@@ -6,7 +6,7 @@ export const Dungeon = (() => {
  const bestiary=['Crystal Basilisk','Ember Griffin','Rune Gargoyle',...['Orc Disaster','Dwarven Gate Colossus','Veldora’s Storm Echo']];
  const signs={fight:['DEN','#fc977c'],cache:['VAULT','#ffd57d'],altar:['SPRING','#97eeef'],shop:['FORGE','#ffc58b'],boss:['GATE','#d7a7ff']};
  const palettes=[['#182a30','#2c4546','#344f50','#446768','#83efda'],['#222531','#3c3c4b','#454555','#636078','#dbb6f1'],['#211f30','#3f3549','#493c50','#665465','#ffa478']];
- let canvas,ctx,api,touch,touchRoot,run,hero,mode,stamp,phase,trail=[],steps=[],doors=[],target=null,hit=null,face=1,last=0;
+ let active=false,canvas,ctx,api,touch,touchRoot,run,hero,mode,stamp,phase,trail=[],steps=[],doors=[],target=null,hit=null,face=1,last=0;
  let pos={x:7,y:7},walls=new Set(),images={};
  const hash=(x,y)=>y*W+x;
  const center=(x,y)=>[(x+.5)*T,Y+(y+.5)*T];
@@ -98,12 +98,12 @@ export const Dungeon = (() => {
    else{const f=Math.min(1,(progress-.18)*3.1),x=ox+(ex-ox)*f,y=oy+(ey-oy)*f;ctx.moveTo(x-8,y+3);ctx.lineTo(x+7,y-12);}ctx.stroke();
   }
  }
- function canWalk(){return mode==='route'&&!document.hidden&&!document.querySelector('dialog[open]');}
+ function canWalk(){return active&&mode==='route'&&!document.hidden&&!document.querySelector('dialog[open]');}
  function moveOne(dx,dy){if(!steps.length)walk(pos.x+dx,pos.y+dy);}
  function resetTouch(){touch.reset();}
  function loop(now){
   const dt=Math.min(.07,(now-last)/1000);last=now;phase+=dt;
-  if(!document.hidden&&!document.querySelector('dialog[open]')){
+  if(active&&!document.hidden&&!document.querySelector('dialog[open]')){
    if(mode==='route'&&!steps.length){
     const {x,y}=touch.movement;
     if(Math.max(Math.abs(x),Math.abs(y))>=.2){
@@ -130,9 +130,14 @@ export const Dungeon = (() => {
   canvas.addEventListener('pointerdown',ev=>{const b=canvas.getBoundingClientRect();const x=Math.floor((ev.clientX-b.left)*360/b.width/T),y=Math.floor(((ev.clientY-b.top)*232/b.height-Y)/T);
    canvas.focus({preventScroll:true});if(mode==='route')walk(x,y);else if(['fight','boss'].includes(mode)&&Math.abs(x-9)<=1&&Math.abs(y-4)<=1)attack('strike');});
   const keys={ArrowUp:[0,-1],w:[0,-1],ArrowDown:[0,1],s:[0,1],ArrowLeft:[-1,0],a:[-1,0],ArrowRight:[1,0],d:[1,0]};
-  document.addEventListener('keydown',ev=>{if(document.querySelector('dialog[open]')||['SELECT','INPUT'].includes(ev.target.tagName)||mode!=='route'||!keys[ev.key])return;
+  document.addEventListener('keydown',ev=>{if(!active||document.querySelector('dialog[open]')||['SELECT','INPUT'].includes(ev.target.tagName)||mode!=='route'||!keys[ev.key])return;
    ev.preventDefault();moveOne(...keys[ev.key]);});
   requestAnimationFrame(loop);
  }
- return {init,sync,go,attack,resetTouch};
+ function setActive(enabled){
+  active=enabled;stamp=null;steps=[];target=null;hit=null;touch.reset();
+  touchRoot.hidden=!enabled;
+  document.getElementById("actions").inert=false;
+ }
+ return {init,sync,go,attack,resetTouch,setActive};
 })();
