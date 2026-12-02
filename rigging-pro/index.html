@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#182821">
+  <meta name="robots" content="noindex, nofollow">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <title>NickG’s Rigging Pro</title>
+  <link rel="icon" href="./icon-192.png">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.mjs"></script>
+</head>
+<body>
+  <a class="skip" href="#workspace">Skip to workspace</a>
+  <header class="masthead">
+    <div class="brand"><img src="./icon-192.png" width="48" height="48" alt=""><div><span>NickG’s</span><strong>Rigging Pro</strong></div></div>
+    <span id="offline" role="status">Preparing offline access</span>
+  </header>
+  <nav aria-label="Workspace">
+    <a href="#overview">Overview</a><a href="#jobs">Lift plans</a><a href="#equipment">Equipment</a><a href="#math">Calculators</a><a href="#reference">Reference</a>
+  </nav>
+  <main id="workspace" tabindex="-1">
+    <aside class="hold"><strong>Development preview · operational use on hold</strong><p>These theoretical estimates and draft records are for education and software demonstration only. Do not use calculations to select equipment, determine rated capacity, or execute a lift. Actual operations require verified manufacturer specifications, site-specific procedures, and qualified review. This application provides no lift authorization or compliance determination.</p></aside>
+    <p id="status" role="status" class="status"></p>
+    <section id="overview" class="panel" aria-labelledby="overview-title">
+      <header class="hero"><p class="eyebrow">Local workspace</p><h1 id="overview-title">Job dashboard</h1><p>Organize lift planning records, equipment documentation and inspection observations on this device.</p><a class="button" href="#jobs">Open lift plans</a></header>
+      <div id="metrics" class="metrics" aria-label="Saved job analytics"></div>
+      <h2>Recent jobs</h2><ul id="recent" class="records"></ul>
+      <p class="hint">Records are stored in this browser profile. Site-data clearing can erase them. Export important records for safekeeping. Anyone with access to this profile may be able to read them.</p>
+    </section>
+    <section id="jobs" class="panel" aria-labelledby="job-title" hidden>
+      <h1 id="job-title">Lift plans</h1>
+      <ul id="job-list" class="records"></ul>
+      <button type="button" id="new-job" class="secondary">New lift plan</button>
+      <form id="job-form" aria-label="Lift plan" hidden>
+        <h2 id="job-editor">Draft lift plan</h2>
+        <div class="fields">
+          <label>Job name<input name="name" required maxlength="120"></label>
+          <label>Site / location<input name="site" maxlength="200"></label>
+          <label>Planned date<input name="date" type="date"></label>
+          <label>Record status<select name="status"><option>Draft</option><option>Review requested</option><option>Archived</option></select></label>
+          <label>Load and units<input name="load" maxlength="200"></label>
+          <label>Load mass and center-of-gravity source<input name="loadSource" maxlength="300"></label>
+          <label>Equipment record<select name="equipmentId"></select></label>
+          <label>Configuration and manufacturer document reference<input name="configuration" maxlength="400"></label>
+          <label>Qualified review contact / reference<input name="review" maxlength="200"></label>
+          <label>Crew and communication notes<input name="crew" maxlength="300"></label>
+          <label>Site hazards and unresolved questions<textarea name="hazards" maxlength="2000"></textarea></label>
+          <label>Lift sequence and site notes<textarea name="plan" maxlength="3000"></textarea></label>
+        </div>
+        <fieldset><legend>Inspection observations · draft prompts</legend>
+          <p class="hint">Record observations and supporting documentation under your applicable procedure. These prompts carry no inspection sign-off.</p>
+          <div id="checks" class="fields"></div>
+          <label>Inspection evidence, observations and follow-up<textarea name="inspection" maxlength="3000"></textarea></label>
+        </fieldset>
+        <h3>Saved calculation snapshots</h3><ul id="snapshots"></ul>
+        <div class="actions"><button type="submit">Save lift plan</button><button type="button" id="print-job" class="secondary">Print saved report</button><button type="button" id="export-job" class="secondary">Export saved report</button></div>
+      </form>
+    </section>
+    <section id="equipment" class="panel" aria-labelledby="equipment-title" hidden>
+      <h1 id="equipment-title">Equipment register</h1>
+      <p>Transcribe identifying information and record where the manufacturer documentation can be verified.</p>
+      <ul id="equipment-list" class="records"></ul>
+      <button type="button" id="new-equipment" class="secondary">New equipment record</button>
+      <form id="equipment-form" aria-label="Equipment record" hidden>
+        <h2 id="equipment-editor">Equipment record</h2>
+        <div class="fields">
+          <label>Asset name or tag<input name="name" required maxlength="120"></label>
+          <label>Equipment type<select name="type"><option>Crane</option><option>Sling</option><option>Hardware</option><option>Other</option></select></label>
+          <label>Manufacturer<input name="manufacturer" maxlength="120"></label>
+          <label>Model and serial number<input name="model" maxlength="200"></label>
+          <label>Document ID, revision and page<input name="source" maxlength="300"></label>
+          <label>Configuration / applicability<input name="configuration" maxlength="300"></label>
+          <label>Manufacturer-marked WLL and units, if applicable<input name="wll" maxlength="200"></label>
+          <label>Evidence and verification notes<textarea name="notes" maxlength="2000"></textarea></label>
+        </div>
+        <button type="submit">Save equipment</button>
+      </form>
+    </section>
+    <section id="math" class="panel" aria-labelledby="math-title" hidden>
+      <h1 id="math-title">Idealized calculators</h1>
+      <label>Model<select id="model"></select></label>
+      <div class="model-notes"><strong id="formula"></strong><p id="limits"></p></div>
+      <form id="math-form" aria-label="Idealized calculation">
+        <div id="inputs" class="fields"></div><button type="submit">Calculate</button>
+      </form>
+      <p class="hint"><strong>Theoretical estimate â€” not a rated capacity. Never use this result for actual lifting or rigging.</strong></p><div id="result" class="result" role="status"></div>
+      <form id="attach-form" hidden>
+        <label>Saved job<select id="attach-job" required></select></label>
+        <button type="submit" class="secondary">Attach calculation snapshot</button>
+      </form>
+    </section>
+    <section id="reference" class="panel" aria-labelledby="reference-title" hidden>
+      <h1 id="reference-title">Draft reference library</h1>
+      <p>Editorial drafts for independent review. Verify source documents and revisions before relying on any reference.</p>
+      <article><h2>Draft · Manufacturer documentation</h2><p>Record the manufacturer, model, serial number, document revision, page and applicable configuration in the equipment register. The library ships with no manufacturer charts or rated capacities.</p></article>
+      <article><h2>Draft · Inspection record provenance</h2><p>Record the applicable company procedure and supporting evidence alongside observations. Qualified personnel must establish the inspection process, acceptance criteria and documentation requirements.</p></article>
+      <article><h2>Draft · Calculator assumptions</h2><p>Each calculator states its equation, inputs, units and limits. Saved snapshots retain the model version, input values and output units.</p><a href="#math">Open idealized calculators</a></article>
+    </section>
+  </main>
+  <article id="print-report" aria-label="Printed job report"><p><strong>EDUCATIONAL ESTIMATE ONLY â€” NOT FOR ACTUAL LIFTING OR RIGGING.</strong> No operational authorization or rated capacity is provided.</p></article>
+</body>
+</html>
