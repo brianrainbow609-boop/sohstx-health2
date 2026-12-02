@@ -20,6 +20,7 @@ jobs:
           games/hectors-pool-hall/rules.test.mjs
           games/hectors-pool-hall/arcade-rules.test.mjs
           games/hectors-pool-hall/pool.test.mjs
+          games/hectors-pool-hall-3d/model.test.mjs
           tire-shots-rival/combat.test.mjs
           games/diamond-dugout/sim.test.mjs
           games/shuffle-deez/rules.test.mjs
@@ -41,6 +42,7 @@ jobs:
           node games/shared/game-interaction.mjs
           node --test games/shuffle-deez/game.browser.test.mjs games/hockey/game.browser.test.mjs
           node --test games/sohlar/sohlar.browser.test.mjs
+          node --test games/hectors-pool-hall-3d/acceptance.test.mjs
       - name: Upload game screenshots
         if: always()
         uses: actions/upload-artifact@v7

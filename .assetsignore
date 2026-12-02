@@ -25,3 +25,7 @@ games/tloves-city-builder/SX-TLOVES-CITY-BUILDER-20261202.md
 games/tempest-delver/delver-model.test.mjs
 games/tempest-delver/delver.browser.test.mjs
 games/tempest-delver/SX-TEMPEST-DELVER-3D-20261202.md
+games/hectors-pool-hall-3d/model.test.mjs
+games/hectors-pool-hall-3d/acceptance.test.mjs
+games/hectors-pool-hall-3d/CHECKPOINT.md
+games/hectors-pool-hall-3d/checkpoint.bundle

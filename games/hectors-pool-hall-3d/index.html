@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#111a17">
+  <meta name="description" content="Play six billiards modes on a lit 3D table.">
+  <title>Hector's Pool Hall 3D</title>
+  <link rel="stylesheet" href="/games/shared/controls.css"><link rel="stylesheet" href="style.css">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon-192.png">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <script type="module" src="game.mjs"></script>
+</head>
+<body>
+<main>
+  <nav><a href="/games/">&#8592; Game Hub</a><a href="install.html">Install game</a></nav>
+  <header>
+    <h1>Hector's Pool Hall <em>3D</em></h1>
+    <p id="match-label">Eight Ball</p>
+  </header>
+  <section aria-label="Pool table">
+    <div class="table-bar">
+      <strong id="turn"></strong>
+      <span id="score"></span>
+    </div>
+    <div class="stage" id="stage">
+      <canvas id="scene" aria-hidden="true"></canvas>
+      <canvas id="table" aria-label="Pool table. Tap to aim or use arrow keys, then press Space to shoot." tabindex="0"></canvas>
+    </div>
+    <p id="fallback" hidden>3D is unavailable. The overhead table is ready to play.</p>
+    <p id="status" role="status"></p>
+    <div class="controls">
+      <div class="nudge" role="group" aria-label="Fine aim">
+        <button id="left" type="button" aria-label="Aim left">&#8630;</button>
+        <button id="right" type="button" aria-label="Aim right">&#8631;</button>
+      </div>
+      <label class="power" for="power"><span>Power <output id="power-value" for="power">85%</output></span>
+        <input id="power" type="range" min="10" max="100" value="85">
+      </label>
+      <button id="shoot" type="button">Shoot</button>
+      <label for="camera">Camera<select id="camera"><option value="hall">Hall</option><option value="overhead">Overhead</option><option value="end">End rail</option></select></label>
+      <label id="call-wrap" for="call" hidden>Call pocket<select id="call">
+        <option value="0">Far left</option><option value="1">Far middle</option><option value="2">Far right</option>
+        <option value="3">Near left</option><option value="4">Near middle</option><option value="5">Near right</option>
+      </select></label>
+    </div>
+    <p class="help">Tap or drag to aim, then Shoot. On a keyboard, use arrow keys and Space. For ball in hand, tap a clear spot or press Enter on the table for the head spot.</p>
+  </section>
+  <form id="rack">
+    <label for="mode">Game<select id="mode"></select></label>
+    <label for="opponent">Opponent<select id="opponent"></select></label>
+    <label for="difficulty">Difficulty<select id="difficulty"></select></label>
+    <button type="submit">New rack</button>
+  </form>
+</main>
+</body>
+</html>

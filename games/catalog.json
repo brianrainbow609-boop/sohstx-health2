@@ -104,6 +104,16 @@
     "featured": true
   },
   {
+    "dir": "games/hectors-pool-hall-3d",
+    "title": "Hector's Pool Hall 3D",
+    "genre": "3D billiards",
+    "art": "hectors-pool-hall",
+    "artUrl": "/games/art/hectors-pool-hall-3d.png",
+    "description": "Line up shots on a lit 3D table. Play eight ball, nine ball, ten ball, straight pool, cutthroat, or practice, and resume your rack offline.",
+    "category": "sports",
+    "featured": true
+  },
+  {
     "dir": "games/diamond-dugout",
     "title": "Diamond Dugout",
     "genre": "Baseball management",
