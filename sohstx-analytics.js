@@ -122,17 +122,21 @@
   }
   function showPrivacyButton() {
     if (document.getElementById('sohstx-analytics-privacy')) return;
+    const controls = document.querySelector('[data-analytics-controls]');
     const button = document.createElement('button');
     button.id = 'sohstx-analytics-privacy'; button.type = 'button'; button.textContent = 'Privacy choices';
     Object.assign(button.style, { position: 'fixed', right: '12px', bottom: '12px', zIndex: '2147483000', padding: '8px 11px', border: '1px solid #47778a', borderRadius: '999px', background: '#081923', color: '#eaf6fa', font: '600 12px system-ui', cursor: 'pointer', opacity: '.88' });
+    if (controls) Object.assign(button.style, { position: 'static', marginBottom: '8px' });
     button.addEventListener('click', showConsent);
-    document.body.append(button);
+    (controls || document.body).append(button);
   }
   function showConsent() {
     document.getElementById('sohstx-analytics-consent')?.remove();
+    const controls = document.querySelector('[data-analytics-controls]');
     const panel = document.createElement('section');
     panel.id = 'sohstx-analytics-consent'; panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-label', 'Optional analytics choices');
     Object.assign(panel.style, { position: 'fixed', left: '12px', right: '12px', bottom: '58px', zIndex: '2147483001', maxWidth: '620px', margin: '0 auto', padding: '16px', border: '1px solid #397b8e', borderRadius: '12px', background: '#07131d', color: '#edf7fa', boxShadow: '0 8px 32px #000b', font: '14px/1.5 system-ui' });
+    if (controls) Object.assign(panel.style, { position: 'static', marginBottom: '12px' });
     const title = document.createElement('strong'); title.textContent = 'Help improve SohStx public pages and games?';
     const text = document.createElement('p');
     text.textContent = 'Optional analytics record page visits, game opens, install-page visits and basic technical error types. No health pages, health records, form contents, names, emails or account identifiers are collected. PostHog assigns a pseudonymous analytics ID after consent. Nothing is sent unless you accept.';
@@ -153,7 +157,8 @@
       return b;
     };
     actions.append(makeButton('Accept analytics', 'accepted'), makeButton('Decline', 'declined'));
-    panel.append(title, text, actions); document.body.append(panel);
+    panel.append(title, text, actions);
+    (controls || document.body).append(panel);
   }
   function onInteraction(event) {
     const target = event.target instanceof Element ? event.target : null;

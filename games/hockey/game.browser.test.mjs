@@ -98,6 +98,18 @@ test('mobile touch moves a skater and offline reload preserves settings and othe
     });
     await page.goto(origin + path);
     await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
+    const consent = page.getByRole('dialog', { name: 'Optional analytics choices' });
+    if ((await consent.count()) === 0) {
+      await page.evaluate(() => {
+        const script = document.createElement('script');
+        script.src = '/sohstx-analytics.js';
+        script.dataset.posthogToken = 'browser-test-token';
+        script.dataset.posthogHost = 'https://analytics.invalid';
+        document.head.append(script);
+      });
+    }
+    await consent.getByRole('button', { name: 'Accept analytics' }).waitFor();
+    await consent.getByRole('button', { name: 'Decline' }).waitFor();
     const cacheKeys = await page.evaluate(() => caches.keys());
     assert.ok(cacheKeys.includes('sohstx-unrelated-game-v1'));
     assert.ok(!cacheKeys.includes('sohstx-hockey-v1'));
@@ -111,6 +123,7 @@ test('mobile touch moves a skater and offline reload preserves settings and othe
     const cdp = await context.newCDPSession(page);
     const joystick = page.getByRole('img', { name: 'Skate joystick' });
     await joystick.scrollIntoViewIfNeeded();
+    await joystick.tap({ trial: true, timeout: 4000 });
     const direction = await joystick.boundingBox();
     const point = { x: Math.round(direction.x + direction.width * 0.13), y: Math.round(direction.y + direction.height / 2) };
     const center = { ...point, x: Math.round(direction.x + direction.width / 2), id: 0 };
@@ -132,6 +145,8 @@ test('mobile touch moves a skater and offline reload preserves settings and othe
       await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
     }
     assert.equal(await joystick.getAttribute('data-held'), null);
+    await consent.getByRole('button', { name: 'Decline' }).click();
+    assert.equal(await consent.count(), 0);
     await page.getByRole('button', { name: 'Pause' }).tap();
     await page.getByRole('button', { name: 'Main menu' }).tap();
     await page.getByRole('link', { name: 'Install' }).tap();

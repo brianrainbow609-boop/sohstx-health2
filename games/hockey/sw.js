@@ -1,5 +1,5 @@
 const prefix = 'sohstx-hockey-';
-const version = prefix + 'v3';
+const version = prefix + 'v4';
 const shell = [
   './', './install.html', './style.css', './game.mjs', './rules.mjs',
   './engine/game-loop.mjs', './sprites.mjs', './manifest.webmanifest',
