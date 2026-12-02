@@ -1,18 +1,15 @@
-const CACHE='sohstx-tire-shop-rivals-v5';
-const CORE=['/sohstx-brand.css',
- './','./index.html','./install.html','./rivals.css?v=20261127a',
- './rivals.mjs?v=20261129c','./combat.mjs?v=20261129c','./motion.mjs?v=20261127a',
- './manifest.webmanifest','./icon-192.png','./icon-512.png',
- '/games/install.js','/games/shared/controls.css','/games/shared/legacy-storage.js',
- './roster/index.json'
+const CACHE='sohstx-tire-shop-rivals-v7';
+const CORE=[
+ './','./index.html','./install.html','./rivals.css?v=20261127a','./garage.css',
+ './garage.mjs','./garage-art.mjs','./arena.mjs','./combat.mjs','./motion.mjs',
+ './manifest.webmanifest','./icon-192.png','./icon-512.png','./roster/index.json',
+ '/sohstx-brand.css','/games/install.js','/games/shared/controls.css','/games/shared/legacy-storage.js'
 ];
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const cache=await caches.open(CACHE);
- await cache.addAll(CORE);
+ await cache.addAll(CORE.map(url=>new Request(new URL(url,self.location.href),{cache:'reload'})));
  const roster=await (await cache.match('./roster/index.json')).json();
- const motions=roster.fighters.map(f=>'./roster/motion/'+encodeURIComponent(f.id)+'.png');
- const atlases=Array.from({length:7},(_,i)=>'./roster/fighters-'+i+'.webp');
- await cache.addAll([...motions,...atlases]);
+ await cache.addAll(roster.fighters.map(f=>'./roster/motion/'+encodeURIComponent(f.id)+'.png'));
  await self.skipWaiting();
 })()));
 self.addEventListener('activate',event=>event.waitUntil((async()=>{
@@ -21,12 +18,13 @@ self.addEventListener('activate',event=>event.waitUntil((async()=>{
  await self.clients.claim();
 })()));
 self.addEventListener('fetch',event=>{
- if(event.request.method!=='GET'||new URL(event.request.url).origin!==self.location.origin)return;
+ const request=event.request;
+ const url=new URL(request.url);
+ if(request.method!=='GET'||url.origin!==self.location.origin)return;
+ if(request.mode==='navigate'&&!url.pathname.startsWith(new URL(self.registration.scope).pathname))return;
  event.respondWith((async()=>{
-  const hit=await caches.open(CACHE).then(cache=>cache.match(event.request,{ignoreSearch:true}));
-  if(hit)return hit;
-  const response=await fetch(event.request);
-  if(response.ok){const copy=response.clone();caches.open(CACHE).then(cache=>cache.put(event.request,copy));}
-  return response;
+  const cache=await caches.open(CACHE);
+  const hit=await cache.match(request,{ignoreSearch:request.mode==='navigate'});
+  return hit||fetch(request);
  })());
 });

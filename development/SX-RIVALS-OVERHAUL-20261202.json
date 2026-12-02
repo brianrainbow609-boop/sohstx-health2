@@ -1,0 +1,82 @@
+{
+  "schema": 1,
+  "checkpoint": "SX-RIVALS-OVERHAUL-20261202",
+  "timestamp": "2026-12-02T09:01:44.0304085-06:00",
+  "task": "P0 Tire Shop Rivals top-down overhaul",
+  "base": "d9a04f0c353b72bfaa0dc435a6c160f6d0d47374",
+  "status": "implemented and locally verified",
+  "workspace": "C:\\Users\\Msbev\\Documents\\SohStx\\SX-rivals-overhaul-20261202",
+  "changes": [
+    "Original procedural Bay 07 arena, animated fighters, effects, sound, installation icons and catalog art.",
+    "Fixed-step movement and collisions, directional attacks, guard, dodge, hitstun, combos, wave scaling, Foreman and Tire Demon encounters, wave payouts and upgrades.",
+    "Keyboard and concurrent touch input, training prompt, pause and focus management, reduced-motion effects, and retained offline sprite workshop.",
+    "Retained the installed app identity, scope, start URL, roster IDs, local storage key, legacy round and record fields. Added wave, best score and mute preference. Old round count does not determine arena wave."
+  ],
+  "neighborReview": [
+    "Read-only review of release-main Rivals diffs, PWA assets, catalog entry and roster/sprite hashes.",
+    "Neighbor roster and sprite assets matched local files. Its PWA/install work and power terminology were present in the baseline. Kept the relevant behavior while retaining the baseline caps and validated save fields. No additional neighbor files copied."
+  ],
+  "verification": {
+    "unitCommand": "node --test tire-shots-rival/*.test.mjs games/shared/catalog.test.mjs games/hub.test.mjs games/shared/game-kit.test.mjs",
+    "passed": 25,
+    "failed": 0,
+    "browserCommand": "Set RIVALS_ISOLATED_HOST=1 on the managed host, then run node tire-shots-rival/acceptance.mjs",
+    "browser": [
+      {
+        "device": "desktop keyboard",
+        "browserVersion": "Edg/158.0.4370.45",
+        "width": 1366,
+        "height": 900,
+        "playedScore": 94,
+        "offlineWave": 2,
+        "offlineGame": true,
+        "offlineWorkshop": true,
+        "offlineInstallPage": true,
+        "manifestIcons": [
+          192,
+          512
+        ],
+        "errors": []
+      },
+      {
+        "device": "Android touch emulation",
+        "browserVersion": "Edg/158.0.4370.45",
+        "width": 390,
+        "height": 844,
+        "playedScore": 13,
+        "offlineWave": 1,
+        "offlineGame": true,
+        "offlineWorkshop": true,
+        "offlineInstallPage": true,
+        "manifestIcons": [
+          192,
+          512
+        ],
+        "errors": []
+      }
+    ],
+    "desktopChecks": [
+      "Legacy fighter and record loaded",
+      "Upgrade persisted",
+      "Keyboard movement and strike",
+      "Pause and resume",
+      "Wave 1 clear persisted offline",
+      "Legacy cache retired and unrelated cache retained"
+    ],
+    "mobileChecks": [
+      "390px Android touch emulation",
+      "No horizontal overflow",
+      "Concurrent joystick and strike",
+      "Touch release reset",
+      "Dodge stamina expenditure"
+    ],
+    "diffCheck": "git diff --check exited 0"
+  },
+  "limitations": [
+    "Native home-screen installation and physical Android hardware were not exercised.",
+    "Sandboxed Edge needed an isolated loopback-only test profile and its nested browser sandbox disabled. The acceptance script defaults to normal browser sandboxing elsewhere.",
+    "Changes are recorded in the isolated working tree. The linked Git metadata is outside the writable workspace and was left untouched."
+  ],
+  "deployment": "No push or deployment. Separate protected release pending.",
+  "nextAction": "Review and stage the isolated Rivals diff through the protected release workflow."
+}

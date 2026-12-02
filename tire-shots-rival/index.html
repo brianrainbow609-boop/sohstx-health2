@@ -2,69 +2,74 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#111827">
-  <meta name="description" content="Pick your fighter, challenge your rivals, win rounds and upgrade your power, speed and accuracy.">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#10191d">
+  <meta name="description" content="Fight through the night shift in an original top-down garage brawler.">
+  <title>Tire Shop Rivals</title>
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icon-192.png">
-  <title>Tire Shop Rivals</title>
+  <link rel="apple-touch-icon" href="./icon-192.png">
   <link rel="stylesheet" href="/games/shared/controls.css">
-  <link rel="stylesheet" href="./rivals.css?v=20261127a">
+  <link rel="stylesheet" href="./garage.css">
   <script src="/games/shared/legacy-storage.js"></script>
-  <script type="module" src="./rivals.mjs?v=20261129c"></script>
-<link rel="stylesheet" href="/sohstx-brand.css"></head>
-<body class="sohstx-game-shell">
-  <main>
-    <p class="top-links"><a href="/games/">← Game Hub</a> <a href="/superetx/" style="display:inline-block;color:#27cefa;font-size:.8rem;font-weight:700;margin-inline-start:.65rem">SuperETX</a> · <a href="./install.html">Install game</a></p>
-    <h1>Tire Shop Rivals</h1>
-    <section aria-label="Match">
-      <div id="score"></div>
-      <div class="arena">
-        <div class="fighter">
-          <strong id="mine"></strong>
-          <progress id="hp" max="100" value="100" aria-label="Your health"></progress>
-          <canvas id="myface" width="160" height="150" aria-hidden="true"></canvas>
-        </div>
-        <span class="vs" aria-hidden="true">VS</span>
-        <div class="fighter">
-          <strong id="theirs"></strong>
-          <progress id="ehp" max="100" value="100" aria-label="Opponent health"></progress>
-          <canvas id="theirface" width="160" height="150" aria-hidden="true"></canvas>
+  <script type="module" src="./garage.mjs"></script>
+</head>
+<body>
+<main class="garage">
+  <nav aria-label="Game links"><a href="/games/">← Game Hub</a><a href="./install.html">Install game</a></nav>
+  <header class="masthead">
+    <div><div class="plate">NIGHT SHIFT <span> / BAY 07</span></div><h1>Tire Shop <em>Rivals</em></h1></div>
+    <button id="sound" aria-pressed="false" type="button">Sound on</button>
+  </header>
+  <section class="cabinet" aria-label="Arena">
+    <div class="hud">
+      <div class="meter"><label for="health">Health <span id="health-number">100</span></label><progress id="health" max="100" value="100"></progress></div>
+      <div class="meter"><label for="stamina">Stamina</label><progress id="stamina" max="100" value="100"></progress></div>
+      <div class="readout"><span id="wave">Wave 01</span><strong id="score">00000</strong></div>
+    </div>
+    <div class="stage">
+      <canvas id="arena" width="720" height="440" tabindex="0" aria-label="Top-down arena" aria-describedby="keys"></canvas>
+      <span id="combo" hidden></span>
+      <button id="pause" aria-keyshortcuts="Escape" type="button" disabled>Pause</button>
+      <div id="overlay" class="overlay">
+        <div class="dispatch">
+          <div id="tag" class="plate">SHIFT BRIEFING</div>
+          <h2 id="headline">Clock in.</h2>
+          <p id="brief">Clear the bay. Watch for orange attack warnings, then guard, dodge or interrupt the swing.</p>
+          <button id="start" class="primary" type="button" disabled>Loading garage…</button>
         </div>
       </div>
-      <p id="message" role="status">Loading fighters…</p>
-      <button id="retry" type="button" hidden>Retry loading fighters</button>
-      <div class="actions">
-        <button id="punch" type="button" disabled>Punch</button>
-        <button id="auto" type="button" aria-pressed="false" disabled>Auto: Off</button>
-        <button id="next" type="button" disabled>Next Round</button>
-        <button id="reset" type="button" disabled>Reset Progress</button>
+    </div>
+    <div class="controls" id="controls">
+      <div id="stick" aria-hidden="true"><i></i></div>
+      <div class="action-buttons">
+        <button type="button" data-action="guard" aria-keyshortcuts="K">Guard</button>
+        <button type="button" data-action="dodge" aria-keyshortcuts="L Shift">Dodge</button>
+        <button type="button" data-action="strike" aria-keyshortcuts="J Space" class="primary">Strike</button>
       </div>
-    </section>
-    <section aria-labelledby="roster-heading">
-      <h2 id="roster-heading">Choose your fighter</h2>
-      <div class="fields">
-        <label>Find a fighter <input id="search" type="search" placeholder="Name, type, or monster" disabled></label>
-        <label>Opponent <select id="enemy" disabled></select></label>
-      </div>
-      <div id="roster" class="roster"></div>
-      <p id="empty" hidden>No fighters match your search.</p>
-      <details id="motion-panel">
-        <summary>Sprite animations</summary>
-        <p id="motion-fighter"></p>
-        <div class="motion-controls">
-          <label>Motion <select id="motion-action"></select></label>
-          <button id="motion-replay" type="button">Replay</button>
-        </div>
-        <canvas id="motion-preview" width="160" height="150" role="img" aria-label="Selected fighter animation"></canvas>
-        <a id="motion-download" download>Download sprite sheet (PNG)</a>
-      </details>
-    </section>
-    <section aria-labelledby="upgrade-heading">
-      <h2 id="upgrade-heading">Upgrade your fighter</h2>
-      <div id="stats" class="stats"></div>
-      <small>Earn 2 points per hit and 15 bonus points per knockout. Progress saves on this device.</small>
-    </section>
-  </main>
+    </div>
+    <p id="keys" class="hint"><span>Move <kbd>WASD</kbd> / <kbd>↑↓←→</kbd></span><span>Strike <kbd>J</kbd> / <kbd>Space</kbd></span><span>Guard <kbd>K</kbd></span><span>Dodge <kbd>L</kbd> / <kbd>Shift</kbd></span></p>
+    <p id="touch-help" class="hint">Drag the stick to move. Hold Strike or Guard. Tap Dodge.</p>
+  </section>
+  <p id="announce" class="sr" role="status"></p>
+  <section class="locker" aria-labelledby="locker-heading">
+    <div class="locker-head"><h2 id="locker-heading">Pit counter</h2><span id="record"></span></div>
+    <div class="loadout">
+      <label>Fighter <select id="fighter" disabled></select></label>
+      <label>Lead rival <select id="rival" disabled></select></label>
+    </div>
+    <div id="stats" class="stats"></div>
+    <p class="hint">Earn parts from hits and wave clears. Upgrades apply when the next fight starts.</p>
+    <details id="motion-panel">
+      <summary>Roster sprite workshop</summary>
+      <label>Motion <select id="motion-action"></select></label>
+      <button id="motion-replay" type="button">Replay</button>
+      <canvas id="motion-preview" width="160" height="150" role="img" aria-label="Selected fighter animation"></canvas>
+      <a id="motion-download" download>Download sprite sheet</a>
+    </details>
+    <button id="reset" type="button" disabled>Reset progress</button>
+    <p id="storage" class="hint">Progress saves on this device.</p>
+  </section>
+</main>
 </body>
 </html>

@@ -2,13 +2,13 @@
   "id": "/tire-shots-rival/",
   "name": "Tire Shop Rivals",
   "short_name": "Rivals",
-  "description": "Pick your fighter, challenge your rivals, win rounds and upgrade your power, speed and accuracy.",
+  "description": "Fight through the night shift in an original top-down garage brawler.",
   "start_url": "./",
   "scope": "/tire-shots-rival/",
   "display": "standalone",
-  "orientation": "portrait",
-  "background_color": "#111827",
-  "theme_color": "#111827",
+  "orientation": "any",
+  "background_color": "#10191d",
+  "theme_color": "#10191d",
   "icons": [
     {"src":"icon-192.png","sizes":"192x192","type":"image/png","purpose":"any"},
     {"src":"icon-512.png","sizes":"512x512","type":"image/png","purpose":"any"}
