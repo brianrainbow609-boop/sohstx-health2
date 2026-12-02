@@ -1,4 +1,4 @@
-﻿import * as math from './math.mjs';
+import * as math from './math.mjs';
 import {MODELS} from './models.mjs';
 import {openRecords, listRecords, saveRecord} from './records.mjs';
 
@@ -11,7 +11,7 @@ const CHECKS = [
   ['documents', 'Manufacturer documentation'],
   ['site', 'Site and setup observations'],
 ];
-const CAUTION = 'Development draft. Actual operations require verified manufacturer data for the specific configuration, site-specific information and independent qualified review. This report carries no lift authorization or compliance determination.';
+const CAUTION = 'EDUCATIONAL ESTIMATE ONLY - NOT FOR ACTUAL LIFTING OR RIGGING. Theoretical calculations and draft records are for education and demonstration only. Do not use them to select equipment, determine rated capacities, or execute lifting operations. Actual operations require verified manufacturer specifications, site-specific procedures and qualified review. No lift authorization or compliance determination is provided.';
 const jobForm = $('job-form');
 const equipmentForm = $('equipment-form');
 const selections = {jobs: null, equipment: null};
