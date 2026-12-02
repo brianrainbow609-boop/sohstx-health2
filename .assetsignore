@@ -19,3 +19,6 @@ games/hockey/game.browser.test.mjs
 games/hockey/rules.test.mjs
 games/sohlar/flight.test.mjs
 games/sohlar/sohlar.browser.test.mjs
+games/tloves-city-builder/city-model.test.mjs
+games/tloves-city-builder/city.browser.test.mjs
+games/tloves-city-builder/SX-TLOVES-CITY-BUILDER-20261202.md
