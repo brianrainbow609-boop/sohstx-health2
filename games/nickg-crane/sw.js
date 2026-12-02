@@ -1,5 +1,5 @@
 const prefix = 'sohstx-nickg-crane-';
-const version = prefix + 'v2';
+const version = prefix + 'v3';
 const files = [
   './', './index.html', './install.html', './manifest.webmanifest', './style.css',
   './calculator.html', './calculator.css', './calculator.mjs', './rigging-math.mjs',

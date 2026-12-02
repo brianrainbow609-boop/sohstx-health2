@@ -6,6 +6,15 @@ import { nick } from './sprite.mjs';
 
 const $ = id => document.getElementById(id);
 const yard = $('yard').getContext('2d');
+const portrait = $('nick-portrait').getContext('2d');
+function drawNickPortrait() {
+  const { canvas } = portrait;
+  portrait.clearRect(0, 0, canvas.width, canvas.height);
+  portrait.imageSmoothingEnabled = false;
+  // Reuse the NickG renderer from the yard, not a replacement character.
+  nick(portrait, 10, 0, 4, 'idle', 0);
+}
+drawNickPortrait();
 const storage = (() => { try { return window.localStorage; } catch { return null; } })();
 const progress = readProgress(storage);
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');

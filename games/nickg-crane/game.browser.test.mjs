@@ -34,6 +34,13 @@ for (const mobile of [false, true]) {
       await card.click();
       await page.waitForURL(game);
       assert.equal(await page.title(), title);
+      const portraitPixels = await page.locator('#nick-portrait').evaluate(canvas => {
+        const data = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data;
+        let visible = 0;
+        for (let i = 3; i < data.length; i += 4) if (data[i] > 0) visible++;
+        return visible;
+      });
+      assert.ok(portraitPixels > 500, 'NickG portrait canvas must render visible sprite pixels');
       assert.equal(await page.getByRole('heading', { level: 1 }).textContent(), title);
       const manifest = await page.evaluate(() => fetch('manifest.webmanifest').then(response => response.json()));
       assert.equal(manifest.name, title);
@@ -42,7 +49,7 @@ for (const mobile of [false, true]) {
       await page.waitForFunction(() => navigator.serviceWorker.controller?.scriptURL.endsWith('/nickg-crane/sw.js'));
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
       const cacheKeys = await page.evaluate(() => caches.keys());
-      assert.ok(cacheKeys.includes('sohstx-nickg-crane-v2'));
+      assert.ok(cacheKeys.includes('sohstx-nickg-crane-v3'));
       assert.ok(cacheKeys.includes('other-game-v1'));
       assert.ok(!cacheKeys.includes('sohstx-nickg-crane-v1'));
       assert.match(await page.locator('footer').textContent(), /Fictional.*Never use/);
