@@ -3,23 +3,87 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#09121f">
-  <meta name="description" content="How SuperETX went from manual assistance to routing work across tools.">
-  <title>Overview | SuperETX by SohStx</title>
-  <link rel="stylesheet" href="/superetx/advert.css">
-<style>.product{font-size:clamp(2.5rem,8vw,6rem);font-style:italic;letter-spacing:-.07em;color:#e8eef4;text-shadow:0 0 18px #6bbdff66}.product span{color:#65dfff;background:linear-gradient(110deg,#60e8ff,#bd83ff);background-clip:text;-webkit-text-fill-color:transparent}.hero h1{font-size:clamp(2rem,5vw,4rem)}body{background:radial-gradient(ellipse at 50% 0,#102c43,transparent 55%),#05090f}.site-header{box-shadow:0 2px 16px #00bfff44}.story-flow>div:not(.story-branches),.story-branches>div,.suites article{background:linear-gradient(145deg,#192b3b,#080e18);border-color:#4cadd2;box-shadow:inset 0 0 14px #159bda22,0 0 10px #159bda22}.suites article{--suite:#38bdf8;border-color:var(--suite);box-shadow:inset 0 0 18px color-mix(in srgb,var(--suite) 15%,transparent)}.suites h3{color:var(--suite)}.suites article:nth-child(2){--suite:#65e991}.suites article:nth-child(3){--suite:#c490ff}.suites article:nth-child(4){--suite:#ffcf70}.suites article:nth-child(5){--suite:#ff8590}.suites article:nth-child(6){--suite:#55e5df}.hero-art{box-shadow:0 0 30px #00aaff33;border-color:#55b8e7}.button.primary{background:#0b2637;color:#c8f5ff;box-shadow:0 0 12px #00c8ff55}.section{border-top:1px solid #214358}.story-arrow{text-shadow:0 0 10px #00c8ff}</style></head>
+  <meta name="theme-color" content="#060b12">
+  <meta name="description" content="SuperETX coordinates tools, workflows, and verification to keep projects moving. Explore six suites and follow the build.">
+  <title>SuperETX | SohStx</title>
+  <link rel="stylesheet" href="/superetx/landing.css">
+  <link rel="alternate" type="application/rss+xml" title="SuperETX build updates" href="/superetx/feed.xml">
+</head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
-  <header class="site-header"><div class="shell header-inner">
-    <a class="brand" href="/">SohStx</a>
-    <nav aria-label="SuperETX"><a href="./" aria-current="page">Overview</a><a href="workflow">Workflow</a><a href="router">Router</a><a href="engine">Modular Engine</a></nav>
-  </div></header>
-  <main id="main" tabindex="-1">
-<section class="shell hero"><div><p class="product">Super<span>ETX</span></p><h1>Your projects. Moving forward.</h1><p class="lead">Intelligence · Automation · Execution. A coordinated workflow that turns plans into progress using approved tools, verification and checkpoints.</p><div class="actions"><a class="button primary" href="#workflow">Follow the story</a><a class="button" href="#suites">Explore the suites</a></div></div><div class="hero-art"><img src="/assets/brand/sohstx-gear-emblem.png" alt="" fetchpriority="high"></div></section>
-<section class="shell section" id="workflow"><h2><a href="/superetx/workflow">The manual assistance loop</a></h2><p class="lead">SuperETX began as a way to keep programming when ChatGPT Work was unavailable. Manual assistance kept the project moving, one round trip at a time.</p><div class="story-flow"><div><h3>Copy the command</h3><p>Take the next command from chat.</p></div><span class="story-arrow" aria-hidden="true">&#8595;</span><div><h3>Switch windows and run it</h3><p>Paste it into the terminal and run it.</p></div><span class="story-arrow" aria-hidden="true">&#8595;</span><div><h3>Bring the result back</h3><p>Copy the output into chat to get the next step.</p></div></div></section>
-<section class="shell section" id="router"><h2><a href="/superetx/router">How the router picks a tool</a></h2><p class="lead">The turning point was giving SuperETX a way to choose how each step gets done. In this example, a failed build needs a code change and a test, so the router picks Local Codex when it is available.</p><div class="story-flow"><div><h3>A build fails</h3><p>The workflow passes the error and the next step to the router.</p></div><span class="story-arrow" aria-hidden="true">&#8595;</span><div><h3>Router</h3><p>Check which tools can do the job and are available with permission.</p></div><span class="story-arrow" aria-hidden="true">&#8595;</span><div class="story-branches"><div><h3>Local Codex</h3><p>Inspect the error, edit the code and rerun the test.</p></div><div><h3>Connected tools</h3><p>Use an authorized integration when it can do the step.</p></div><div><h3>QuickAssist</h3><p>Use approved assisted execution and return the result.</p></div></div></div></section>
-<section class="shell section" id="engine"><h2><a href="/superetx/engine">From failed build to verified fix</a></h2><p class="lead">Reusable pieces handle the check and save the result. The workflow uses the checkpoint to pick up the next task or resume in another session.</p><div class="story-flow"><div><h3>Fix the build</h3><p>Local Codex makes a targeted code change.</p></div><span class="story-arrow" aria-hidden="true">&#8595;</span><div><h3>Rerun the failing test</h3><p>If it still fails, the workflow uses the new output to choose the next step.</p></div><span class="story-arrow" aria-hidden="true">&#8595;</span><div><h3>Save a checkpoint</h3><p>When the check passes, record what changed, what passed and where to resume.</p></div></div></section>
-<section class="shell section" id="quickassist"><h2>QuickAssist: fewer steps, more progress</h2><div class="story-flow"><div><h3>Approved command</h3><p>Prepare a bounded execution request.</p></div><span class="story-arrow" aria-hidden="true">↓</span><div><h3>QuickAssist</h3><p>Reduce repetitive command and result transfers.</p></div><span class="story-arrow" aria-hidden="true">↓</span><div><h3>Verified report</h3><p>Return execution evidence and resume the workflow.</p></div></div></section><section class="shell section" id="suites"><h2>Explore the SuperETX suites</h2><p class="lead">Capability groups and development directions, not a promise that every feature is available today.</p><div class="cards suites"><article><h3>Operations Suite</h3><p>Coordinate tasks and repeatable workflows.</p></article><article><h3>Analytics Suite</h3><p>Turn data into useful reports.</p></article><article><h3>Creation Suite</h3><p>Build software and creative projects.</p></article><article><h3>Security Suite</h3><p>Permissions, safeguards and verification.</p></article><article><h3>Health Suite</h3><p>Organize and visualize wellness data.</p></article><article><h3>Productivity Suite</h3><p>Capture ideas and manage work.</p></article></div></section><section class="shell section close"><h2>Follow the build</h2><p>Explore the workflow, routing and reusable engines behind SuperETX.</p><a class="button" href="/superetx/workflow">Explore the workflow</a></section></main>
-  <footer class="shell"><a href="./">SuperETX overview</a> <a href="/games/">Game Hub</a> <a href="/">SohStx home</a></footer>
+  <header class="top">
+    <div class="wrap top-inner">
+      <a class="brand" href="/" aria-label="SohStx.com home">S<img src="/superetx/assets/emblem.webp" alt="" width="144" height="138">hStx<span>.com</span></a>
+      <nav aria-label="SuperETX">
+        <a href="/superetx/" aria-current="page">SuperETX</a>
+        <a href="#suites">Suites</a>
+        <a href="#capabilities">Capabilities</a>
+        <a href="/superetx/roadmap#roadmap">Roadmap</a>
+        <a href="/superetx/roadmap#updates">Updates</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main" class="wrap">
+    <section class="hero" aria-labelledby="product">
+      <div class="hero-copy">
+        <h1 id="product" class="wordmark">Super<span>ETX</span></h1>
+        <p class="strap"><span>Intelligence</span><span>Automation</span><span>Execution</span></p>
+        <p class="tagline">Your projects. Moving forward.</p>
+        <p class="lead">A coordinated automation engine that turns plans into progress using approved tools, clear checkpoints, and visible results.</p>
+        <div class="actions">
+          <a class="button primary" href="/superetx/workflow">Explore SuperETX</a>
+          <a class="button" href="#suites">See the Suites</a>
+        </div>
+      </div>
+      <img class="room" src="/superetx/assets/command-room.webp" alt="Blue-lit command room with a silver SohStx yin-yang emblem" width="500" height="284" fetchpriority="high">
+    </section>
+
+    <section id="capabilities" class="capabilities" aria-label="Capabilities">
+      <article class="panel">
+        <h2><img src="/superetx/assets/operations.webp" alt="">What It Does</h2>
+        <ul><li>Turns goals into structured work</li><li>Automates repeatable tasks</li><li>Coordinates tools and workflows</li><li>Saves progress across sessions</li></ul>
+      </article>
+      <article class="panel">
+        <h2><img src="/superetx/assets/security.webp" alt="">Built-In Safeguards</h2>
+        <ul><li>Works within defined permissions</li><li>Uses approved tools</li><li>Verifies results with checkpoints and tests</li><li>Keeps a record of completed work</li></ul>
+      </article>
+      <article class="panel">
+        <h2><img src="/superetx/assets/people.webp" alt="">Ways to Use It</h2>
+        <ul><li>Automate day-to-day operations</li><li>Run research, analysis, and reporting</li><li>Build, test, and maintain projects</li><li>Turn ideas into trackable results</li></ul>
+      </article>
+    </section>
+
+    <section id="suites" class="suites" aria-labelledby="suites-title">
+      <h2 id="suites-title" class="section-title">Explore the SuperETX Suites</h2>
+      <p class="section-lead">Six capability groups you can use together or on their own.</p>
+      <div class="suite-grid">
+        <a class="panel suite operations" href="/superetx/suites#operations">
+          <img src="/superetx/assets/operations.webp" alt=""><div><h3>Operations Suite</h3><p>Streamline daily operations, tasks, and workflows.</p></div>
+        </a>
+        <a class="panel suite analytics" href="/superetx/suites#analytics">
+          <img src="/superetx/assets/analytics.webp" alt=""><div><h3>Analytics Suite</h3><p>Turn data into insights, reports, and action.</p></div>
+        </a>
+        <a class="panel suite creation" href="/superetx/suites#creation">
+          <img src="/superetx/assets/creation.webp" alt=""><div><h3>Creation Suite</h3><p>Plan, build, and manage software and creative projects.</p></div>
+        </a>
+        <a class="panel suite security" href="/superetx/suites#security">
+          <img src="/superetx/assets/security.webp" alt=""><div><h3>Security Suite</h3><p>Control access, protect data, and verify work.</p></div>
+        </a>
+        <a class="panel suite health" href="/superetx/suites#health">
+          <img src="/superetx/assets/health.webp" alt=""><div><h3>Health Suite</h3><p>Organize, track, and visualize health and wellness data.</p></div>
+        </a>
+        <a class="panel suite productivity" href="/superetx/suites#productivity">
+          <img src="/superetx/assets/productivity.webp" alt=""><div><h3>Productivity Suite</h3><p>Capture ideas, prioritize tasks, and resume work.</p></div>
+        </a>
+      </div>
+    </section>
+
+    <section class="panel follow" aria-labelledby="follow-title">
+      <img src="/superetx/assets/emblem.webp" alt="" width="144" height="138">
+      <div><h2 id="follow-title">Follow the Build</h2><p>See development milestones, release notes, and what’s ahead for SuperETX.</p></div>
+      <a class="button update" href="/superetx/roadmap#updates">Get Updates</a>
+    </section>
+  </main>
+  <footer class="wrap"><a href="/">SohStx Home</a><a href="/games/">GameHUB</a><a href="/apps/">AppDev</a></footer>
 </body>
 </html>
