@@ -3,20 +3,40 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#09121f">
-  <meta name="description" content="SuperETX began as a way to keep programming when ChatGPT Work was unavailable. Manual assistance kept the project moving, one round trip at a time.">
-  <title>Workflow | SuperETX by SohStx</title>
-  <link rel="stylesheet" href="/superetx/advert.css">
+  <meta name="theme-color" content="#060b12">
+  <meta name="description" content="Turn a goal into steps that can be routed, checked, and resumed from a checkpoint.">
+  <title>Workflow | SuperETX</title>
+  <link rel="stylesheet" href="/superetx/landing.css">
+  <link rel="stylesheet" href="/superetx/system.css">
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
-  <header class="site-header"><div class="shell header-inner">
-    <a class="brand" href="/">SohStx</a>
-    <nav aria-label="SuperETX"><a href="./">Overview</a><a href="workflow" aria-current="page">Workflow</a><a href="router">Router</a><a href="engine">Modular Engine</a></nav>
+  <header class="top"><div class="wrap top-inner">
+    <a class="brand" href="/" aria-label="SohStx.com home">S<img src="/superetx/assets/emblem.webp" alt="" width="144" height="138">hStx<span>.com</span></a>
+    <nav aria-label="SuperETX">
+      <a href="/superetx/">SuperETX</a><a href="/superetx/#suites">Suites</a><a href="/superetx/#capabilities">Capabilities</a><a href="/superetx/roadmap#roadmap">Roadmap</a><a href="/superetx/roadmap#updates">Updates</a>
+    </nav>
   </div></header>
-  <main id="main" tabindex="-1">
-<header class="shell section page-intro"><h1>The manual assistance loop</h1><p class="lead">SuperETX began as a way to keep programming when ChatGPT Work was unavailable. Manual assistance kept the project moving, one round trip at a time.</p></header><section class="shell section"><div class="story-flow"><div><h3>Copy the command</h3><p>Take the next command from chat.</p></div><span class="story-arrow" aria-hidden="true">&#8595;</span><div><h3>Switch windows and run it</h3><p>Paste it into the terminal and run it.</p></div><span class="story-arrow" aria-hidden="true">&#8595;</span><div><h3>Bring the result back</h3><p>Copy the output into chat to get the next step.</p></div></div><div class="actions"><a class="button primary" href="/superetx/router">See how the router chooses</a></div></section>
-</main>
-  <footer class="shell"><a href="./">SuperETX overview</a> <a href="/games/">Game Hub</a> <a href="/">SohStx home</a></footer>
+  <main id="main" class="wrap system-page">
+    <nav class="system-nav" aria-label="How SuperETX works">
+      <a href="/superetx/workflow" aria-current="page">Workflow</a><a href="/superetx/router">Router</a><a href="/superetx/engine">Modular Engine</a>
+    </nav>
+    <section class="system-hero" aria-labelledby="title">
+      <div class="system-copy">
+        <p class="strap">SuperETX · How it works</p>
+        <h1 id="title" class="wordmark">Workflow</h1>
+        <p class="lead">Turn a goal into steps that can be routed, checked, and resumed from a checkpoint.</p>
+        <div class="actions"><a class="button primary" href="#flow">See the workflow</a></div>
+      </div>
+      <img class="room" src="/superetx/assets/command-room.webp" alt="" width="500" height="284" fetchpriority="high">
+    </section>
+    <section id="flow" class="system-section" aria-labelledby="flow-title"><h2 id="flow-title" class="section-title">From goal to checkpoint</h2><p class="section-lead">A failed build is one way to see the full workflow in action.</p><ol class="system-flow four"><li class="panel system-node operations"><strong>Plan the fix</strong><p>Record the build error and the test that will verify the fix.</p></li><li class="panel system-node creation"><strong>Choose a tool</strong><p>Send the step to the Router to find an approved, available route.</p></li><li class="panel system-node analytics"><strong>Verify the result</strong><p>Rerun the failed check and use its output to decide what happens next.</p></li><li class="panel system-node productivity"><strong>Save the checkpoint</strong><p>Record the change, test result, and where to resume.</p></li></ol></section><details class="panel system-note"><summary>Where it started · the manual assistance loop</summary><p>Before QuickAssist, you copied a command from chat, ran it in a terminal, and brought the result back. QuickAssist reduces those transfers when the workflow uses an approved assisted route.</p></details>
+    <section class="panel system-next" aria-label="Continue exploring">
+      <img src="/superetx/assets/operations.webp" width="144" height="144" alt="">
+      <p>See how SuperETX chooses a tool for each step.</p>
+      <a class="button update" href="/superetx/router">Explore the Router</a>
+    </section>
+  </main>
+  <footer class="wrap"><a href="/superetx/">SuperETX Overview</a><a href="/games/">GameHUB</a><a href="/">SohStx Home</a></footer>
 </body>
 </html>

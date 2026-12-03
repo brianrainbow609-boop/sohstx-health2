@@ -3,20 +3,40 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#09121f">
-  <meta name="description" content="The turning point was giving SuperETX a way to choose how each step gets done. In this example, a failed build needs a code change and a test, so the router picks Local Codex when it is available.">
-  <title>Router | SuperETX by SohStx</title>
-  <link rel="stylesheet" href="/superetx/advert.css">
+  <meta name="theme-color" content="#060b12">
+  <meta name="description" content="Choose an available tool that can perform the step within the permissions already granted.">
+  <title>Router | SuperETX</title>
+  <link rel="stylesheet" href="/superetx/landing.css">
+  <link rel="stylesheet" href="/superetx/system.css">
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
-  <header class="site-header"><div class="shell header-inner">
-    <a class="brand" href="/">SohStx</a>
-    <nav aria-label="SuperETX"><a href="./">Overview</a><a href="workflow">Workflow</a><a href="router" aria-current="page">Router</a><a href="engine">Modular Engine</a></nav>
+  <header class="top"><div class="wrap top-inner">
+    <a class="brand" href="/" aria-label="SohStx.com home">S<img src="/superetx/assets/emblem.webp" alt="" width="144" height="138">hStx<span>.com</span></a>
+    <nav aria-label="SuperETX">
+      <a href="/superetx/">SuperETX</a><a href="/superetx/#suites">Suites</a><a href="/superetx/#capabilities">Capabilities</a><a href="/superetx/roadmap#roadmap">Roadmap</a><a href="/superetx/roadmap#updates">Updates</a>
+    </nav>
   </div></header>
-  <main id="main" tabindex="-1">
-<header class="shell section page-intro"><h1>How the router picks a tool</h1><p class="lead">The turning point was giving SuperETX a way to choose how each step gets done. In this example, a failed build needs a code change and a test, so the router picks Local Codex when it is available.</p></header><section class="shell section"><div class="story-flow"><div><h3>A build fails</h3><p>The workflow passes the error and the next step to the router.</p></div><span class="story-arrow" aria-hidden="true">&#8595;</span><div><h3>Router</h3><p>Check which tools can do the job and are available with permission.</p></div><span class="story-arrow" aria-hidden="true">&#8595;</span><div class="story-branches"><div><h3>Local Codex</h3><p>Inspect the error, edit the code and rerun the test.</p></div><div><h3>Connected tools</h3><p>Use an authorized integration when it can do the step.</p></div><div><h3>Manual assistance</h3><p>Give you a copy-ready command and resume from the result.</p></div></div></div><div class="actions"><a class="button primary" href="/superetx/engine">See how the fix is checked</a></div></section>
-</main>
-  <footer class="shell"><a href="./">SuperETX overview</a> <a href="/games/">Game Hub</a> <a href="/">SohStx home</a></footer>
+  <main id="main" class="wrap system-page">
+    <nav class="system-nav" aria-label="How SuperETX works">
+      <a href="/superetx/workflow">Workflow</a><a href="/superetx/router" aria-current="page">Router</a><a href="/superetx/engine">Modular Engine</a>
+    </nav>
+    <section class="system-hero" aria-labelledby="title">
+      <div class="system-copy">
+        <p class="strap">SuperETX · How it works</p>
+        <h1 id="title" class="wordmark">Router</h1>
+        <p class="lead">Choose an available tool that can perform the step within the permissions already granted.</p>
+        <div class="actions"><a class="button primary" href="#flow">See the routing paths</a></div>
+      </div>
+      <img class="room" src="/superetx/assets/command-room.webp" alt="" width="500" height="284" fetchpriority="high">
+    </section>
+    <section id="flow" class="system-section" aria-labelledby="flow-title"><h2 id="flow-title" class="section-title">How a step gets routed</h2><p class="section-lead">The workflow supplies the next action and the result it needs back.</p><div class="route-map"><div class="panel route-gate"><img src="/superetx/assets/security.webp" alt=""><div><h3>Check capability, availability, and permissions</h3><p>For a failed build, the route needs to support a code edit and a test run.</p></div></div><ol class="system-flow branches"><li class="panel system-node operations"><strong>Local Codex</strong><p>Use an authorized local session for code edits and tests when available.</p></li><li class="panel system-node analytics"><strong>Connected tools</strong><p>Use an approved integration when it supports the specific action.</p></li><li class="panel system-node creation"><strong>QuickAssist</strong><p>Use an assisted route to run an approved command and return execution evidence.</p></li></ol></div></section><details class="panel system-note"><summary>What happens when no route qualifies?</summary><p>The workflow records the blocker and can continue with other independent work that already has a permitted route.</p></details>
+    <section class="panel system-next" aria-label="Continue exploring">
+      <img src="/superetx/assets/security.webp" width="144" height="144" alt="">
+      <p>Follow the routed step through testing and checkpointing.</p>
+      <a class="button update" href="/superetx/engine">Explore the Modular Engine</a>
+    </section>
+  </main>
+  <footer class="wrap"><a href="/superetx/">SuperETX Overview</a><a href="/games/">GameHUB</a><a href="/">SohStx Home</a></footer>
 </body>
 </html>

@@ -3,20 +3,40 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#09121f">
-  <meta name="description" content="Reusable pieces handle the check and save the result. The workflow uses the checkpoint to pick up the next task or resume in another session.">
-  <title>Modular Engine | SuperETX by SohStx</title>
-  <link rel="stylesheet" href="/superetx/advert.css">
+  <meta name="theme-color" content="#060b12">
+  <meta name="description" content="Reuse the same execution, verification, and checkpoint steps across projects.">
+  <title>Modular Engine | SuperETX</title>
+  <link rel="stylesheet" href="/superetx/landing.css">
+  <link rel="stylesheet" href="/superetx/system.css">
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
-  <header class="site-header"><div class="shell header-inner">
-    <a class="brand" href="/">SohStx</a>
-    <nav aria-label="SuperETX"><a href="./">Overview</a><a href="workflow">Workflow</a><a href="router">Router</a><a href="engine" aria-current="page">Modular Engine</a></nav>
+  <header class="top"><div class="wrap top-inner">
+    <a class="brand" href="/" aria-label="SohStx.com home">S<img src="/superetx/assets/emblem.webp" alt="" width="144" height="138">hStx<span>.com</span></a>
+    <nav aria-label="SuperETX">
+      <a href="/superetx/">SuperETX</a><a href="/superetx/#suites">Suites</a><a href="/superetx/#capabilities">Capabilities</a><a href="/superetx/roadmap#roadmap">Roadmap</a><a href="/superetx/roadmap#updates">Updates</a>
+    </nav>
   </div></header>
-  <main id="main" tabindex="-1">
-<header class="shell section page-intro"><h1>From failed build to verified fix</h1><p class="lead">Reusable pieces handle the check and save the result. The workflow uses the checkpoint to pick up the next task or resume in another session.</p></header><section class="shell section"><div class="story-flow"><div><h3>Fix the build</h3><p>Local Codex makes a targeted code change.</p></div><span class="story-arrow" aria-hidden="true">&#8595;</span><div><h3>Rerun the failing test</h3><p>If it still fails, the workflow uses the new output to choose the next step.</p></div><span class="story-arrow" aria-hidden="true">&#8595;</span><div><h3>Save a checkpoint</h3><p>When the check passes, record what changed, what passed and where to resume.</p></div></div><div class="actions"><a class="button primary" href="/superetx/">Back to the overview</a></div></section>
-</main>
-  <footer class="shell"><a href="./">SuperETX overview</a> <a href="/games/">Game Hub</a> <a href="/">SohStx home</a></footer>
+  <main id="main" class="wrap system-page">
+    <nav class="system-nav" aria-label="How SuperETX works">
+      <a href="/superetx/workflow">Workflow</a><a href="/superetx/router">Router</a><a href="/superetx/engine" aria-current="page">Modular Engine</a>
+    </nav>
+    <section class="system-hero" aria-labelledby="title">
+      <div class="system-copy">
+        <p class="strap">SuperETX · How it works</p>
+        <h1 id="title" class="wordmark">Modular Engine</h1>
+        <p class="lead">Reuse the same execution, verification, and checkpoint steps across projects.</p>
+        <div class="actions"><a class="button primary" href="#flow">See how a fix is verified</a></div>
+      </div>
+      <img class="room" src="/superetx/assets/command-room.webp" alt="" width="500" height="284" fetchpriority="high">
+    </section>
+    <section id="flow" class="system-section" aria-labelledby="flow-title"><h2 id="flow-title" class="section-title">From failed build to verified fix</h2><p class="section-lead">Each module hands a result to the next step.</p><ol class="system-flow three"><li class="panel system-node creation"><strong>Execute</strong><p>Apply a targeted change and capture what happened.</p></li><li class="panel system-node analytics"><strong>Verify</strong><p>Run the failing check again and capture its output.</p></li><li class="panel system-node productivity"><strong>Checkpoint</strong><p>Save the evidence and the next action so work can resume.</p></li></ol><div class="outcomes"><div class="panel analytics"><h3>Check passes</h3><p>Record the verified result and advance to the next task.</p></div><div class="panel security"><h3>Check still fails</h3><p>Use the new output to choose another step, or record the blocker when progress requires help.</p></div></div></section>
+    <section class="panel system-next" aria-label="Continue exploring">
+      <img src="/superetx/assets/creation.webp" width="144" height="144" alt="">
+      <p>See where verification fits in the full SuperETX workflow.</p>
+      <a class="button update" href="/superetx/workflow">Back to Workflow</a>
+    </section>
+  </main>
+  <footer class="wrap"><a href="/superetx/">SuperETX Overview</a><a href="/games/">GameHUB</a><a href="/">SohStx Home</a></footer>
 </body>
 </html>
