@@ -269,7 +269,7 @@ function report() {
   }
   const asset = job.equipmentSnapshot;
   const lines = [
-    'NickG’s Rigging Pro · Draft job report', CAUTION, '',
+    'Pat’s Rigging Pro · Draft job report', CAUTION, '',
     'Job: ' + job.name, 'Record ID: ' + job.id, 'Revision: ' + job.revision,
     'Last saved: ' + job.updated, 'Site: ' + job.site, 'Planned date: ' + job.date,
     'Record status: ' + job.status, 'Load: ' + job.load,

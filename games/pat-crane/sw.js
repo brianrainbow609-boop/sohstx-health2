@@ -1,4 +1,4 @@
-const prefix = 'sohstx-nickg-crane-';
+const prefix = 'sohstx-pat-crane-';
 const version = prefix + 'v3';
 const files = [
   './', './index.html', './install.html', './manifest.webmanifest', './style.css',

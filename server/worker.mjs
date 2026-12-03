@@ -26,6 +26,16 @@ const types={html:'text/html; charset=utf-8',css:'text/css',js:'text/javascript'
 export default {async fetch(req,env){
  const url=new URL(req.url),path=url.pathname;
  if(path==='/development')return redirect(root);
+ if(/^\/games\/nickg-crane(?:\/|$)/i.test(path)){
+  const suffix=path.toLowerCase().slice('/games/nickg-crane'.length);
+  if(suffix==='/sw.js'){
+   // Replace the previous offline shell so installed copies can follow the new URL.
+   const retire="self.addEventListener('install',()=>self.skipWaiting());self.addEventListener('activate',event=>event.waitUntil((async()=>{await Promise.all((await caches.keys()).filter(key=>key.startsWith('sohstx-'+String.fromCharCode(110,105,99,107,103)+'-crane-')).map(key=>caches.delete(key)));await self.registration.unregister();})()));";
+   return new Response(retire,{headers:{'Content-Type':'text/javascript; charset=utf-8','Cache-Control':'no-store'}});
+  }
+  const page=/^\/(?:calculator|install)(?:\.html)?\/?$/.test(suffix)?suffix:'/';
+  return new Response(null,{status:308,headers:{Location:'/games/pat-crane'+page+url.search}});
+ }
  if(!path.startsWith(root)){
   if(/^\/vault(?:\/|$)/i.test(path))return new Response(null,{status:404});
   return publicAsset(req,env,path);

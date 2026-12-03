@@ -1,5 +1,5 @@
 import { jobs, PIVOT, position, hooks } from './model.mjs';
-import { nick, frames } from './sprite.mjs';
+import { pat, frames } from './sprite.mjs';
 import { animationFrame } from '../shared/game-kit.mjs';
 
 const colors = { gold: '#ffbd59', mint: '#81f4bc', ink: '#111b2a', teal: '#314452', paper: '#e5f0e9' };
@@ -114,7 +114,7 @@ export function drawYard(g, state, { index, hook: selectedHook, elapsed = 0, mov
   box(g, colors.gold, sideHook - 1, 209 - insetHeight, 3, 2);
   box(g, '#dba36d', sideX - 5, 209 - (state?.attached ? insetHeight : 0), 10, 3);
   const action = state?.result && !state.result.failed ? 'win' : state?.attached ? 'operate' : moving ? 'walk' : 'idle';
-  nick(g, 288, 184, 1, action, animationFrame({ frameCount: frames[action], fps: 5, elapsedMs: elapsed }));
+  pat(g, 288, 184, 1, action, animationFrame({ frameCount: frames[action], fps: 5, elapsedMs: elapsed }));
 }
 
 export function drawCover(g) {
@@ -123,12 +123,12 @@ export function drawCover(g) {
   drawYard(g, null, { index: 1, hook: 2 });
   box(g, '#101c2a', 0, 0, 240, 53);
   box(g, colors.gold, 13, 11, 21, 2);
-  label(g, colors.gold, 9, 'NICKG', 13, 24);
+  label(g, colors.gold, 9, 'PAT', 13, 24);
   label(g, colors.paper, 19, 'CRANE OPERATOR', 12, 44);
   box(g, '#142430', 251, 90, 59, 93);
   box(g, '#374f59', 253, 92, 55, 89);
   box(g, '#253942', 255, 94, 51, 85);
-  nick(g, 256, 101, 2, 'operate', 1);
+  pat(g, 256, 101, 2, 'operate', 1);
   g.restore();
 }
 

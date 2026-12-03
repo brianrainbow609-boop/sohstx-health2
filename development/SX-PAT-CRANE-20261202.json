@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "checkpoint": "SX-NICKG-CRANE-20261202",
+  "checkpoint": "SX-PAT-CRANE-20261202",
   "timestamp": "2026-12-02T16:17:04Z",
-  "task": "NickG's Crane and Rigging",
+  "task": "Pat's Crane Game",
   "base": "60084b04f5bfb592b41f562c535de3e9e950a306",
-  "workspace": "C:/Users/Msbev/Documents/SohStx/SX-nickg-crane-20261202",
+  "workspace": "C:/Users/Msbev/Documents/SohStx/SX-pat-crane-20261202",
   "status": "Implemented and locally verified. Linked worktree Git metadata is read-only. The release commit is preserved in a portable bundle.",
-  "entry": "games/nickg-crane/",
-  "calculator": "games/nickg-crane/calculator.html",
-  "saveKey": "sohstx-game-nickg-crane",
+  "entry": "games/pat-crane/",
+  "calculator": "games/pat-crane/calculator.html",
+  "saveKey": "sohstx-game-pat-crane",
   "changes": [
     "Four fictional yard jobs with weighted cargo balance, hook and boom selection, outriggers, a capacity interlock, fixed-step wind and swing, hazard damage, precision placement, and score breakdown.",
     "Overhead and side views, keyboard and touchscreen controls, reduced-motion sprite playback, synthesized feedback, equipment unlocks, and v1-to-v2 save migration.",
@@ -17,7 +17,7 @@
     "The offline cache includes the calculator. Its CSP blocks form submission and network connections, and the worker excludes the calculator from analytics injection."
   ],
   "sprite": {
-    "metadata": "games/nickg-crane/sprite.json",
+    "metadata": "games/pat-crane/sprite.json",
     "originalSheetStatus": "pending-import",
     "originalSheetFile": null,
     "catalogScope": "repository sprite index"
@@ -35,7 +35,7 @@
       "files": 330,
       "references": 531
     },
-    "browserCommand": "node --test games/nickg-crane/game.browser.test.mjs",
+    "browserCommand": "node --test games/pat-crane/game.browser.test.mjs",
     "browser": [
       {
         "engine": "Chromium 159.0.8154.6",
@@ -68,7 +68,7 @@
     "pushed": false,
     "deployed": false,
     "target": "sohstx-health2",
-    "bundle": "SX-NICKG-CRANE-20261202.bundle",
+    "bundle": "SX-PAT-CRANE-20261202.bundle",
     "next": "Import the bundled commit into a writable checkout, reconcile with protected main, and run the protected release and rollback gates. The professional app requires its own approval."
   }
 }

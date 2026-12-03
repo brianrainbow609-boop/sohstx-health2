@@ -130,16 +130,16 @@ test('progress migrates v1, validates v2 and recovers from hostile or unavailabl
   const storage = { getItem: key => data.get(key), setItem: (key, value) => data.set(key, value) };
   const key = 'sohstx-game-' + SAVE_KEY;
   function seed(version, saved) {
-    data.set(key, JSON.stringify({ name: 'NickG Crane Operator', version, data: saved }));
+    data.set(key, JSON.stringify({ name: 'Pat Crane Operator', version, data: saved }));
   }
   seed(1, { best: [88, 76, -1, 94], damper: true, muted: 'true' });
   const migrated = readProgress(storage);
   assert.deepEqual(migrated, { scores: { 0: 88, 1: 76 }, damper: true, muted: false });
   assert.equal(unlocked(migrated), 2);
   assert.equal(persist(storage, migrated), true);
-  assert.equal(key, 'sohstx-game-nickg-crane');
+  assert.equal(key, 'sohstx-game-pat-crane');
   assert.equal(JSON.parse(data.get(key)).version, 2);
-  assert.equal(JSON.parse(data.get(key)).name, "NickG's Crane and Rigging");
+  assert.equal(JSON.parse(data.get(key)).name, "Pat's Crane Game");
   assert.deepEqual(readProgress(storage), migrated);
   seed(2, { scores: { 0: 88, 1: 76 }, damper: true });
   assert.deepEqual(readProgress(storage), migrated);
@@ -153,10 +153,10 @@ test('progress migrates v1, validates v2 and recovers from hostile or unavailabl
 test('procedural atlas matches the catalog grid and preserves source attribution', () => {
   const metadata = JSON.parse(readFileSync(new URL('./sprite.json', import.meta.url)));
   const index = JSON.parse(readFileSync(new URL('../../development/sprite-index.json', import.meta.url)));
-  const record = index.procedural.find(character => character.name === 'NickG');
+  const record = index.procedural.find(character => character.name === 'Pat');
   const catalog = JSON.parse(readFileSync(new URL('../catalog.json', import.meta.url)));
-  const game = catalog.find(entry => entry.dir === 'games/nickg-crane');
-  assert.equal(game.title, "NickG's Crane and Rigging");
+  const game = catalog.find(entry => entry.dir === 'games/pat-crane');
+  assert.equal(game.title, "Pat's Crane Game");
   assert.equal(metadata.project, game.title);
   assert.equal(record.projectTitle, game.title);
   assert.equal(metadata.source.originalSheetStatus, record.sourceSheetStatus);

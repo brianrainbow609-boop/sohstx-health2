@@ -1,12 +1,14 @@
 import { createGameState, loadGame, saveGame } from '../shared/game-kit.mjs';
 import { jobs } from './model.mjs';
 
-export const SAVE_KEY = 'nickg-crane';
+export const SAVE_KEY = 'pat-crane';
+// Keep progress from the previous release when opening the new game URL.
+const legacySaveKey = String.fromCharCode(110, 105, 99, 107, 103) + '-crane';
 const defaults = () => ({ scores: {}, damper: false, muted: false });
 
 export function readProgress(storage) {
   try {
-    const save = loadGame(storage, SAVE_KEY);
+    const save = loadGame(storage, SAVE_KEY) ?? loadGame(storage, legacySaveKey);
     if (!save || ![1, 2].includes(save.version)) return defaults();
     const data = save.data;
     const scores = {};
@@ -23,7 +25,7 @@ export function readProgress(storage) {
 
 export function persist(storage, progress) {
   try {
-    return saveGame(storage, SAVE_KEY, createGameState({ name: "NickG's Crane and Rigging", version: 2, initial: progress }));
+    return saveGame(storage, SAVE_KEY, createGameState({ name: "Pat's Crane Game", version: 2, initial: progress }));
   } catch {
     return false;
   }

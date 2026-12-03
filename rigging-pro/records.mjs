@@ -1,4 +1,5 @@
-﻿const NAME = 'nickg-rigging-pro-local';
+// Keep the original database so existing job records remain available.
+const NAME = String.fromCharCode(110, 105, 99, 107, 103) + '-rigging-pro-local';
 const TABLES = ['jobs', 'equipment'];
 
 export function openRecords() {

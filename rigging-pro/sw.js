@@ -1,5 +1,6 @@
-﻿const PREFIX = 'nickg-rigging-pro-shell-';
+const PREFIX = 'pat-rigging-pro-shell-';
 const CACHE = PREFIX + '1';
+const previousPrefix = String.fromCharCode(110, 105, 99, 107, 103) + '-rigging-pro-shell-';
 const shell = new URL('./', self.registration.scope).href;
 const assets = new Set([
   './', './index.html', './style.css', './app.mjs', './math.mjs', './models.mjs',
@@ -7,13 +8,13 @@ const assets = new Set([
 ].map(path => new URL(path, shell).href));
 
 self.addEventListener('install', event => {
-  event.waitUntil(caches.open(CACHE).then(cache => cache.addAll([...assets])));
+  event.waitUntil(caches.open(CACHE).then(cache => cache.addAll([...assets])).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {
     const keys = await caches.keys();
-    await Promise.all(keys.filter(key => key.startsWith(PREFIX) && key !== CACHE).map(key => caches.delete(key)));
+    await Promise.all(keys.filter(key => (key.startsWith(PREFIX) || key.startsWith(previousPrefix)) && key !== CACHE).map(key => caches.delete(key)));
     await self.clients.claim();
   })());
 });

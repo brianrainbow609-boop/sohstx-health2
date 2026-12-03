@@ -1,10 +1,10 @@
 [
   {
-    "dir": "games/nickg-crane",
-    "title": "NickG's Crane and Rigging",
+    "dir": "games/pat-crane",
+    "title": "Pat's Crane Game",
     "genre": "Crane simulation Â· Precision puzzle",
-    "art": "nickg-crane",
-    "artUrl": "/games/art/nickg-crane.png",
+    "art": "pat-crane",
+    "artUrl": "/games/art/pat-crane.png",
     "description": "Balance industrial cargo, work the crane and land each load on its marked pad through wind and swing.",
     "category": "simulation",
     "featured": true

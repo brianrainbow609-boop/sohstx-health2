@@ -1,11 +1,11 @@
 {
     "schema":  1,
-    "checkpoint":  "SX-NICKG-RIGGING-PRO-20261202",
+    "checkpoint":  "SX-PAT-RIGGING-PRO-20261202",
     "timestamp":  "2026-12-02T10:21:14.8651224-06:00",
     "task":  "Build the isolated Rigging Pro PWA foundation",
     "base":  "60084b04f5bfb592b41f562c535de3e9e950a306",
     "status":  "implemented and locally verified; operational and production release held",
-    "workspace":  "C:\\Users\\Msbev\\Documents\\SohStx\\SX-nickg-rigging-pro-20261202",
+    "workspace":  "C:\\Users\\Msbev\\Documents\\SohStx\\SX-pat-rigging-pro-20261202",
     "path":  "/rigging-pro/",
     "changes":  [
                     "Independent responsive PWA shell, scope, icon set and offline cache.",
@@ -41,7 +41,7 @@
                         "Records are local to a browser profile. Text exports are human-readable and are not restorable backups.",
                         "The linked Git index is read-only. The commit is packaged via a separate temporary Git repository with read-only baseline access."
                     ],
-    "gitBundle":  "C:\\Users\\Msbev\\AppData\\Local\\Temp\\sx-rigging-pro-335f510a39fa446eaadc90f70304fe52\\SX-NICKG-RIGGING-PRO-20261202.bundle",
+    "gitBundle":  "C:\\Users\\Msbev\\AppData\\Local\\Temp\\sx-rigging-pro-335f510a39fa446eaadc90f70304fe52\\SX-PAT-RIGGING-PRO-20261202.bundle",
     "deployment":  "No push or deployment. Production asset exclusion remains in place.",
     "nextAction":  "Import the local bundle when Git metadata is writable. Obtain independent qualified validation and explicit release approval before production exposure."
 }

@@ -1,6 +1,6 @@
 export const frames = { idle: 4, walk: 4, operate: 4, win: 4 };
 
-export function nick(g, x, y, scale, action, frame) {
+export function pat(g, x, y, scale, action, frame) {
   const stride = action === 'walk' ? [0, 2, 0, -2][frame] : 0;
   const bounce = action === 'win' ? [0, -2, -3, -1][frame] : [0, 0, 1, 0][frame];
   g.save();

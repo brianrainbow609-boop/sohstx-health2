@@ -73,7 +73,7 @@ footer { padding: 12px 0 0; }
   .gauges div { padding: 12px; }
 }
 
-/* NickG yard remaster: industrial command deck and operator radio */
+/* Pat yard remaster: industrial command deck and operator radio */
 :root {--panel:#142631;--edge:#3b5963;--gold:#ffc45e;--mint:#82e8c6;background:#08141e}
 body {background:radial-gradient(ellipse at 50% -10%,#264453 0%,#0b1a25 46%,#071018 100%);min-height:100vh}
 main{max-width:1260px}
@@ -84,7 +84,7 @@ h1{text-shadow:0 4px 24px #0009}
 .mentor{display:grid;grid-template-columns:112px minmax(0,1fr);gap:0;min-height:122px;margin:0 0 13px;border:1px solid #66808a;border-radius:13px;overflow:hidden;background:linear-gradient(110deg,#223a47,#12242f 64%,#1a343e);box-shadow:0 14px 40px #0005;position:relative}
 .mentor:before{content:'';position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0 4px,#ffffff05 5px 6px)}
 .mentor-portrait{position:relative;overflow:hidden;border-right:2px solid #d39d48;background:#1b3644}
-.mentor-portrait #nick-portrait{width:112px;height:122px;object-fit:cover;display:block;image-rendering:pixelated;filter:none}
+.mentor-portrait #pat-portrait{width:112px;height:122px;object-fit:cover;display:block;image-rendering:pixelated;filter:none}
 .mentor-online{position:absolute;bottom:0;left:0;right:0;background:#0a2029db;color:#9af5cc;font:700 10px monospace;text-align:center;padding:4px}
 .mentor-content{padding:12px 18px;position:relative}
 .mentor-top{display:flex;justify-content:space-between;gap:8px;font:700 10px monospace;letter-spacing:.09em;color:#96c4cb}
@@ -104,5 +104,5 @@ canvas{background:#10232f;filter:saturate(1.17) contrast(1.05)}
 .console{background:linear-gradient(145deg,#1b3340,#11232e)}
 .primary{box-shadow:inset 0 1px #fff7,0 3px 0 #795621}
 button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid #a5f5d3;outline-offset:2px}
-@media(max-width:700px){.mentor{grid-template-columns:86px 1fr;min-height:120px}.mentor-portrait #nick-portrait{width:86px;height:120px;object-fit:cover}.mentor-content{padding:9px}.mentor-top{font-size:8px}.mentor h2{font-size:1.05rem;margin:4px 0}.mentor h2 small{font-size:8px}.mentor #mentor-advice{font-size:.79rem;line-height:1.25;margin-bottom:6px}.mentor #mentor-tip{min-height:30px;font-size:.72rem}.scene-banner{font-size:8px}.title{padding:3px 0}}
+@media(max-width:700px){.mentor{grid-template-columns:86px 1fr;min-height:120px}.mentor-portrait #pat-portrait{width:86px;height:120px;object-fit:cover}.mentor-content{padding:9px}.mentor-top{font-size:8px}.mentor h2{font-size:1.05rem;margin:4px 0}.mentor h2 small{font-size:8px}.mentor #mentor-advice{font-size:.79rem;line-height:1.25;margin-bottom:6px}.mentor #mentor-tip{min-height:30px;font-size:.72rem}.scene-banner{font-size:8px}.title{padding:3px 0}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;animation:none!important;transition:none!important}}

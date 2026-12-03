@@ -29,6 +29,6 @@ games/hectors-pool-hall-3d/model.test.mjs
 games/hectors-pool-hall-3d/acceptance.test.mjs
 games/hectors-pool-hall-3d/CHECKPOINT.md
 games/hectors-pool-hall-3d/checkpoint.bundle
-games/nickg-crane/model.test.mjs
-games/nickg-crane/rigging-math.test.mjs
-games/nickg-crane/game.browser.test.mjs
+games/pat-crane/model.test.mjs
+games/pat-crane/rigging-math.test.mjs
+games/pat-crane/game.browser.test.mjs

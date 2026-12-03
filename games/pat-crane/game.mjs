@@ -2,17 +2,16 @@ import { bindTouchControls } from '../shared/touch-controls.mjs';
 import { STEP, jobs, rigs, hooks, createLift, estimate, tick, latch, telemetry, swing } from './model.mjs';
 import { readProgress, persist, unlocked } from './save.mjs';
 import { drawYard } from './yard.mjs';
-import { nick } from './sprite.mjs';
+import { pat } from './sprite.mjs';
 
 const $ = id => document.getElementById(id);
 const yard = $('yard').getContext('2d');
-const portrait = $('nick-portrait').getContext('2d');
+const portrait = $('pat-portrait').getContext('2d');
 function drawNickPortrait() {
   const { canvas } = portrait;
   portrait.clearRect(0, 0, canvas.width, canvas.height);
   portrait.imageSmoothingEnabled = false;
-  // Reuse the NickG renderer from the yard, not a replacement character.
-  nick(portrait, 10, 0, 4, 'idle', 0);
+  pat(portrait, 10, 0, 4, 'idle', 0);
 }
 drawNickPortrait();
 const storage = (() => { try { return window.localStorage; } catch { return null; } })();
@@ -37,7 +36,7 @@ let accumulated = 0;
 let meterTime = 0;
 let storageMessage = '';
 
-const nickTips = [
+const patTips = [
   'Easy on the controls. Slow is smooth, smooth is fast.',
   'Watch the swing before you lower. The load has momentum.',
   'A centered hook makes the whole job easier.',
@@ -45,25 +44,25 @@ const nickTips = [
   'Use creep mode for the last few feet of a placement.',
   'The green crosshair is your friend. Settle over it before release.'
 ];
-let nickTipIndex = 0;
+let patTipIndex = 0;
 let lastNickMood = '';
-function nickSays(message, mood = 'ON COMMS') {
+function patSays(message, mood = 'ON COMMS') {
   if ($('mentor-advice').textContent !== message) $('mentor-advice').textContent = message;
   if (lastNickMood !== mood) { $('mentor-mood').textContent = mood; lastNickMood = mood; }
 }
 $('mentor-tip').addEventListener('click', () => {
-  nickSays(nickTips[nickTipIndex++ % nickTips.length], 'OPERATOR TIP');
+  patSays(patTips[patTipIndex++ % patTips.length], 'OPERATOR TIP');
 });
-function nickBrief(lift, isPreview = false) {
+function patBrief(lift, isPreview = false) {
   const data = telemetry(lift);
-  if (data.demand > data.capacity) return nickSays('Hold it! Your selected crane setup is over its game-rated capacity. Change the rig, boom or outriggers.', 'CHECK SETUP');
-  if (isPreview) return nickSays('Job briefing: ' + jobs[lift.index].name + '. Set your hook at the balance point, check the clearance, then take it steady.', 'JOB BRIEFING');
-  if (lift.result) return nickSays(lift.result.failed ? 'That lift went sideways. Reset the plan and we will get it right.' : 'Beautiful landing! That is how you run a clean yard. On to the next one!', lift.result.failed ? 'RESET & RETRY' : 'NICE WORK');
-  if (lift.warning) return nickSays('Eyes up! ' + lift.warning, 'CAUTION');
-  if (!lift.attached) return nickSays('Line up the hook with the yellow marker. Lower the hoist and attach when you are close.', 'PICKUP');
-  if (lift.height < jobs[lift.index].obstacle[4] + 2) return nickSays('Get some height on that cargo before you cross the barrier.', 'CLEARANCE');
-  if (Math.abs(data.error) < jobs[lift.index].clearance * 2) return nickSays('You are close to the landing pad. Creep in, settle the swing, then lower gently.', 'FINAL APPROACH');
-  return nickSays('Good pickup. Keep the load steady and move toward the green target.', 'IN TRANSIT');
+  if (data.demand > data.capacity) return patSays('Hold it! Your selected crane setup is over its game-rated capacity. Change the rig, boom or outriggers.', 'CHECK SETUP');
+  if (isPreview) return patSays('Job briefing: ' + jobs[lift.index].name + '. Set your hook at the balance point, check the clearance, then take it steady.', 'JOB BRIEFING');
+  if (lift.result) return patSays(lift.result.failed ? 'That lift went sideways. Reset the plan and we will get it right.' : 'Beautiful landing! That is how you run a clean yard. On to the next one!', lift.result.failed ? 'RESET & RETRY' : 'NICE WORK');
+  if (lift.warning) return patSays('Eyes up! ' + lift.warning, 'CAUTION');
+  if (!lift.attached) return patSays('Line up the hook with the yellow marker. Lower the hoist and attach when you are close.', 'PICKUP');
+  if (lift.height < jobs[lift.index].obstacle[4] + 2) return patSays('Get some height on that cargo before you cross the barrier.', 'CLEARANCE');
+  if (Math.abs(data.error) < jobs[lift.index].clearance * 2) return patSays('You are close to the landing pad. Creep in, settle the swing, then lower gently.', 'FINAL APPROACH');
+  return patSays('Good pickup. Keep the load steady and move toward the green target.', 'IN TRANSIT');
 }function sound(notes) {
   if (progress.muted) return;
   try {
@@ -126,7 +125,7 @@ function updateBrief() {
   $('cargo').textContent = job.cargo + ' · ' + parts + ' · Load ' + mass + ' · Balance ' + balance +
     ' · Barrier ' + job.obstacle[4] + ' · Pad tolerance ' + job.clearance;
   preview = plan();
-  nickBrief(preview, true);
+  patBrief(preview, true);
   updateGauges(preview, true);
 }
 
@@ -193,7 +192,7 @@ function showResult() {
   finished = true;
   clearInput();
   const result = state.result;
-  nickBrief(state);
+  patBrief(state);
   const finalJob = state.index === jobs.length - 1;
   $('result').hidden = false;
   $('result-title').textContent = result.failed ? 'Lift stopped' : finalJob ? 'Breakwater delivered' : 'Cargo delivered';
@@ -292,7 +291,7 @@ function frame(now) {
     }
     if (now - meterTime > 95 || state.result) {
       updateGauges(state);
-      nickBrief(state);
+      patBrief(state);
       syncMessage();
       meterTime = now;
     }

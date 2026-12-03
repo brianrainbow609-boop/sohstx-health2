@@ -1,4 +1,4 @@
-﻿# NickG’s Rigging Pro
+# Pat’s Rigging Pro
 
 Local development foundation. Keep the production asset exclusion in place until independent validation and explicit release approval. Serve the repository at localhost and open /rigging-pro/. For an isolated server and automated Chromium checks, run the acceptance script below.
 

@@ -9,9 +9,9 @@ test('health, vault, development and unrelated routes are excluded',()=>{
  for(const path of ['/apps/','/apps/index.html','/personal.html','/clinical.html','/clinical/','/vault/','/development/','/development/unlock','/api/','/health/','/health/modules/','/superetx/','/sprites/'])assert.equal(isAnalyticsEligiblePath(path),false,path);
 });
 test('the rigging calculator keeps its page free of injected analytics',()=>{
- for(const path of ['/games/nickg-crane/calculator','/games/nickg-crane/calculator.html','/GAMES/NICKG-CRANE/CALCULATOR/'])assert.equal(isAnalyticsEligiblePath(path),false,path);
- assert.equal(isAnalyticsEligiblePath('/games/nickg-crane/'),true);
- assert.equal(isAnalyticsEligiblePath('/games/nickg-crane/install.html'),true);
+ for(const path of ['/games/pat-crane/calculator','/games/pat-crane/calculator.html','/GAMES/PAT-CRANE/CALCULATOR/'])assert.equal(isAnalyticsEligiblePath(path),false,path);
+ assert.equal(isAnalyticsEligiblePath('/games/pat-crane/'),true);
+ assert.equal(isAnalyticsEligiblePath('/games/pat-crane/install.html'),true);
 });
 test('route matching is case-insensitive and bounded',()=>{
  assert.equal(isAnalyticsEligiblePath('/ROBERT/'),true);

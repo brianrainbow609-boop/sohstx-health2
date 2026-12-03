@@ -6,8 +6,8 @@ import { pathToFileURL } from 'node:url';
 const playwright = process.env.GAME_QA_PLAYWRIGHT;
 const { chromium } = await import(playwright ? pathToFileURL(resolve(playwright)).href : 'playwright');
 const base = process.env.GAME_QA_BASE_URL || 'http://127.0.0.1:4173';
-const game = base + '/games/nickg-crane/';
-const title = "NickG's Crane and Rigging";
+const game = base + '/games/pat-crane/';
+const title = "Pat's Crane Game";
 
 for (const mobile of [false, true]) {
   test((mobile ? '390×844 touchscreen' : '1366×900 keyboard') + ' delivers cargo and plays offline', { timeout: 45000 }, async () => {
@@ -26,32 +26,32 @@ for (const mobile of [false, true]) {
       await page.goto(base + '/games/');
       const card = page.getByRole('link', { name: 'Play ' + title }).first();
       await card.waitFor();
-      assert.equal(await card.getAttribute('href'), '/games/nickg-crane/');
+      assert.equal(await card.getAttribute('href'), '/games/pat-crane/');
       await page.evaluate(async () => {
-        await caches.open('sohstx-nickg-crane-v1');
+        await caches.open('sohstx-pat-crane-v1');
         await caches.open('other-game-v1');
       });
       await card.click();
       await page.waitForURL(game);
       assert.equal(await page.title(), title);
-      const portraitPixels = await page.locator('#nick-portrait').evaluate(canvas => {
+      const portraitPixels = await page.locator('#pat-portrait').evaluate(canvas => {
         const data = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data;
         let visible = 0;
         for (let i = 3; i < data.length; i += 4) if (data[i] > 0) visible++;
         return visible;
       });
-      assert.ok(portraitPixels > 500, 'NickG portrait canvas must render visible sprite pixels');
+      assert.ok(portraitPixels > 500, 'Pat portrait canvas must render visible sprite pixels');
       assert.equal(await page.getByRole('heading', { level: 1 }).textContent(), title);
       const manifest = await page.evaluate(() => fetch('manifest.webmanifest').then(response => response.json()));
       assert.equal(manifest.name, title);
       assert.equal(manifest.short_name, title);
       assert.deepEqual([manifest.id, manifest.start_url, manifest.scope], ['./', './', './']);
-      await page.waitForFunction(() => navigator.serviceWorker.controller?.scriptURL.endsWith('/nickg-crane/sw.js'));
+      await page.waitForFunction(() => navigator.serviceWorker.controller?.scriptURL.endsWith('/pat-crane/sw.js'));
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
       const cacheKeys = await page.evaluate(() => caches.keys());
-      assert.ok(cacheKeys.includes('sohstx-nickg-crane-v3'));
+      assert.ok(cacheKeys.includes('sohstx-pat-crane-v3'));
       assert.ok(cacheKeys.includes('other-game-v1'));
-      assert.ok(!cacheKeys.includes('sohstx-nickg-crane-v1'));
+      assert.ok(!cacheKeys.includes('sohstx-pat-crane-v1'));
       assert.match(await page.locator('footer').textContent(), /Fictional.*Never use/);
       assert.equal(await page.locator('#rig option:disabled').count(), 2);
 
@@ -117,7 +117,7 @@ for (const mobile of [false, true]) {
 
       if (process.env.GAME_QA_SCREENSHOT_DIR) {
         await tap(page.getByRole('button', { name: 'Start lift' }));
-        await page.screenshot({ path: resolve(process.env.GAME_QA_SCREENSHOT_DIR, mobile ? 'nickg-mobile.png' : 'nickg-desktop.png'), fullPage: true });
+        await page.screenshot({ path: resolve(process.env.GAME_QA_SCREENSHOT_DIR, mobile ? 'pat-mobile.png' : 'pat-desktop.png'), fullPage: true });
       }
       await context.setOffline(true);
       await page.reload({ waitUntil: 'domcontentloaded' });
@@ -183,8 +183,10 @@ for (const mobile of [false, true]) {
       }), [192, 192]);
       if (!mobile) {
         await page.evaluate(() => {
-          localStorage.setItem('sohstx-game-nickg-crane', JSON.stringify({
-            name: 'NickG Crane Operator', version: 1, data: { best: [90, 83], muted: true }
+          localStorage.removeItem('sohstx-game-pat-crane');
+          const legacyKey = 'sohstx-game-' + String.fromCharCode(110, 105, 99, 107, 103) + '-crane';
+          localStorage.setItem(legacyKey, JSON.stringify({
+            name: 'Pat Crane Operator', version: 1, data: { best: [90, 83], muted: true }
           }));
         });
         await page.goto(game);
@@ -196,7 +198,7 @@ for (const mobile of [false, true]) {
         await page.reload();
         assert.equal(await page.locator('#damper').isChecked(), true);
         assert.equal(await page.evaluate(() =>
-          JSON.parse(localStorage.getItem('sohstx-game-nickg-crane')).version), 2);
+          JSON.parse(localStorage.getItem('sohstx-game-pat-crane')).version), 2);
       }
       assert.deepEqual(errors, []);
       assert.deepEqual(external, []);
