@@ -293,6 +293,29 @@ test('rescuing Sable unlocks shelter reserves without losing companion progress'
     strike([shelter.party[0], shelter.party[1]]) + 1);
 });
 
+test('Rime Cache accepts either an active Sable or a fight and only gives the lens once', () => {
+  const start = {...campaign(), checkpointId: 'frost-shelter', inventory: [],
+    quests: {'whitepine-patrol': {status: 'completed'}},
+    party: [{id: 'leader', classId: 'guardian', level: 8, xp: 140, hp: 60}]};
+  assert.equal(awakeningAction(start, 'scout-cache'), start);
+  const recruited = recruitCompanion(start, 'sable');
+  const reserve = moveCompanionToReserve(recruited, 'sable');
+  assert.equal(awakeningAction(reserve, 'scout-cache'), reserve);
+  const scouted = awakeningAction(recruited, 'scout-cache');
+  assert.equal(scouted.quests['rime-cache'].route, 'scouted');
+  assert.equal(scouted.party[0].xp, 140);
+  assert.equal(awakeningAction(scouted, 'fight-cache'), scouted);
+  let battle = awakeningAction(start, 'fight-cache');
+  for (const action of ['strike', 'strike', 'guard', 'ability', 'ability']) {
+    battle = awakeningAction(battle, action);
+  }
+  assert.equal(battle.checkpointId, 'frost-shelter');
+  assert.equal(battle.quests['rime-cache'].route, 'fought');
+  assert.equal(battle.party[0].xp, 160);
+  assert.deepEqual(battle.inventory, scouted.inventory);
+  assert.equal(awakeningAction(battle, 'fight-cache'), battle);
+});
+
 test('defeat awards no XP and retry restores the starting encounter', () => {
   let next = awakeningAction(campaign('mage'), 'enter');
   next.party[0].hp = 1;

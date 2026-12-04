@@ -12,6 +12,7 @@ import {
   frostMantle, hasFrostMantle, restAtFrostShelter,
   canEnterWhitepineHollow, hasRescuedWhitepinePatrol,
   activateReserve, canManageReserves, moveCompanionToReserve,
+  cacheLens, canApproachRimeCache, canScoutRimeCache, hasCacheLens, rimeCacheRoute,
   canEnterWatchtower, canRepairMarchesBridge, hasMarchesBridge, repairMarchesBridge,
   restAtCitadel, tradeForStormvaultMap,
 } from './campaign-model.mjs';
@@ -171,6 +172,7 @@ function loadCampaign() {
     if (forged) inventory.push(emberEdge.name);
     if (hasAshReward(save)) inventory.push(ashReward.name);
     if (hasFrostReward(save)) inventory.push(frostReward.name);
+    if (hasCacheLens(save)) inventory.push(cacheLens.name);
     const hasMantle = hasFrostMantle(save);
     if (hasMantle) inventory.push(frostMantle.name);
     const enemy = campaignEnemies.get(checkpoint?.split('-')[0]);
@@ -193,7 +195,8 @@ function loadCampaign() {
           : '';
         const drained = save.encounter.drained ? 'The hex drained an ability charge. ' : '';
         const armor = enemy.armor
-          ? (save.encounter.exposed ? 'The Keeper is exposed for your next attack. ' : 'Armor absorbs 3 damage. Guard the charged strike to create an opening. ')
+          ? (save.encounter.exposed ? 'The ' + enemy.name.split(' ').at(-1) + ' is exposed for your next attack. '
+            : 'Armor absorbs ' + enemy.armor + ' damage. Guard the charged strike to create an opening. ')
           : '';
         const frost = enemy.frost ? 'Deepening cold: beast attack +' + frostAttackBonus(save.encounter, enemy, save) + '. ' : '';
         report.textContent = exchange + drained + warning + armor + frost + enemy.name + ' · HP ' + save.encounter.enemyHp + '/' +
@@ -221,12 +224,24 @@ function loadCampaign() {
         ? 'Whitepine patrol rescued. The rangers are back at the shelter.'
         : 'A ranger patrol is overdue from Whitepine Hollow.';
       if (canEnterWhitepineHollow(save)) available.push('enter-hollow');
+      if (canApproachRimeCache(save)) {
+        report.textContent += ' The rescued patrol found a guarded cache. Fight for combat XP, or bring an active Sable to bypass the guard.';
+        available.push('fight-cache');
+        if (canScoutRimeCache(save)) available.push('scout-cache');
+      }
+      const recovered = rimeCacheRoute(save);
+      if (recovered) report.textContent = recovered === 'scouted'
+        ? 'Sable found a hidden path. The Rimeglass Lens is back at the shelter.'
+        : 'The Cache Warden fell. The Rimeglass Lens is back at the shelter.';
       shelter.hidden = false;
       shelterRest.disabled = !canRest;
       outfit.hidden = !canEquipFrostMantle(save);
       shelterStatus.textContent = (canRest ? 'Rest to restore party health.' : 'Your party is at full health.') +
         (hasMantle ? ' Frostwoven Mantle reduces the cold attack bonus by up to 2.' : '');
       available.push('leave-frost-shelter');
+    } else if (checkpoint === 'cache-defeated') {
+      report.textContent = 'The Cache Warden drove you back. Return to the Ranger Shelter to recover.';
+      available.push('retreat-cache');
     } else if (checkpoint === 'hollow-defeated') {
       report.textContent = 'The Stalker drove you back. Return to the Ranger Shelter to recover.';
       available.push('retreat-hollow');

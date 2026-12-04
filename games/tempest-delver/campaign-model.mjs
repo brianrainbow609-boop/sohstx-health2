@@ -66,6 +66,7 @@ const ashEnemy = {name: 'Ash Gate Keeper', health: 38, power: 11, repeatCharge: 
 const watchEnemy = {name: 'Watchtower Hexer', health: 32, power: 11, repeatCharge: true, drainsAbility: true};
 const frostEnemy = {name: 'Rimebound Beast', health: 42, power: 11, repeatCharge: true, frost: true};
 const hollowEnemy = {name: 'Whitepine Stalker', health: 46, power: 12, repeatCharge: true, frost: true};
+const cacheEnemy = {name: 'Rime Cache Warden', health: 44, power: 12, armor: 2, repeatCharge: true, frost: true};
 export const campaignEnemies = new Map([
   ['awakening', firstEnemy],
   ['stormvault', stormvaultEnemy],
@@ -74,6 +75,7 @@ export const campaignEnemies = new Map([
   ['watch', watchEnemy],
   ['frost', frostEnemy],
   ['hollow', hollowEnemy],
+  ['cache', cacheEnemy],
 ]);
 
 export const cinderReward = Object.freeze({
@@ -364,6 +366,39 @@ function completeFrostTrail(save) {
 
 const frostShelterQuestId = 'frostwood-shelter';
 const hollowQuestId = 'whitepine-patrol';
+const cacheQuestId = 'rime-cache';
+
+export const cacheLens = Object.freeze({
+  id: 'rime-cache-lens', itemId: 'rimeglass-lens', name: 'Rimeglass Lens',
+});
+
+export function hasCacheLens(save) {
+  return Array.isArray(save.inventory) && save.inventory.some(item => item?.id === cacheLens.id);
+}
+
+export function rimeCacheRoute(save) {
+  const quest = save.quests?.[cacheQuestId];
+  return quest?.status === 'completed' ? quest.route : undefined;
+}
+
+export function canApproachRimeCache(save) {
+  return save.checkpointId === 'frost-shelter' && hasRescuedWhitepinePatrol(save) &&
+    Array.isArray(save.inventory) && !hasCacheLens(save) &&
+    save.quests?.[cacheQuestId]?.status !== 'completed' && save.party[0]?.hp > 0;
+}
+
+export function canScoutRimeCache(save) {
+  return canApproachRimeCache(save) && save.party.some(member => member.id === 'sable' && member.hp > 0);
+}
+
+function recoverRimeCache(save, route) {
+  const {id, itemId} = cacheLens;
+  return {
+    ...save, checkpointId: 'frost-shelter',
+    inventory: hasCacheLens(save) ? save.inventory : [...save.inventory, {id, itemId}],
+    quests: {...save.quests, [cacheQuestId]: {status: 'completed', route}},
+  };
+}
 
 export function hasRescuedWhitepinePatrol(save) {
   return save.quests?.[hollowQuestId]?.status === 'completed';
@@ -458,6 +493,17 @@ function secureWatchtower(save) {
 }
 
 export function awakeningAction(save, action) {
+  if (action === 'scout-cache' && canScoutRimeCache(save)) return recoverRimeCache(save, 'scouted');
+  if (action === 'fight-cache' && canApproachRimeCache(save)) {
+    return {
+      ...save, checkpointId: 'cache-encounter',
+      encounter: {enemyHp: cacheEnemy.health, abilityUses: startingAbilityUses, turn: 0},
+      quests: {...save.quests, [cacheQuestId]: {status: 'active'}},
+    };
+  }
+  if (action === 'retreat-cache' && save.checkpointId === 'cache-defeated') {
+    return {...save, checkpointId: 'frost-shelter'};
+  }
   if (action === 'enter-hollow' && canEnterWhitepineHollow(save)) {
     return {
       ...save,
@@ -576,6 +622,7 @@ export function awakeningAction(save, action) {
       encounter: {enemyHp, damage, retaliation: 0, abilityUses},
       party,
     };
+    if (area === 'cache') return recoverRimeCache(cleared, 'fought');
     if (area === 'hollow') return rescueWhitepinePatrol(cleared);
     if (area === 'frost') return completeFrostTrail(cleared);
     if (area === 'watch') return secureWatchtower(cleared);

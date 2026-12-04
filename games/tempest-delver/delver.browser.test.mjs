@@ -479,6 +479,17 @@ test('Awakening resumes a fight after reload and awards the level once', async (
     const activated = await savedCampaign(page);
     assert.deepEqual(activated.party.at(-1), reserved.reserves[0]);
     assert.deepEqual(activated.reserves, []);
+    await page.getByRole('button', {name: 'Follow Sable through the hidden path'}).click();
+    await page.getByText(/Sable found a hidden path/).waitFor();
+    const recovered = await savedCampaign(page);
+    assert.equal(recovered.quests['rime-cache'].route, 'scouted');
+    assert.equal(recovered.party[0].xp, activated.party[0].xp);
+    assert.equal(recovered.inventory.at(-1).itemId, 'rimeglass-lens');
+    await page.reload();
+    await openCampaign();
+    await page.getByText(/Sable found a hidden path/).waitFor();
+    assert.equal(await page.getByRole('button', {name: 'Fight the Cache Warden'}).isVisible(), false);
+    assert.deepEqual(await savedCampaign(page), recovered);
     assert.deepEqual(await save(page), legacy);
   }, context => seed(context));
 });
