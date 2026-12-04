@@ -32,3 +32,5 @@ games/hectors-pool-hall-3d/checkpoint.bundle
 games/pat-crane/model.test.mjs
 games/pat-crane/rigging-math.test.mjs
 games/pat-crane/game.browser.test.mjs
+
+games/tempest-delver/campaign-model.test.mjs
