@@ -302,6 +302,23 @@ test('Awakening resumes a fight after reload and awards the level once', async (
     assert.equal(await page.getByRole('button', {name: 'Claim Sentinel reward'}).isVisible(), false);
     assert.equal(await page.getByRole('button', {name: 'Trade shard for map'}).isVisible(), false);
     assert.deepEqual(await savedCampaign(page), traded);
+    await page.getByRole('button', {name: 'Enter Stormvault'}).click();
+    await page.getByText(/Stormvault Warden .* HP 30\/30/).waitFor();
+    await page.getByRole('button', {name: /Shield Bash/}).click();
+    await page.getByText(/HP 22\/30/).waitFor();
+    await page.reload();
+    await openCampaign();
+    await page.getByText(/HP 22\/30/).waitFor();
+    await page.getByRole('button', {name: /Shield Bash/}).click();
+    await page.getByText(/The Warden is charging/).waitFor();
+    await page.getByRole('button', {name: 'Guard', exact: true}).click();
+    await page.getByText(/Dealt 0 damage. Took 1/).waitFor();
+    for (const report of [/HP 9\/30/, /HP 4\/30/, /Stormvault cleared/]) {
+      await page.getByRole('button', {name: 'Strike', exact: true}).click();
+      await page.getByText(report).waitFor();
+    }
+    await page.getByText('Inventory: Stormvault Map, Citadel Keystone', {exact: true}).waitFor();
+    assert.equal((await savedCampaign(page)).quests['awakening-stormvault'].status, 'completed');
     assert.deepEqual(await save(page), legacy);
   }, context => seed(context));
 });

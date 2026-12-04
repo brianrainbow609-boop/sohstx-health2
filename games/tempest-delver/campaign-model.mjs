@@ -17,7 +17,7 @@ export const partyOrders = new Map([
 
 export function canRecruit(save, id) {
   return recruits.has(id) &&
-    ['awakening-start', 'awakening-defeated', 'awakening-cleared'].includes(save.checkpointId) &&
+    ['awakening-start', 'awakening-defeated', 'awakening-cleared', 'stormvault-defeated', 'stormvault-cleared'].includes(save.checkpointId) &&
     save.party.length < 4 && !save.party.some(member => member.id === id);
 }
 
@@ -34,6 +34,13 @@ export function setPartyOrder(save, id, order) {
 }
 
 export const firstEnemy = {name: 'Stormbound Sentinel', health: 21, power: 7};
+export const stormvaultEnemy = {name: 'Stormvault Warden', health: 30, power: 9};
+export const citadelReward = Object.freeze({
+  id: 'stormvault-warden-reward',
+  itemId: 'citadel-keystone',
+  name: 'Citadel Keystone',
+});
+
 export const sentinelReward = Object.freeze({
   id: 'awakening-sentinel-reward',
   itemId: 'stormglass-shard',
@@ -49,6 +56,25 @@ const stormvaultQuestId = 'awakening-stormvault';
 export function hasStormvaultMap(save) {
   return Array.isArray(save.inventory) &&
     save.inventory.some(item => item?.id === stormvaultMap.id && item.itemId === stormvaultMap.itemId);
+}
+
+export function canEnterStormvault(save) {
+  return save.checkpointId === 'awakening-cleared' && hasStormvaultMap(save) &&
+    save.quests?.[stormvaultQuestId]?.status === 'unlocked';
+}
+
+export function hasCitadelReward(save) {
+  return Array.isArray(save.inventory) &&
+    save.inventory.some(item => item?.id === citadelReward.id && item.itemId === citadelReward.itemId);
+}
+
+function completeStormvault(save) {
+  const {id, itemId} = citadelReward;
+  return {
+    ...save,
+    inventory: hasCitadelReward(save) ? save.inventory : [...save.inventory, {id, itemId}],
+    quests: {...save.quests, [stormvaultQuestId]: {status: 'completed'}},
+  };
 }
 
 export function canClaimSentinelReward(save) {
@@ -98,7 +124,7 @@ export function maxHealth(leader) {
   return classes.get(leader.classId).health + (leader.level - 1) * healthPerLevel;
 }
 
-export function isSentinelCharging(encounter) {
+export function isEnemyCharging(encounter) {
   return encounter.turn === 2;
 }
 
@@ -108,22 +134,26 @@ export function awakeningAction(save, action) {
   const checkpoint = save.checkpointId;
   if (checkpoint === 'awakening-cleared' && action === 'claim-reward') return grantSentinelReward(save);
 
-  if ((checkpoint === 'awakening-start' && action === 'enter') ||
-      (checkpoint === 'awakening-defeated' && action === 'retry')) {
+  const enteringVault = action === 'enter-stormvault' && canEnterStormvault(save);
+  const inVault = enteringVault || checkpoint === 'stormvault-encounter' || checkpoint === 'stormvault-defeated';
+  const enemy = inVault ? stormvaultEnemy : firstEnemy;
+  const area = inVault ? 'stormvault' : 'awakening';
+  if (enteringVault || (checkpoint === 'awakening-start' && action === 'enter') ||
+      (checkpoint === area + '-defeated' && action === 'retry')) {
     return {
       ...save,
-      checkpointId: 'awakening-encounter',
+      checkpointId: area + '-encounter',
       party: [{...leader, hp: maxHealth(leader)}, ...companions],
-      encounter: {enemyHp: firstEnemy.health, abilityUses: startingAbilityUses, turn: 0},
+      encounter: {enemyHp: enemy.health, abilityUses: startingAbilityUses, turn: 0},
     };
   }
 
-  if (checkpoint !== 'awakening-encounter' || !['strike', 'ability', 'guard'].includes(action)) return save;
+  if (checkpoint !== area + '-encounter' || !['strike', 'ability', 'guard'].includes(action)) return save;
 
   const usingAbility = action === 'ability';
   const guarding = action === 'guard';
   const turn = save.encounter.turn ?? 0;
-  const charged = isSentinelCharging(save.encounter);
+  const charged = isEnemyCharging(save.encounter);
   const remainingUses = save.encounter.abilityUses ?? startingAbilityUses;
   if (usingAbility && remainingUses === 0) return save;
   const abilityUses = remainingUses - Number(usingAbility);
@@ -139,21 +169,22 @@ export function awakeningAction(save, action) {
       const level = Math.max(member.level, 1 + Math.floor(xp / victoryXp));
       return {...member, xp, level, hp: member.hp + (level - member.level) * healthPerLevel};
     });
-    return grantSentinelReward({
+    const cleared = {
       ...save,
-      checkpointId: 'awakening-cleared',
+      checkpointId: area + '-cleared',
       encounter: {enemyHp, damage, retaliation: 0, abilityUses},
       party,
-    });
+    };
+    return inVault ? completeStormvault(cleared) : grantSentinelReward(cleared);
   }
 
-  const attackPower = firstEnemy.power + (charged ? 4 : 0);
+  const attackPower = enemy.power + (charged ? 4 : 0);
   const mitigation = protection + (usingAbility ? startingClass.ward : 0) + (guarding ? 6 : 0);
   const retaliation = Math.max(0, Math.max(1, attackPower - startingClass.guard) - mitigation);
   const hp = Math.max(0, leader.hp - retaliation);
   return {
     ...save,
-    checkpointId: hp === 0 ? 'awakening-defeated' : checkpoint,
+    checkpointId: hp === 0 ? area + '-defeated' : checkpoint,
     encounter: {enemyHp, damage, retaliation, abilityUses, turn: turn + 1},
     party: [{...leader, hp}, ...companions],
   };

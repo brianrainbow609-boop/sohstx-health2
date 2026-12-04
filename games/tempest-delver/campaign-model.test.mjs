@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { awakeningAction, createLeader, isSentinelCharging, recruitCompanion, setPartyOrder, tradeForStormvaultMap } from './campaign-model.mjs';
+import { awakeningAction, createLeader, isEnemyCharging, recruitCompanion, setPartyOrder, tradeForStormvaultMap } from './campaign-model.mjs';
 
 function campaign(classId = 'guardian') {
   return { checkpointId: 'awakening-start', party: [createLeader(classId)] };
@@ -43,6 +43,31 @@ test('the trader exchanges one shard and unlocks Stormvault only once', () => {
   assert.equal(tradeForStormvaultMap(traded), traded);
   assert.equal(awakeningAction(traded, 'claim-reward'), traded);
   assert.equal(traded.party, cleared.party);
+});
+
+test('Stormvault requires the map quest, supports retry and awards the keystone once', () => {
+  const start = campaign();
+  assert.equal(awakeningAction(start, 'enter-stormvault'), start);
+  const cleared = {...start, checkpointId: 'awakening-cleared', inventory: []};
+  const unlocked = tradeForStormvaultMap(awakeningAction(cleared, 'claim-reward'));
+  const entered = awakeningAction(unlocked, 'enter-stormvault');
+  assert.equal(entered.checkpointId, 'stormvault-encounter');
+  assert.equal(entered.encounter.enemyHp, 30);
+  const weakened = {...entered, party: [{...entered.party[0], hp: 1}]};
+  const defeated = awakeningAction(weakened, 'strike');
+  assert.equal(defeated.checkpointId, 'stormvault-defeated');
+  assert.equal(defeated.party[0].xp, 0);
+  assert.equal(defeated.inventory.length, 1);
+  let resumed = awakeningAction(defeated, 'retry');
+  assert.deepEqual(resumed, entered);
+  for (const command of ['ability', 'ability', 'guard', 'strike', 'strike', 'strike', 'strike']) {
+    resumed = awakeningAction(resumed, command);
+  }
+  assert.equal(resumed.checkpointId, 'stormvault-cleared');
+  assert.equal(resumed.quests['awakening-stormvault'].status, 'completed');
+  assert.deepEqual(resumed.inventory.at(-1), {id: 'stormvault-warden-reward', itemId: 'citadel-keystone'});
+  assert.equal(resumed.party[0].xp, 20);
+  assert.equal(awakeningAction(resumed, 'enter-stormvault'), resumed);
 });
 
 test('defeat awards no XP and retry restores the starting encounter', () => {
@@ -101,14 +126,14 @@ test('changing a companion order changes the next exchange without spending a tu
 test('guard reduces the telegraphed strike without spending an ability', () => {
   const start = awakeningAction(campaign(), 'enter');
   const charging = awakeningAction(awakeningAction(start, 'strike'), 'strike');
-  assert.equal(isSentinelCharging(charging.encounter), true);
+  assert.equal(isEnemyCharging(charging.encounter), true);
   assert.equal(awakeningAction(charging, 'strike').encounter.retaliation, 5);
 
   const guarded = awakeningAction(charging, 'guard');
   assert.equal(guarded.encounter.retaliation, 0);
   assert.equal(guarded.encounter.enemyHp, charging.encounter.enemyHp);
   assert.equal(guarded.encounter.abilityUses, charging.encounter.abilityUses);
-  assert.equal(isSentinelCharging(guarded.encounter), false);
+  assert.equal(isEnemyCharging(guarded.encounter), false);
 
   const {turn, ...legacyEncounter} = charging.encounter;
   const resumed = awakeningAction({...charging, encounter: legacyEncounter}, 'strike');

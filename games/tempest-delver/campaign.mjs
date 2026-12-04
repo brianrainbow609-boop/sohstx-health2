@@ -1,6 +1,7 @@
 import {
-  awakeningAction, canClaimSentinelReward, canRecruit, canTradeForStormvaultMap, classes,
-  createLeader, firstEnemy, hasSentinelReward, hasStormvaultMap, isSentinelCharging, maxHealth,
+  awakeningAction, canClaimSentinelReward, canEnterStormvault, canRecruit, canTradeForStormvaultMap, classes,
+  citadelReward, createLeader, firstEnemy, hasCitadelReward, hasSentinelReward, hasStormvaultMap,
+  isEnemyCharging, maxHealth, stormvaultEnemy,
   partyOrders, recruitCompanion, recruits, sentinelReward, setPartyOrder, startingAbilityUses,
   tradeForStormvaultMap,
 } from './campaign-model.mjs';
@@ -111,24 +112,30 @@ function loadCampaign() {
     const available = [];
     const rewardCollected = hasSentinelReward(save);
     const mapped = hasStormvaultMap(save);
-    reward.hidden = !rewardCollected && !mapped;
-    reward.textContent = mapped ? 'Inventory: Stormvault Map' : 'Inventory: ' + sentinelReward.name;
+    const inventory = [];
+    if (rewardCollected) inventory.push(sentinelReward.name);
+    if (mapped) inventory.push('Stormvault Map');
+    if (hasCitadelReward(save)) inventory.push(citadelReward.name);
+    reward.hidden = inventory.length === 0;
+    reward.textContent = 'Inventory: ' + inventory.join(', ');
     if (checkpoint === 'awakening-start') {
       report.textContent = 'A stormbound sentinel blocks the path out of the ruins.';
       available.push('enter');
-    } else if (checkpoint === 'awakening-encounter') {
+    } else if (checkpoint === 'awakening-encounter' || checkpoint === 'stormvault-encounter') {
+      const inVault = checkpoint === 'stormvault-encounter';
+      const enemy = inVault ? stormvaultEnemy : firstEnemy;
       if (!Number.isSafeInteger(save.encounter?.enemyHp) || save.encounter.enemyHp < 1 ||
-          save.encounter.enemyHp > firstEnemy.health || leader.hp === 0) {
+          save.encounter.enemyHp > enemy.health || leader.hp === 0) {
         report.textContent = 'The encounter could not be loaded.';
       } else {
         const exchange = save.encounter.damage !== undefined
           ? 'Dealt ' + save.encounter.damage + ' damage. Took ' + save.encounter.retaliation + '. '
           : '';
-        const warning = isSentinelCharging(save.encounter)
-          ? 'The Sentinel is charging a heavy strike. Guard to reduce damage. '
+        const warning = isEnemyCharging(save.encounter)
+          ? (inVault ? 'The Warden' : 'The Sentinel') + ' is charging a heavy strike. Guard to reduce damage. '
           : '';
-        report.textContent = exchange + warning + firstEnemy.name + ' · HP ' + save.encounter.enemyHp + '/' +
-          firstEnemy.health + ' · Your HP ' + leader.hp + '/' + maxHealth(leader);
+        report.textContent = exchange + warning + enemy.name + ' · HP ' + save.encounter.enemyHp + '/' +
+          enemy.health + ' · Your HP ' + leader.hp + '/' + maxHealth(leader);
         const uses = save.encounter.abilityUses ?? startingAbilityUses;
         ability.textContent = startingClass.ability + ' (' + uses + ' left)';
         ability.disabled = uses === 0;
@@ -137,9 +144,15 @@ function loadCampaign() {
     } else if (checkpoint === 'awakening-defeated') {
       report.textContent = 'The sentinel drove you back. Return to the ruins at full health.';
       available.push('retry');
+    } else if (checkpoint === 'stormvault-defeated') {
+      report.textContent = 'The Warden drove you back. You can retry at full health.';
+      available.push('retry');
+    } else if (checkpoint === 'stormvault-cleared') {
+      report.textContent = 'Stormvault cleared. The Citadel Keystone is ready to bring home.';
     } else if (checkpoint === 'awakening-cleared') {
       report.textContent = 'Sentinel defeated. ' + leader.xp + ' total XP.';
       if (canClaimSentinelReward(save)) available.push('claim-reward');
+      if (canEnterStormvault(save)) available.push('enter-stormvault');
       const canTrade = canTradeForStormvaultMap(save);
       trade.hidden = !canTrade;
       vendor.hidden = !canTrade && !mapped;
