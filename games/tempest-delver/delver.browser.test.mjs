@@ -727,6 +727,13 @@ test('Awakening resumes a fight after reload and awards the level once', async (
     await page.getByText(/You are in the Supply cache/).waitFor();
     assert.equal(await claim.isVisible(), false);
     assert.equal((await savedCampaign(page)).citadel.supplies, archive.citadel.supplies + 1);
+    await page.getByRole('button', {name: 'Take the culvert to the quay', exact: true}).click();
+    await page.getByRole('heading', {name: 'Sunken Quay', exact: true}).waitFor();
+    await page.reload();
+    await openCampaign();
+    await page.getByRole('button', {name: 'Take the culvert to the archive cache', exact: true}).click();
+    await page.getByText(/You are in the Supply cache/).waitFor();
+    assert.equal(await claim.isVisible(), false);
     assert.deepEqual(await save(page), legacy);
   }, context => seed(context));
 });

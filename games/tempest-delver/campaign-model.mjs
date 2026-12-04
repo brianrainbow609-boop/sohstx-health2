@@ -1,4 +1,4 @@
-import { canEnterSluiceworks, claimArchiveSupply, drownedReward, leaveDrownedArchive, visitDrownedArchive } from './campaign-archive.mjs?v=36';
+import { canEnterSluiceworks, claimArchiveSupply, drownedReward, leaveDrownedArchive, useArchiveCulvert, visitDrownedArchive } from './campaign-archive.mjs?v=37';
 export { drownedReward };
 
 export const classes = new Map([
@@ -796,6 +796,7 @@ function secureWatchtower(save) {
 }
 
 export function awakeningAction(save, action) {
+  if (action === 'use-archive-culvert') return useArchiveCulvert(save);
   if (action === 'claim-archive-supply') return claimArchiveSupply(save);
   if (action === 'enter-sluice' && canEnterSluiceworks(save)) {
     return {...save, checkpointId: 'sluice-encounter',

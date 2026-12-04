@@ -625,4 +625,13 @@ test('the archive pump opens the flooded route and the crate can only be claimed
   const claimed = awakeningAction(cache, 'claim-archive-supply');
   assert.equal(claimed.citadel.supplies, 3);
   assert.equal(awakeningAction(claimed, 'claim-archive-supply'), claimed);
+  const quay = awakeningAction(claimed, 'leave-archive');
+  assert.equal(awakeningAction(quay, 'use-archive-culvert'), quay);
+  assert.equal(awakeningAction(cleared, 'use-archive-culvert'), cleared);
+  const opened = awakeningAction(claimed, 'use-archive-culvert');
+  assert.equal(opened.checkpointId, 'sunken-quay');
+  const reloaded = JSON.parse(JSON.stringify(opened));
+  const returned = awakeningAction(reloaded, 'use-archive-culvert');
+  assert.deepEqual(returned, {...opened, checkpointId: 'drowned-archive'});
+  assert.equal(archivePosition(returned), 3);
 });

@@ -24,13 +24,13 @@ import {
   hasFloodmarkCompass, hasOpenedTidegate, restAtSunkenQuay, sunkenTide,
   canEnterWatchtower, canRepairMarchesBridge, hasMarchesBridge, repairMarchesBridge,
   restAtCitadel, tradeForStormvaultMap,
-} from './campaign-model.mjs?v=36';
-import { campaignRosterProblem, campaignSchemaVersion, maxCampaignBackupBytes, parseCampaignBackup } from './campaign-backup.mjs?v=36';
+} from './campaign-model.mjs?v=37';
+import { campaignRosterProblem, campaignSchemaVersion, maxCampaignBackupBytes, parseCampaignBackup } from './campaign-backup.mjs?v=37';
 import {
   archiveCodex, archiveCompleted, archivePosition, archiveTiles, archiveWidth, availableWaypoints,
   archiveTileName, archiveSupplyClaimed, canClaimArchiveSupply, canEnterSluiceworks, sluiceDrained,
-  canMoveInArchive, canVisitDrownedArchive, moveInArchive, travelToWaypoint,
-} from './campaign-archive.mjs?v=36';
+  canMoveInArchive, canUseArchiveCulvert, canVisitDrownedArchive, moveInArchive, travelToWaypoint,
+} from './campaign-archive.mjs?v=37';
 
 const campaignPanel = document.getElementById('campaign');
 function openCampaignFromLink() {
@@ -87,6 +87,7 @@ quayRest.addEventListener('click', () => updateCampaign(restAtSunkenQuay));
 const archive = document.getElementById('campaign-archive');
 const waypointPanel = document.getElementById('campaign-waypoints');
 const waypointList = document.getElementById('campaign-waypoint-list');
+const culvertButton = campaignPanel.querySelector('button[value="use-archive-culvert"]');
 const archiveGrid = document.getElementById('campaign-archive-grid');
 const archiveButtons = archiveTiles.map((name, index) => {
   const tile = document.createElement('button');
@@ -314,6 +315,11 @@ function loadCampaign() {
     if (hasMantle) inventory.push(frostMantle.name);
     const enemy = campaignEnemies.get(checkpoint?.split('-')[0]);
     archive.hidden = checkpoint !== 'drowned-archive';
+    if (canUseArchiveCulvert(save)) {
+      available.push('use-archive-culvert');
+      culvertButton.textContent = checkpoint === 'sunken-quay'
+        ? 'Take the culvert to the archive cache' : 'Take the culvert to the quay';
+    }
     reward.hidden = inventory.length === 0;
     reward.textContent = 'Inventory: ' + inventory.join(', ');
     if (checkpoint === 'awakening-start') {

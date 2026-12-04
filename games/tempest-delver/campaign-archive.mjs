@@ -6,6 +6,8 @@ export const archiveTiles = Object.freeze([
   null, null, 'Record room', 'Archive vault',
 ]);
 const drainedTiles = new Map([[11, 'Pump landing'], [7, 'Dry service tunnel'], [3, 'Supply cache']]);
+const supplyCache = 3;
+const culvertQuest = 'archive-culvert';
 const vault = archiveTiles.length - 1;
 const archiveQuest = 'drowned-archive';
 export const drownedReward = Object.freeze({id: 'sunken-floodmark-compass', itemId: 'floodmark-compass', name: 'Floodmark Compass'});
@@ -48,7 +50,7 @@ export function canEnterSluiceworks(save) {
 }
 
 export function canClaimArchiveSupply(save) {
-  return save.checkpointId === 'drowned-archive' && archivePosition(save) === 3 &&
+  return save.checkpointId === 'drowned-archive' && archivePosition(save) === supplyCache &&
     sluiceDrained(save) && !archiveSupplyClaimed(save);
 }
 
@@ -56,6 +58,25 @@ export function claimArchiveSupply(save) {
   if (!canClaimArchiveSupply(save)) return save;
   return {...save, citadel: {...save.citadel, supplies: (save.citadel?.supplies ?? 0) + 1},
     quests: {...save.quests, 'archive-supply': {status: 'completed'}}};
+}
+
+export function canUseArchiveCulvert(save) {
+  return sluiceDrained(save) && (
+    (save.checkpointId === 'drowned-archive' && archivePosition(save) === supplyCache) ||
+    (save.checkpointId === 'sunken-quay' && save.quests?.[culvertQuest]?.status === 'opened')
+  );
+}
+
+export function useArchiveCulvert(save) {
+  if (!canUseArchiveCulvert(save)) return save;
+  if (save.checkpointId === 'sunken-quay') {
+    return {...save, checkpointId: 'drowned-archive', quests: {
+      ...save.quests, [archiveQuest]: {...save.quests[archiveQuest], position: supplyCache},
+    }};
+  }
+  return {...save, checkpointId: 'sunken-quay', quests: {
+    ...save.quests, [culvertQuest]: {status: 'opened'},
+  }};
 }
 
 export function archivePosition(save) {

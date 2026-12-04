@@ -1,4 +1,4 @@
-import { campaignEnemies, classes, maxHealth, partyOrders, recruits, startingAbilityUses } from './campaign-model.mjs?v=36';
+import { campaignEnemies, classes, maxHealth, partyOrders, recruits, startingAbilityUses } from './campaign-model.mjs?v=37';
 
 export const campaignSchemaVersion = 1;
 export const maxCampaignBackupBytes = 128 * 1024;
