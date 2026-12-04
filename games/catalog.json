@@ -1,5 +1,14 @@
 [
   {
+    "dir": "games/tempest-delver",
+    "title": "Tempest Delver",
+    "genre": "Dungeon roguelite",
+    "art": "tempest-delver",
+    "description": "Start the Awakening campaign, recruit companions and face the Stormbound Sentinel, or explore the original expeditions.",
+    "category": "adventure",
+    "featured": true
+  },
+  {
     "dir": "games/pat-crane",
     "title": "Pat's Crane Game",
     "genre": "Crane simulation · Precision puzzle",
@@ -36,14 +45,6 @@
     "art": "tloves-city-builder",
     "description": "Lead the red-glove hero and his crew as they farm, claim land and raise watchtowers. Hold the town against mythical raiders and the Tire Demon.",
     "category": "simulation"
-  },
-  {
-    "dir": "games/tempest-delver",
-    "title": "Tempest Delver",
-    "genre": "Dungeon roguelite",
-    "art": "tempest-delver",
-    "description": "Guide Rimuru through Jura’s caverns and castle strongholds. Absorb monsters, trade magic gems and evolve between expeditions.",
-    "category": "adventure"
   },
   {
     "dir": "games/tempest-chess",

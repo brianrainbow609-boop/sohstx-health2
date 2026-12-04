@@ -46,6 +46,10 @@ export function maxHealth(leader) {
   return classes.get(leader.classId).health + (leader.level - 1) * healthPerLevel;
 }
 
+export function isSentinelCharging(encounter) {
+  return encounter.turn === 2;
+}
+
 export function awakeningAction(save, action) {
   const [leader, ...companions] = save.party;
   const startingClass = classes.get(leader.classId);
@@ -56,20 +60,24 @@ export function awakeningAction(save, action) {
       ...save,
       checkpointId: 'awakening-encounter',
       party: [{...leader, hp: maxHealth(leader)}, ...companions],
-      encounter: {enemyHp: firstEnemy.health, abilityUses: startingAbilityUses},
+      encounter: {enemyHp: firstEnemy.health, abilityUses: startingAbilityUses, turn: 0},
     };
   }
 
-  if (checkpoint !== 'awakening-encounter' || !['strike', 'ability'].includes(action)) return save;
+  if (checkpoint !== 'awakening-encounter' || !['strike', 'ability', 'guard'].includes(action)) return save;
 
   const usingAbility = action === 'ability';
+  const guarding = action === 'guard';
+  const turn = save.encounter.turn ?? 0;
+  const charged = isSentinelCharging(save.encounter);
   const remainingUses = save.encounter.abilityUses ?? startingAbilityUses;
   if (usingAbility && remainingUses === 0) return save;
   const abilityUses = remainingUses - Number(usingAbility);
   const support = companions.filter(member => member.hp > 0);
   const focus = support.filter(member => member.order === 'focus').length * 2;
   const protection = support.filter(member => member.order === 'defend').length * 2;
-  const damage = focus + startingClass.power + leader.level - 1 + (usingAbility ? startingClass.bonus : 0);
+  const damage = guarding ? 0 : focus + startingClass.power + leader.level - 1 +
+    (usingAbility ? startingClass.bonus : 0);
   const enemyHp = Math.max(0, save.encounter.enemyHp - damage);
   if (enemyHp === 0) {
     const party = save.party.map(member => {
@@ -85,12 +93,14 @@ export function awakeningAction(save, action) {
     };
   }
 
-  const retaliation = Math.max(0, Math.max(1, firstEnemy.power - startingClass.guard) - protection - (usingAbility ? startingClass.ward : 0));
+  const attackPower = firstEnemy.power + (charged ? 4 : 0);
+  const mitigation = protection + (usingAbility ? startingClass.ward : 0) + (guarding ? 6 : 0);
+  const retaliation = Math.max(0, Math.max(1, attackPower - startingClass.guard) - mitigation);
   const hp = Math.max(0, leader.hp - retaliation);
   return {
     ...save,
     checkpointId: hp === 0 ? 'awakening-defeated' : checkpoint,
-    encounter: {enemyHp, damage, retaliation, abilityUses},
+    encounter: {enemyHp, damage, retaliation, abilityUses, turn: turn + 1},
     party: [{...leader, hp}, ...companions],
   };
 }

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { awakeningAction, createLeader, recruitCompanion, setPartyOrder } from './campaign-model.mjs';
+import { awakeningAction, createLeader, isSentinelCharging, recruitCompanion, setPartyOrder } from './campaign-model.mjs';
 
 function campaign(classId = 'guardian') {
   return { checkpointId: 'awakening-start', party: [createLeader(classId)] };
@@ -17,7 +17,7 @@ test('old campaign saves can start Awakening and victory advances XP once', () =
   assert.equal(next.checkpointId, 'awakening-cleared');
   assert.equal(next.party[0].level, 2);
   assert.equal(next.party[0].xp, 20);
-  assert.equal(next.party[0].hp, 35);
+  assert.equal(next.party[0].hp, 31);
   assert.equal(awakeningAction(next, 'ability'), next);
   assert.equal(awakeningAction(next, 'enter'), next);
 });
@@ -71,4 +71,22 @@ test('changing a companion order changes the next exchange without spending a tu
   assert.equal(attack.party[0].hp, 31);
   assert.equal(protect.encounter.enemyHp, 17);
   assert.equal(protect.party[0].hp, 32);
+});
+
+test('guard reduces the telegraphed strike without spending an ability', () => {
+  const start = awakeningAction(campaign(), 'enter');
+  const charging = awakeningAction(awakeningAction(start, 'strike'), 'strike');
+  assert.equal(isSentinelCharging(charging.encounter), true);
+  assert.equal(awakeningAction(charging, 'strike').encounter.retaliation, 5);
+
+  const guarded = awakeningAction(charging, 'guard');
+  assert.equal(guarded.encounter.retaliation, 0);
+  assert.equal(guarded.encounter.enemyHp, charging.encounter.enemyHp);
+  assert.equal(guarded.encounter.abilityUses, charging.encounter.abilityUses);
+  assert.equal(isSentinelCharging(guarded.encounter), false);
+
+  const {turn, ...legacyEncounter} = charging.encounter;
+  const resumed = awakeningAction({...charging, encounter: legacyEncounter}, 'strike');
+  assert.equal(resumed.encounter.turn, 1);
+  assert.equal(resumed.encounter.retaliation, 1);
 });

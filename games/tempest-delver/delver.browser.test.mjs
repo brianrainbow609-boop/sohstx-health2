@@ -318,6 +318,10 @@ test('party recruitment and orders persist and affect Awakening combat', async (
     await page.waitForFunction(() => JSON.parse(localStorage.getItem('sohstx.tempest-delver.campaign')).party[1].order === 'focus');
     await campaign.getByRole('button', {name: 'Strike', exact: true}).click();
     await page.waitForFunction(() => document.querySelector('#campaign-report').textContent.includes('HP 11/21 · Your HP 31/32'));
+    await page.getByText(/The Sentinel is charging a heavy strike/).waitFor();
+    await campaign.getByRole('button', {name: 'Guard', exact: true}).click();
+    await page.getByText(/Dealt 0 damage. Took 0/).waitFor();
+    assert.doesNotMatch(await page.locator('#campaign-report').textContent(), /charging a heavy strike/);
     assert.deepEqual(await save(page), legacy);
   }, context => seed(context));
 });

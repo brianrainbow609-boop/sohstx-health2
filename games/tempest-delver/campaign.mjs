@@ -1,5 +1,5 @@
 import {
-  awakeningAction, canRecruit, classes, createLeader, firstEnemy, maxHealth,
+  awakeningAction, canRecruit, classes, createLeader, firstEnemy, isSentinelCharging, maxHealth,
   partyOrders, recruitCompanion, recruits, setPartyOrder, startingAbilityUses,
 } from './campaign-model.mjs';
 
@@ -109,15 +109,18 @@ function loadCampaign() {
           save.encounter.enemyHp > firstEnemy.health || leader.hp === 0) {
         report.textContent = 'The encounter could not be loaded.';
       } else {
-        const exchange = save.encounter.damage
+        const exchange = save.encounter.damage !== undefined
           ? 'Dealt ' + save.encounter.damage + ' damage. Took ' + save.encounter.retaliation + '. '
           : '';
-        report.textContent = exchange + firstEnemy.name + ' · HP ' + save.encounter.enemyHp + '/' +
+        const warning = isSentinelCharging(save.encounter)
+          ? 'The Sentinel is charging a heavy strike. Guard to reduce damage. '
+          : '';
+        report.textContent = exchange + warning + firstEnemy.name + ' · HP ' + save.encounter.enemyHp + '/' +
           firstEnemy.health + ' · Your HP ' + leader.hp + '/' + maxHealth(leader);
         const uses = save.encounter.abilityUses ?? startingAbilityUses;
         ability.textContent = startingClass.ability + ' (' + uses + ' left)';
         ability.disabled = uses === 0;
-        available.push('strike', 'ability');
+        available.push('strike', 'ability', 'guard');
       }
     } else if (checkpoint === 'awakening-defeated') {
       report.textContent = 'The sentinel drove you back. Return to the ruins at full health.';

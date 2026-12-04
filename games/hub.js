@@ -4,7 +4,7 @@ const categoryNav = document.querySelector('#game-genres');
 const viewNav = document.querySelector('#game-views');
 const planned = document.querySelector('#game-planned');
 const genreNames = {
-  simulation: 'Simulation', adventure: 'Adventure', strategy: 'Strategy',
+  adventure: 'Adventure', simulation: 'Simulation', strategy: 'Strategy',
   arcade: 'Arcade', action: 'Action', fighting: 'Fighting', sports: 'Sports'
 };
 const filters = { featured: 'Featured', recent: 'Recently opened', favorites: 'Favorites' };
