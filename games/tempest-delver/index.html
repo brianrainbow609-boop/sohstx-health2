@@ -20,6 +20,15 @@
     <select id="campaign-class" required></select>
     <button type="submit">Begin campaign</button>
   </form>
+  <div id="campaign-encounter" hidden>
+    <p id="campaign-report" role="status"></p>
+    <div class="campaign-actions">
+      <button type="button" value="enter" hidden>Enter the ruins</button>
+      <button type="button" value="strike" hidden>Strike</button>
+      <button type="button" value="ability" hidden></button>
+      <button type="button" value="retry" hidden>Retry encounter</button>
+    </div>
+  </div>
 </details>
 <script type="module" src="campaign.mjs"></script>
 <footer>Tempest Delver · An unofficial Slime fan game</footer></main>

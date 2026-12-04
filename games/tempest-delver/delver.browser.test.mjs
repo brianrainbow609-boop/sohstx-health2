@@ -260,3 +260,34 @@ test('an unsupported campaign save stays intact', async () => {
     localStorage.setItem(key, raw);
   }, {key: campaignKey, raw: futureSave}));
 });
+
+test('Awakening resumes a fight after reload and awards the level once', async () => {
+  const campaignKey = 'sohstx.tempest-delver.campaign';
+  const savedCampaign = page => page.evaluate(key => JSON.parse(localStorage.getItem(key)), campaignKey);
+  await session({viewport: {width: 390, height: 844}}, async page => {
+    const openCampaign = () => page.getByText('Campaign', {exact: true}).click();
+    await openCampaign();
+    await page.getByLabel('Starting class').selectOption('guardian');
+    await page.getByRole('button', {name: 'Begin campaign'}).click();
+    await page.getByRole('button', {name: 'Enter the ruins'}).click();
+    await page.getByRole('button', {name: 'Shield Bash (2 left)'}).click();
+    await page.getByRole('button', {name: 'Shield Bash (1 left)'}).waitFor();
+    assert.equal((await savedCampaign(page)).encounter.enemyHp, 14);
+
+    await page.reload();
+    await openCampaign();
+    await page.getByRole('button', {name: 'Shield Bash (1 left)'}).click();
+    await page.waitForFunction(() => document.querySelector('#campaign-report').textContent.includes('HP 7/21'));
+    await page.locator('#campaign-encounter').getByRole('button', {name: 'Strike'}).click();
+    await page.waitForFunction(() => document.querySelector('#campaign-report').textContent.includes('HP 3/21'));
+    await page.locator('#campaign-encounter').getByRole('button', {name: 'Strike'}).click();
+    await page.getByText('Sentinel defeated. 20 total XP.').waitFor();
+    const cleared = await savedCampaign(page);
+    assert.equal(cleared.party[0].level, 2);
+    await page.reload();
+    await openCampaign();
+    await page.getByText('Sentinel defeated. 20 total XP.').waitFor();
+    assert.deepEqual(await savedCampaign(page), cleared);
+    assert.deepEqual(await save(page), legacy);
+  }, context => seed(context));
+});

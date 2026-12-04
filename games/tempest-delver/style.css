@@ -28,3 +28,4 @@
 .campaign p{margin:8px 0;color:#c6d5d3}
 .campaign form:not([hidden]){display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .campaign select{min-height:44px;font:inherit}
+.campaign-actions{display:flex;flex-wrap:wrap;gap:8px}
