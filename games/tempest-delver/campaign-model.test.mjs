@@ -7,6 +7,31 @@ function campaign(classId = 'guardian') {
   return { checkpointId: 'awakening-start', party: [createLeader(classId)] };
 }
 
+test('the Sunken tidegate opens only at low tide and the Gatekeeper rises with the water', () => {
+  const start = {...campaign(), checkpointId: 'summit-camp', chapterId: 'frostspire',
+    inventory: [{id: 'frostspire-summit-star', itemId: 'summit-star'}],
+    party: [{id: 'leader', classId: 'guardian', level: 13, xp: 240, hp: 80}]};
+  const quay = awakeningAction(start, 'travel-sunken');
+  assert.equal(quay.chapterId, 'sunken');
+  assert.equal(awakeningAction(quay, 'enter-drowned'), quay);
+  const high = awakeningAction(quay, 'check-tidegate');
+  assert.equal(awakeningAction(high, 'open-tidegate'), high);
+  const falling = awakeningAction(high, 'wait-tide');
+  const resumed = awakeningAction(awakeningAction(falling, 'leave-tidegate'), 'check-tidegate');
+  assert.equal(resumed.quests['sunken-tidegate'].step, 1);
+  const opened = awakeningAction(awakeningAction(resumed, 'wait-tide'), 'open-tidegate');
+  assert.equal(opened.quests['sunken-tidegate'].status, 'completed');
+  const entered = awakeningAction(opened, 'enter-drowned');
+  const low = awakeningAction(entered, 'strike');
+  const highStrike = awakeningAction(low, 'strike');
+  assert.equal(highStrike.encounter.damage, low.encounter.damage - 4);
+  assert.equal(highStrike.encounter.retaliation, low.encounter.retaliation + 4);
+  const won = ['guard', 'ability', 'strike', 'guard', 'ability', 'strike', 'strike'].reduce(awakeningAction, low);
+  assert.equal(won.checkpointId, 'sunken-quay');
+  assert.equal(won.inventory.at(-1).itemId, 'floodmark-compass');
+  assert.equal(awakeningAction(won, 'enter-drowned'), won);
+});
+
 test('Upper Frostspire Camp supports recovery and the Eidolon alternates wards', async () => {
   const {restAtSummit} = await import('./campaign-model.mjs');
   const start = {...campaign(), checkpointId: 'kiln-outpost', inventory: [

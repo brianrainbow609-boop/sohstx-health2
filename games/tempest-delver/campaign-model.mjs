@@ -72,6 +72,7 @@ const ashlandsEnemy = {name: 'Ashhorn Ram', health: 58, power: 12, repeatCharge:
 const foundryEnemy = {name: 'Foundry Engine', health: 64, power: 13, repeatCharge: true, heat: true, armor: 2};
 const spireEnemy = {name: 'Frostspire Colossus', health: 72, power: 13, repeatCharge: true, frost: true, armor: 3, enrage: 3};
 const summitEnemy = {name: 'Summit Eidolon', health: 82, power: 13, repeatCharge: true, frost: true, ward: 5};
+const drownedEnemy = {name: 'Drowned Gatekeeper', health: 88, power: 14, tide: true};
 export const campaignEnemies = new Map([
   ['awakening', firstEnemy],
   ['stormvault', stormvaultEnemy],
@@ -86,6 +87,7 @@ export const campaignEnemies = new Map([
   ['foundry', foundryEnemy],
   ['spire', spireEnemy],
   ['summit', summitEnemy],
+  ['drowned', drownedEnemy],
 ]);
 
 export const cinderReward = Object.freeze({
@@ -393,8 +395,59 @@ const salvageQuestId = 'kiln-salvage';
 const foundryQuestId = 'kiln-foundry';
 const spireQuestId = 'frostspire-trailhead';
 const summitQuestId = 'frostspire-summit';
+const tidegateQuestId = 'sunken-tidegate';
+const drownedQuestId = 'sunken-gatekeeper';
 export const spireReward = Object.freeze({id: 'frostspire-ridge-crest', itemId: 'ridge-crest', name: 'Ridge Crest'});
 export const summitReward = Object.freeze({id: 'frostspire-summit-star', itemId: 'summit-star', name: 'Summit Star'});
+export const drownedReward = Object.freeze({id: 'sunken-floodmark-compass', itemId: 'floodmark-compass', name: 'Floodmark Compass'});
+
+export function hasFloodmarkCompass(save) {
+  return hasInventoryItem(save, drownedReward);
+}
+
+export function canTravelSunkenQuay(save) {
+  return save.checkpointId === 'summit-camp' && hasSummitStar(save);
+}
+
+export function canRestAtSunkenQuay(save) {
+  return save.checkpointId === 'sunken-quay' && save.party.some(member => member.hp < maxHealth(member));
+}
+
+export function restAtSunkenQuay(save) {
+  return canRestAtSunkenQuay(save) ? restorePartyHealth(save) : save;
+}
+
+const tidePhases = ['high', 'falling', 'low', 'rising'];
+function tideStep(save) {
+  const step = save.quests?.[tidegateQuestId]?.step;
+  return Number.isSafeInteger(step) && step >= 0 && step < tidePhases.length ? step : 0;
+}
+
+export function sunkenTide(save) {
+  return tidePhases[tideStep(save)];
+}
+
+export function hasOpenedTidegate(save) {
+  return save.quests?.[tidegateQuestId]?.status === 'completed';
+}
+
+export function canEnterDrownedGate(save) {
+  return save.checkpointId === 'sunken-quay' && hasOpenedTidegate(save) && Array.isArray(save.inventory) &&
+    save.party[0]?.hp > 0 && save.quests?.[drownedQuestId]?.status !== 'completed';
+}
+
+export function enemyHighTide(encounter, enemy) {
+  return Boolean(enemy.tide && (encounter.turn ?? 0) % 3 === 1);
+}
+
+function completeDrownedGate(save) {
+  const {id, itemId} = drownedReward;
+  return {
+    ...save, checkpointId: 'sunken-quay',
+    inventory: hasFloodmarkCompass(save) ? save.inventory : [...save.inventory, {id, itemId}],
+    quests: {...save.quests, [drownedQuestId]: {status: 'completed'}},
+  };
+}
 
 export function hasSummitStar(save) {
   return hasInventoryItem(save, summitReward);
@@ -739,6 +792,31 @@ function secureWatchtower(save) {
 }
 
 export function awakeningAction(save, action) {
+  if (action === 'travel-sunken' && canTravelSunkenQuay(save)) {
+    return {...save, chapterId: 'sunken', checkpointId: 'sunken-quay',
+      quests: {...save.quests, 'sunken-quay': {status: 'discovered'}}};
+  }
+  if (action === 'leave-sunken' && save.checkpointId === 'sunken-quay') return {...save, checkpointId: 'summit-camp'};
+  if (action === 'check-tidegate' && save.checkpointId === 'sunken-quay' && !hasOpenedTidegate(save)) {
+    return {...save, checkpointId: 'sunken-tidegate'};
+  }
+  if (save.checkpointId === 'sunken-tidegate' && !hasOpenedTidegate(save)) {
+    if (action === 'wait-tide') {
+      return {...save, quests: {...save.quests, [tidegateQuestId]: {status: 'active', step: (tideStep(save) + 1) % tidePhases.length}}};
+    }
+    if (action === 'open-tidegate' && sunkenTide(save) === 'low') {
+      return {...save, checkpointId: 'sunken-quay', quests: {...save.quests, [tidegateQuestId]: {status: 'completed'}}};
+    }
+    if (action === 'leave-tidegate') return {...save, checkpointId: 'sunken-quay'};
+  }
+  if (action === 'enter-drowned' && canEnterDrownedGate(save)) {
+    return {
+      ...save, checkpointId: 'drowned-encounter',
+      encounter: {enemyHp: drownedEnemy.health, abilityUses: startingAbilityUses, turn: 0},
+      quests: {...save.quests, [drownedQuestId]: {status: 'active'}},
+    };
+  }
+  if (action === 'retreat-drowned' && save.checkpointId === 'drowned-defeated') return {...save, checkpointId: 'sunken-quay'};
   if (action === 'visit-summit' && canVisitSummitCamp(save)) {
     return {...save, checkpointId: 'summit-camp', quests: {...save.quests, 'summit-camp': {status: 'discovered'}}};
   }
@@ -919,8 +997,9 @@ export function awakeningAction(save, action) {
   const armor = save.encounter.exposed === true || enraged ? 0 : (enemy.armor ?? 0);
   const adaptation = save.encounter.lastAttack === action ? (enemy.adaptation ?? 0) : 0;
   const ward = enemyWard(save.encounter, enemy) === action ? enemy.ward : 0;
+  const surge = enemyHighTide(save.encounter, enemy) ? 4 : 0;
   const damage = guarding ? 0 : Math.max(1, focus + leaderAttackPower(save) +
-    (usingAbility ? startingClass.bonus : 0) - armor - adaptation - ward);
+    (usingAbility ? startingClass.bonus : 0) - armor - adaptation - ward - surge);
   const enemyHp = Math.max(0, save.encounter.enemyHp - damage);
   if (enemyHp === 0) {
     const party = save.party.map(member => {
@@ -934,6 +1013,7 @@ export function awakeningAction(save, action) {
       encounter: {enemyHp, damage, retaliation: 0, abilityUses},
       party,
     };
+    if (area === 'drowned') return completeDrownedGate(cleared);
     if (area === 'summit') return secureSummit(cleared);
     if (area === 'spire') return secureFrostspire(cleared);
     if (area === 'foundry') return secureFoundry(cleared);
@@ -952,7 +1032,7 @@ export function awakeningAction(save, action) {
   const heat = enemy.heat ? encounterHeat(save.encounter) : 0;
   const retainedHeat = guarding && heat > 0 ? Math.max(0, heat - guardCooling(save)) : heat;
   const attackPower = enemy.power + (charged ? 4 : 0) + frostAttackBonus(save.encounter, enemy, save) +
-    retainedHeat + (enraged ? enemy.enrage : 0);
+    retainedHeat + (enraged ? enemy.enrage : 0) + surge;
   const mitigation = protection + (usingAbility ? startingClass.ward : 0) + (guarding ? 6 : 0);
   const retaliation = Math.max(0, Math.max(1, attackPower - startingClass.guard) - mitigation);
   const hp = Math.max(0, leader.hp - retaliation);

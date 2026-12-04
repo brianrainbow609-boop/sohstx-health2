@@ -643,6 +643,34 @@ test('Awakening resumes a fight after reload and awards the level once', async (
     await page.getByRole('button', {name: 'Strike', exact: true}).click();
     await page.getByText(/Frostspire summit secured/).waitFor();
     assert.equal((await savedCampaign(page)).inventory.at(-1).itemId, 'summit-star');
+    await page.getByRole('button', {name: 'Follow the Summit Star to the Sunken Empire'}).click();
+    await page.getByRole('button', {name: 'Rest at the quay'}).click();
+    await page.waitForFunction(() => JSON.parse(localStorage.getItem('sohstx.tempest-delver.campaign')).party[0].hp === 80);
+    await page.getByRole('button', {name: 'Inspect the tidegate'}).click();
+    await page.getByText(/The tide is high/).waitFor();
+    assert.equal(await page.getByRole('button', {name: 'Open the tidegate'}).isVisible(), false);
+    await page.getByRole('button', {name: 'Wait for the tide'}).click();
+    await page.getByText(/The tide is falling/).waitFor();
+    await page.reload();
+    await openCampaign();
+    await page.getByText(/The tide is falling/).waitFor();
+    await page.getByRole('button', {name: 'Wait for the tide'}).click();
+    await page.getByRole('button', {name: 'Open the tidegate'}).click();
+    await page.getByRole('button', {name: 'Face the Drowned Gatekeeper'}).click();
+    await page.getByText(/Drowned Gatekeeper .* HP 88\/88/).waitFor();
+    const gatekeeperSteps = [
+      ['Strike', /HP 70\/88/], ['Guard', /Dealt 0 damage/], ['Shield Bash (2 left)', /HP 49\/88/],
+      ['Strike', /HP 31\/88/], ['Guard', /Dealt 0 damage/], ['Shield Bash (1 left)', /HP 10\/88/],
+      ['Strike', /Drowned Gatekeeper defeated/],
+    ];
+    for (const [action, report] of gatekeeperSteps) {
+      await page.getByRole('button', {name: action, exact: true}).click();
+      await page.getByText(report).waitFor();
+    }
+    const sunken = await savedCampaign(page);
+    assert.equal(sunken.chapterId, 'sunken');
+    assert.equal(sunken.quests['sunken-gatekeeper'].status, 'completed');
+    assert.equal(sunken.inventory.at(-1).itemId, 'floodmark-compass');
     assert.deepEqual(await save(page), legacy);
   }, context => seed(context));
 });

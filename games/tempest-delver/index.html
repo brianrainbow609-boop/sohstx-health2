@@ -73,6 +73,14 @@
       <button type="button" value="enter-summit" hidden>Climb to the summit</button>
       <button type="button" value="retreat-summit" hidden>Return to Upper Frostspire Camp</button>
       <button type="button" value="leave-summit" hidden>Return to the Kiln Outpost</button>
+      <button type="button" value="travel-sunken" hidden>Follow the Summit Star to the Sunken Empire</button>
+      <button type="button" value="leave-sunken" hidden>Return to Upper Frostspire Camp</button>
+      <button type="button" value="check-tidegate" hidden>Inspect the tidegate</button>
+      <button type="button" value="wait-tide" hidden>Wait for the tide</button>
+      <button type="button" value="open-tidegate" hidden>Open the tidegate</button>
+      <button type="button" value="leave-tidegate" hidden>Return to the Sunken Quay</button>
+      <button type="button" value="enter-drowned" hidden>Face the Drowned Gatekeeper</button>
+      <button type="button" value="retreat-drowned" hidden>Return to the Sunken Quay</button>
       <button type="button" value="strike" hidden>Strike</button>
       <button type="button" value="guard" hidden>Guard</button>
       <button type="button" value="ability" hidden></button>
@@ -121,6 +129,10 @@
     <h3 id="campaign-summit-title">Upper Frostspire Camp</h3>
     <button id="campaign-summit-rest" type="button">Rest at the upper camp</button>
   </section>
+  <section id="campaign-quay" aria-labelledby="campaign-quay-title" hidden>
+    <h3 id="campaign-quay-title">Sunken Quay</h3>
+    <button id="campaign-quay-rest" type="button">Rest at the quay</button>
+  </section>
   <details>
     <summary>Campaign backup</summary>
     <div class="campaign-backup-actions">
@@ -132,6 +144,6 @@
     <p id="campaign-backup-status" role="status"></p>
   </details>
 </details>
-<script type="module" src="campaign.mjs?v=32"></script>
+<script type="module" src="campaign.mjs?v=33"></script>
 <footer>Tempest Delver · An unofficial Slime fan game</footer></main>
 <dialog id="tree"><div class="dialoghead"><h2>Evolution tree</h2><button id="close">Close</button></div><p>Spend magic gems on traits that survive reincarnation.</p><div id="traits"></div></dialog></body></html>

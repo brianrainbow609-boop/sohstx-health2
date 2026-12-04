@@ -1,13 +1,13 @@
-import { campaignEnemies, classes, maxHealth, partyOrders, recruits, startingAbilityUses } from './campaign-model.mjs?v=32';
+import { campaignEnemies, classes, maxHealth, partyOrders, recruits, startingAbilityUses } from './campaign-model.mjs?v=33';
 
 export const campaignSchemaVersion = 1;
 export const maxCampaignBackupBytes = 128 * 1024;
 
-const chapters = new Set(['awakening', 'frostwood', 'ashlands', 'frostspire']);
+const chapters = new Set(['awakening', 'frostwood', 'ashlands', 'frostspire', 'sunken']);
 const peacefulCheckpoints = new Set([
   'awakening-start', 'awakening-cleared', 'stormvault-cleared', 'cinder-cleared', 'ash-cleared',
   'marches-crossing', 'marches-cache', 'marches-cleared', 'watch-cleared', 'frost-cleared',
-  'frost-signal', 'frost-shelter', 'kiln-outpost', 'summit-camp',
+  'frost-signal', 'frost-shelter', 'kiln-outpost', 'summit-camp', 'sunken-quay', 'sunken-tidegate',
 ]);
 
 const record = value => value !== null && typeof value === 'object' && !Array.isArray(value);

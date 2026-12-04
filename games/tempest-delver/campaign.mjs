@@ -20,10 +20,12 @@ import {
   forgeKilnLining, foundryReward, guardCooling, hasFoundryWrit, hasKilnLining, kilnLining, restAtKiln, salvageKiln,
   canTravelFrostspire, hasRidgeCrest, isEnemyEnraged, spireReward,
   canEnterSummit, canRestAtSummit, canVisitSummitCamp, enemyWard, hasSummitStar, restAtSummit, summitReward,
+  canEnterDrownedGate, canRestAtSunkenQuay, canTravelSunkenQuay, drownedReward, enemyHighTide,
+  hasFloodmarkCompass, hasOpenedTidegate, restAtSunkenQuay, sunkenTide,
   canEnterWatchtower, canRepairMarchesBridge, hasMarchesBridge, repairMarchesBridge,
   restAtCitadel, tradeForStormvaultMap,
-} from './campaign-model.mjs?v=32';
-import { campaignRosterProblem, campaignSchemaVersion, maxCampaignBackupBytes, parseCampaignBackup } from './campaign-backup.mjs?v=32';
+} from './campaign-model.mjs?v=33';
+import { campaignRosterProblem, campaignSchemaVersion, maxCampaignBackupBytes, parseCampaignBackup } from './campaign-backup.mjs?v=33';
 
 const campaignPanel = document.getElementById('campaign');
 function openCampaignFromLink() {
@@ -74,6 +76,9 @@ const journalList = document.getElementById('campaign-journal-list');
 const summitCamp = document.getElementById('campaign-summit');
 const summitRest = document.getElementById('campaign-summit-rest');
 summitRest.addEventListener('click', () => updateCampaign(restAtSummit));
+const sunkenQuay = document.getElementById('campaign-quay');
+const quayRest = document.getElementById('campaign-quay-rest');
+quayRest.addEventListener('click', () => updateCampaign(restAtSunkenQuay));
 kilnRest.addEventListener('click', () => updateCampaign(restAtKiln));
 kilnSalvage.addEventListener('click', () => updateCampaign(salvageKiln));
 kilnForge.addEventListener('click', () => updateCampaign(forgeKilnLining));
@@ -184,6 +189,9 @@ function renderJournal(save) {
     ['Reach the Frostspire trailhead', complete('frostspire-trailhead')],
     ['Reach Upper Frostspire Camp', save.quests?.['summit-camp']?.status === 'discovered'],
     ['Defeat the Summit Eidolon', complete('frostspire-summit')],
+    ['Reach the Sunken Empire quay', save.quests?.['sunken-quay']?.status === 'discovered'],
+    ['Open the tidegate', hasOpenedTidegate(save)],
+    ['Recover the Floodmark Compass', complete('sunken-gatekeeper')],
   ];
   const next = objectives.findIndex(([, done]) => !done);
   journalList.replaceChildren();
@@ -206,6 +214,7 @@ function loadCampaign() {
   shelter.hidden = true;
   kiln.hidden = true;
   summitCamp.hidden = true;
+  sunkenQuay.hidden = true;
   journal.hidden = true;
   try {
     rawSave = localStorage.getItem(key);
@@ -232,7 +241,7 @@ function loadCampaign() {
 
     renderParty(save);
     renderJournal(save);
-    const chapters = {awakening: 'Awakening', frostwood: 'Frostwood', ashlands: 'Ashlands', frostspire: 'Frostspire'};
+    const chapters = {awakening: 'Awakening', frostwood: 'Frostwood', ashlands: 'Ashlands', frostspire: 'Frostspire', sunken: 'Sunken Empire'};
     const chapter = chapters[save.chapterId] ?? 'Awakening';
     status.textContent = startingClass.name + ' · Level ' + leader.level + ' · ' + chapter;
     const checkpoint = save.checkpointId;
@@ -255,6 +264,7 @@ function loadCampaign() {
     if (hasFoundryWrit(save)) inventory.push(foundryReward.name);
     if (hasRidgeCrest(save)) inventory.push(spireReward.name);
     if (hasSummitStar(save)) inventory.push(summitReward.name);
+    if (hasFloodmarkCompass(save)) inventory.push(drownedReward.name);
     const hasMantle = hasFrostMantle(save);
     if (hasMantle) inventory.push(frostMantle.name);
     const enemy = campaignEnemies.get(checkpoint?.split('-')[0]);
@@ -288,7 +298,8 @@ function loadCampaign() {
         const phase = enraged ? 'The Colossus is enraged. Its armor has shattered, and its attack is up by 3. ' : '';
         const ward = enemyWard(save.encounter, enemy);
         const wardStatus = ward ? 'Ward blocks ' + enemy.ward + ' damage from ' + (ward === 'strike' ? 'strikes' : 'abilities') + ' this turn. ' : '';
-        report.textContent = exchange + drained + warning + armor + frost + heat + adapted + phase + wardStatus + enemy.name + ' · HP ' + save.encounter.enemyHp + '/' +
+        const tide = enemyHighTide(save.encounter, enemy) ? 'High tide strengthens the Gatekeeper and absorbs 4 damage. Guard until it falls. ' : '';
+        report.textContent = exchange + drained + warning + armor + frost + heat + adapted + phase + wardStatus + tide + enemy.name + ' · HP ' + save.encounter.enemyHp + '/' +
           enemy.health + ' · Your HP ' + leader.hp + '/' + maxHealth(leader);
         const uses = save.encounter.abilityUses ?? startingAbilityUses;
         ability.textContent = startingClass.ability + ' (' + uses + ' left)';
@@ -365,6 +376,24 @@ function loadCampaign() {
       summitRest.disabled = !canRestAtSummit(save);
       available.push('leave-summit');
       if (canEnterSummit(save)) available.push('enter-summit');
+      if (canTravelSunkenQuay(save)) available.push('travel-sunken');
+    } else if (checkpoint === 'sunken-quay') {
+      report.textContent = hasFloodmarkCompass(save)
+        ? 'Drowned Gatekeeper defeated. The Floodmark Compass is safe at the quay.'
+        : 'The Summit Star revealed the Sunken Empire quay below Frostspire.';
+      sunkenQuay.hidden = false;
+      quayRest.disabled = !canRestAtSunkenQuay(save);
+      available.push('leave-sunken');
+      if (!hasOpenedTidegate(save)) available.push('check-tidegate');
+      if (canEnterDrownedGate(save)) available.push('enter-drowned');
+    } else if (checkpoint === 'sunken-tidegate') {
+      const tide = sunkenTide(save);
+      report.textContent = 'The tide is ' + tide + '. The gate can only be opened at low tide.';
+      available.push('wait-tide', 'leave-tidegate');
+      if (tide === 'low') available.push('open-tidegate');
+    } else if (checkpoint === 'drowned-defeated') {
+      report.textContent = 'The Gatekeeper drove you back. Return to the Sunken Quay to recover.';
+      available.push('retreat-drowned');
     } else if (checkpoint === 'summit-defeated') {
       report.textContent = 'The Eidolon drove you from the summit. Return to the upper camp to recover.';
       available.push('retreat-summit');
