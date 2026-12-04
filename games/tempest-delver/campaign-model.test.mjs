@@ -207,6 +207,24 @@ test('one crate repairs the bridge, and Guard protects ability charges at the wa
   assert.equal(awakeningAction(won, 'enter-watch'), won);
 });
 
+test('the beacon opens Frostwood, where the cold increases enemy attack and victory saves the chart', () => {
+  const start = {...campaign(), chapterId: 'awakening', checkpointId: 'watch-cleared',
+    citadel: {infirmary: 1, watchtowerSecured: true}, inventory: [],
+    party: [{id: 'leader', classId: 'guardian', level: 6, xp: 100, hp: 52}]};
+  assert.equal(awakeningAction({...start, citadel: {}}, 'travel-frost').chapterId, 'awakening');
+  let fight = awakeningAction(start, 'travel-frost');
+  assert.equal(fight.chapterId, 'frostwood');
+  assert.equal(fight.party, start.party);
+  fight = awakeningAction(awakeningAction(fight, 'strike'), 'strike');
+  fight = awakeningAction(fight, 'guard');
+  assert.equal(fight.encounter.retaliation, 4);
+  for (const action of ['ability', 'ability', 'strike']) fight = awakeningAction(fight, action);
+  assert.equal(fight.checkpointId, 'frost-cleared');
+  assert.equal(fight.quests['frostwood-trail'].status, 'completed');
+  assert.deepEqual(fight.inventory, [{id: 'frostwood-trail-reward', itemId: 'frostwood-trail-chart'}]);
+  assert.equal(awakeningAction(fight, 'travel-frost'), fight);
+});
+
 test('defeat awards no XP and retry restores the starting encounter', () => {
   let next = awakeningAction(campaign('mage'), 'enter');
   next.party[0].hp = 1;

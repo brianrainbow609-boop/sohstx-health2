@@ -17,7 +17,7 @@ export const partyOrders = new Map([
 
 export function canRecruit(save, id) {
   return recruits.has(id) &&
-    ['awakening-start', 'awakening-defeated', 'awakening-cleared', 'stormvault-defeated', 'stormvault-cleared', 'cinder-cleared', 'ash-cleared', 'marches-cleared', 'watch-cleared'].includes(save.checkpointId) &&
+    ['awakening-start', 'awakening-defeated', 'awakening-cleared', 'stormvault-defeated', 'stormvault-cleared', 'cinder-cleared', 'ash-cleared', 'marches-cleared', 'watch-cleared', 'frost-cleared'].includes(save.checkpointId) &&
     save.party.length < 4 && !save.party.some(member => member.id === id);
 }
 
@@ -38,12 +38,14 @@ const stormvaultEnemy = {name: 'Stormvault Warden', health: 30, power: 9};
 const cinderEnemy = {name: 'Cinder Revenant', health: 30, power: 10, repeatCharge: true};
 const ashEnemy = {name: 'Ash Gate Keeper', health: 38, power: 11, repeatCharge: true, armor: 3};
 const watchEnemy = {name: 'Watchtower Hexer', health: 32, power: 11, repeatCharge: true, drainsAbility: true};
+const frostEnemy = {name: 'Rimebound Beast', health: 42, power: 11, repeatCharge: true, frost: true};
 export const campaignEnemies = new Map([
   ['awakening', firstEnemy],
   ['stormvault', stormvaultEnemy],
   ['cinder', cinderEnemy],
   ['ash', ashEnemy],
   ['watch', watchEnemy],
+  ['frost', frostEnemy],
 ]);
 
 export const cinderReward = Object.freeze({
@@ -182,7 +184,7 @@ export function buildCitadelInfirmary(save) {
 }
 
 export function canRestAtCitadel(save) {
-  return ['stormvault-cleared', 'cinder-cleared', 'ash-cleared', 'marches-cleared', 'watch-cleared'].includes(save.checkpointId) && hasCitadelInfirmary(save) &&
+  return ['stormvault-cleared', 'cinder-cleared', 'ash-cleared', 'marches-cleared', 'watch-cleared', 'frost-cleared'].includes(save.checkpointId) && hasCitadelInfirmary(save) &&
     save.party.some(member => member.hp < maxHealth(member));
 }
 
@@ -304,6 +306,33 @@ function marchesAction(save, action) {
 }
 
 const watchQuestId = 'marches-watchtower';
+const frostQuestId = 'frostwood-trail';
+
+export const frostReward = Object.freeze({
+  id: 'frostwood-trail-reward', itemId: 'frostwood-trail-chart', name: 'Frostwood Trail Chart',
+});
+
+export function hasFrostReward(save) {
+  return Array.isArray(save.inventory) && save.inventory.some(item => item?.id === frostReward.id);
+}
+
+export function canTravelToFrostwood(save) {
+  return save.checkpointId === 'watch-cleared' && save.citadel?.watchtowerSecured === true &&
+    save.quests?.[frostQuestId]?.status !== 'completed' && Array.isArray(save.inventory) && save.party[0]?.hp > 0;
+}
+
+function completeFrostTrail(save) {
+  const {id, itemId} = frostReward;
+  return {
+    ...save,
+    quests: {...save.quests, [frostQuestId]: {status: 'completed'}},
+    inventory: hasFrostReward(save) ? save.inventory : [...save.inventory, {id, itemId}],
+  };
+}
+
+export function frostAttackBonus(encounter, enemy) {
+  return enemy.frost ? Math.min(3, Math.floor((encounter.turn ?? 0) / 2)) : 0;
+}
 
 export function hasMarchesBridge(save) {
   return save.citadel?.marchesBridge === 1;
@@ -334,6 +363,18 @@ function secureWatchtower(save) {
 }
 
 export function awakeningAction(save, action) {
+  if (action === 'travel-frost' && canTravelToFrostwood(save)) {
+    return {
+      ...save,
+      chapterId: 'frostwood',
+      checkpointId: 'frost-encounter',
+      encounter: {enemyHp: frostEnemy.health, abilityUses: startingAbilityUses, turn: 0},
+      quests: {...save.quests, [frostQuestId]: {status: 'active'}},
+    };
+  }
+  if (save.checkpointId === 'frost-defeated' && action === 'retreat-frost') {
+    return {...save, checkpointId: 'watch-cleared'};
+  }
   if (action === 'enter-watch' && canEnterWatchtower(save)) {
     return {
       ...save,
@@ -421,6 +462,7 @@ export function awakeningAction(save, action) {
       encounter: {enemyHp, damage, retaliation: 0, abilityUses},
       party,
     };
+    if (area === 'frost') return completeFrostTrail(cleared);
     if (area === 'watch') return secureWatchtower(cleared);
     if (area === 'ash') return completeAshGate(cleared);
     if (area === 'cinder') return completeCinderPass(cleared);
@@ -428,7 +470,7 @@ export function awakeningAction(save, action) {
     return grantSentinelReward(cleared);
   }
 
-  const attackPower = enemy.power + (charged ? 4 : 0);
+  const attackPower = enemy.power + (charged ? 4 : 0) + frostAttackBonus(save.encounter, enemy);
   const mitigation = protection + (usingAbility ? startingClass.ward : 0) + (guarding ? 6 : 0);
   const retaliation = Math.max(0, Math.max(1, attackPower - startingClass.guard) - mitigation);
   const hp = Math.max(0, leader.hp - retaliation);

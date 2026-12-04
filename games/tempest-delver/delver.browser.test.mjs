@@ -408,6 +408,25 @@ test('Awakening resumes a fight after reload and awards the level once', async (
     await page.getByRole('button', {name: 'Shield Bash (2 left)'}).click();
     await page.getByText(/Watchtower secured/).waitFor();
     assert.equal((await savedCampaign(page)).citadel.watchtowerSecured, true);
+    await page.getByRole('button', {name: 'Rest party'}).click();
+    await page.getByText('Infirmary built. Your party is at full health.', {exact: true}).waitFor();
+    await page.getByRole('button', {name: 'Travel to Frostwood'}).click();
+    await page.getByText(/Rimebound Beast .* HP 42\/42/).waitFor();
+    assert.match(await page.locator('#campaign-status').textContent(), /Level 6 .* Frostwood/);
+    for (const report of [/HP 31\/42/, /Deepening cold: beast attack \+1/]) {
+      await page.getByRole('button', {name: 'Strike', exact: true}).click();
+      await page.getByText(report).waitFor();
+    }
+    await page.reload();
+    await openCampaign();
+    await page.getByText(/Deepening cold: beast attack \+1/).waitFor();
+    await page.getByRole('button', {name: 'Guard', exact: true}).click();
+    await page.getByText(/Dealt 0 damage. Took 4/).waitFor();
+    await page.getByRole('button', {name: 'Shield Bash (2 left)'}).click();
+    await page.getByText(/HP 6\/42/).waitFor();
+    await page.getByRole('button', {name: 'Shield Bash (1 left)'}).click();
+    await page.getByText(/Frostwood trail secured/).waitFor();
+    assert.equal((await savedCampaign(page)).quests['frostwood-trail'].status, 'completed');
     assert.deepEqual(await save(page), legacy);
   }, context => seed(context));
 });

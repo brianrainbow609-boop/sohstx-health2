@@ -7,6 +7,7 @@ import {
   canRestAtCitadel, cinderReward, hasCinderReward, hasCitadelInfirmary,
   ashReward, canEnterAshGate, canScoutMarches, canTakeMarchesRoute, hasAshReward, marchesRoutes,
   canForgeEmberEdge, emberEdge, forgeEmberEdge, hasEmberEdge, leaderAttackPower,
+  canTravelToFrostwood, frostAttackBonus, frostReward, hasFrostReward,
   canEnterWatchtower, canRepairMarchesBridge, hasMarchesBridge, repairMarchesBridge,
   restAtCitadel, tradeForStormvaultMap,
 } from './campaign-model.mjs';
@@ -124,7 +125,8 @@ function loadCampaign() {
     }
 
     renderParty(save);
-    status.textContent = startingClass.name + ' · Level ' + leader.level + ' · Awakening';
+    const chapter = save.chapterId === 'frostwood' ? 'Frostwood' : 'Awakening';
+    status.textContent = startingClass.name + ' · Level ' + leader.level + ' · ' + chapter;
     const checkpoint = save.checkpointId;
     const available = [];
     const rewardCollected = hasSentinelReward(save);
@@ -137,6 +139,7 @@ function loadCampaign() {
     const forged = hasEmberEdge(save);
     if (forged) inventory.push(emberEdge.name);
     if (hasAshReward(save)) inventory.push(ashReward.name);
+    if (hasFrostReward(save)) inventory.push(frostReward.name);
     const enemy = campaignEnemies.get(checkpoint?.split('-')[0]);
     reward.hidden = inventory.length === 0;
     reward.textContent = 'Inventory: ' + inventory.join(', ');
@@ -159,7 +162,8 @@ function loadCampaign() {
         const armor = enemy.armor
           ? (save.encounter.exposed ? 'The Keeper is exposed for your next attack. ' : 'Armor absorbs 3 damage. Guard the charged strike to create an opening. ')
           : '';
-        report.textContent = exchange + drained + warning + armor + enemy.name + ' · HP ' + save.encounter.enemyHp + '/' +
+        const frost = enemy.frost ? 'Deepening cold: beast attack +' + frostAttackBonus(save.encounter, enemy) + '. ' : '';
+        report.textContent = exchange + drained + warning + armor + frost + enemy.name + ' · HP ' + save.encounter.enemyHp + '/' +
           enemy.health + ' · Your HP ' + leader.hp + '/' + maxHealth(leader);
         const uses = save.encounter.abilityUses ?? startingAbilityUses;
         ability.textContent = startingClass.ability + ' (' + uses + ' left)';
@@ -178,6 +182,9 @@ function loadCampaign() {
     } else if (checkpoint === 'ash-defeated') {
       report.textContent = 'The Keeper held the Ash Gate. Return to the Citadel to recover.';
       available.push('retreat-ash');
+    } else if (checkpoint === 'frost-defeated') {
+      report.textContent = 'The Beast drove your party from Frostwood. Return to the Citadel to recover.';
+      available.push('retreat-frost');
     } else if (checkpoint === 'watch-defeated') {
       report.textContent = 'The Hexer held the watchtower. Return to the Citadel to recover.';
       available.push('retreat-watch');
@@ -197,7 +204,7 @@ function loadCampaign() {
       } else {
         report.textContent = 'The Ember Marches route could not be loaded.';
       }
-    } else if (['stormvault-cleared', 'cinder-cleared', 'ash-cleared', 'marches-cleared', 'watch-cleared'].includes(checkpoint)) {
+    } else if (['stormvault-cleared', 'cinder-cleared', 'ash-cleared', 'marches-cleared', 'watch-cleared', 'frost-cleared'].includes(checkpoint)) {
       const built = hasCitadelInfirmary(save);
       const canBuild = canBuildCitadelInfirmary(save);
       const canRest = canRestAtCitadel(save);
@@ -205,11 +212,13 @@ function loadCampaign() {
         'ash-cleared': 'Ash Gate secured. The Citadel has its first route beyond the pass.',
         'marches-cleared': (hasMarchesBridge(save) ? 'Marches bridge repaired. ' : 'Ember Marches scouted. ') +
           'Citadel supply crates: ' + (save.citadel?.supplies ?? 0) + '.',
-        'watch-cleared': 'Watchtower secured. The far-bank beacon is lit.'};
+        'watch-cleared': 'Watchtower secured. The far-bank beacon lights the road to Frostwood.',
+        'frost-cleared': 'Frostwood trail secured. Bring the chart back to the Citadel.'};
       report.textContent = result[checkpoint];
       if (canEnterAshGate(save)) available.push('enter-ash');
       if (canScoutMarches(save)) available.push('scout-marches');
       if (canEnterWatchtower(save)) available.push('enter-watch');
+      if (canTravelToFrostwood(save)) available.push('travel-frost');
       if (canEnterCinderPass(save)) available.push('enter-cinder');
       citadel.hidden = !built && !canBuild;
       build.hidden = !canBuild;
