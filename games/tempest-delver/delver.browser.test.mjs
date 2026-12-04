@@ -291,6 +291,17 @@ test('Awakening resumes a fight after reload and awards the level once', async (
     await page.getByText('Sentinel defeated. 20 total XP.').waitFor();
     await page.getByText('Inventory: Stormglass Shard', {exact: true}).waitFor();
     assert.deepEqual(await savedCampaign(page), cleared);
+    await page.getByRole('button', {name: 'Trade shard for map'}).click();
+    await page.getByText('Quest unlocked: Find the Stormvault.', {exact: true}).waitFor();
+    const traded = await savedCampaign(page);
+    assert.deepEqual(traded.inventory, [{id: 'awakening-stormvault-map', itemId: 'stormvault-map'}]);
+    await page.reload();
+    await openCampaign();
+    await page.getByText('Inventory: Stormvault Map', {exact: true}).waitFor();
+    await page.getByText('Quest unlocked: Find the Stormvault.', {exact: true}).waitFor();
+    assert.equal(await page.getByRole('button', {name: 'Claim Sentinel reward'}).isVisible(), false);
+    assert.equal(await page.getByRole('button', {name: 'Trade shard for map'}).isVisible(), false);
+    assert.deepEqual(await savedCampaign(page), traded);
     assert.deepEqual(await save(page), legacy);
   }, context => seed(context));
 });

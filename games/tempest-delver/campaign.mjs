@@ -1,6 +1,8 @@
 import {
-  awakeningAction, canRecruit, classes, createLeader, firstEnemy, hasSentinelReward, isSentinelCharging, maxHealth,
+  awakeningAction, canClaimSentinelReward, canRecruit, canTradeForStormvaultMap, classes,
+  createLeader, firstEnemy, hasSentinelReward, hasStormvaultMap, isSentinelCharging, maxHealth,
   partyOrders, recruitCompanion, recruits, sentinelReward, setPartyOrder, startingAbilityUses,
+  tradeForStormvaultMap,
 } from './campaign-model.mjs';
 
 const key = 'sohstx.tempest-delver.campaign';
@@ -11,6 +13,10 @@ const status = document.getElementById('campaign-status');
 const encounter = document.getElementById('campaign-encounter');
 const report = document.getElementById('campaign-report');
 const reward = document.getElementById('campaign-reward');
+const vendor = document.getElementById('campaign-vendor');
+const vendorStatus = document.getElementById('campaign-vendor-status');
+const trade = document.getElementById('campaign-trade');
+trade.addEventListener('click', () => updateCampaign(tradeForStormvaultMap));
 const actions = [...encounter.querySelectorAll('button')];
 const ability = actions.find(button => button.value === 'ability');
 const partyPanel = document.getElementById('campaign-party');
@@ -63,6 +69,7 @@ function loadCampaign() {
   form.hidden = true;
   encounter.hidden = true;
   partyPanel.hidden = true;
+  vendor.hidden = true;
   try {
     rawSave = localStorage.getItem(key);
     if (rawSave === null) {
@@ -103,8 +110,9 @@ function loadCampaign() {
     const checkpoint = save.checkpointId;
     const available = [];
     const rewardCollected = hasSentinelReward(save);
-    reward.hidden = !rewardCollected;
-    reward.textContent = rewardCollected ? 'Inventory: ' + sentinelReward.name : '';
+    const mapped = hasStormvaultMap(save);
+    reward.hidden = !rewardCollected && !mapped;
+    reward.textContent = mapped ? 'Inventory: Stormvault Map' : 'Inventory: ' + sentinelReward.name;
     if (checkpoint === 'awakening-start') {
       report.textContent = 'A stormbound sentinel blocks the path out of the ruins.';
       available.push('enter');
@@ -131,9 +139,13 @@ function loadCampaign() {
       available.push('retry');
     } else if (checkpoint === 'awakening-cleared') {
       report.textContent = 'Sentinel defeated. ' + leader.xp + ' total XP.';
-      if (!rewardCollected && (save.inventory === undefined || Array.isArray(save.inventory))) {
-        available.push('claim-reward');
-      }
+      if (canClaimSentinelReward(save)) available.push('claim-reward');
+      const canTrade = canTradeForStormvaultMap(save);
+      trade.hidden = !canTrade;
+      vendor.hidden = !canTrade && !mapped;
+      vendorStatus.textContent = mapped
+        ? 'Quest unlocked: Find the Stormvault.'
+        : 'The trader will exchange a Stormvault Map for your Stormglass Shard.';
     } else {
       report.textContent = 'This campaign checkpoint requires a compatible version.';
     }

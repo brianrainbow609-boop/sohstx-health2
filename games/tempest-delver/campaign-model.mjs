@@ -40,12 +40,48 @@ export const sentinelReward = Object.freeze({
   name: 'Stormglass Shard',
 });
 
+const stormvaultMap = Object.freeze({
+  id: 'awakening-stormvault-map',
+  itemId: 'stormvault-map',
+});
+const stormvaultQuestId = 'awakening-stormvault';
+
+export function hasStormvaultMap(save) {
+  return Array.isArray(save.inventory) &&
+    save.inventory.some(item => item?.id === stormvaultMap.id && item.itemId === stormvaultMap.itemId);
+}
+
+export function canClaimSentinelReward(save) {
+  return save.checkpointId === 'awakening-cleared' &&
+    !hasSentinelReward(save) && !hasStormvaultMap(save) &&
+    !Object.hasOwn(save.quests ?? {}, stormvaultQuestId) &&
+    (save.inventory === undefined || Array.isArray(save.inventory));
+}
+
+export function canTradeForStormvaultMap(save) {
+  return save.checkpointId === 'awakening-cleared' &&
+    hasSentinelReward(save) && !hasStormvaultMap(save) &&
+    (save.quests == null || (typeof save.quests === 'object' && !Array.isArray(save.quests))) &&
+    !Object.hasOwn(save.quests ?? {}, stormvaultQuestId);
+}
+
+export function tradeForStormvaultMap(save) {
+  if (!canTradeForStormvaultMap(save)) return save;
+  const {id, itemId} = stormvaultMap;
+  const inventory = save.inventory.filter(item => item?.id !== sentinelReward.id);
+  return {
+    ...save,
+    inventory: [...inventory, {id, itemId}],
+    quests: {...save.quests, [stormvaultQuestId]: {status: 'unlocked'}},
+  };
+}
+
 export function hasSentinelReward(save) {
   return Array.isArray(save.inventory) && save.inventory.some(item => item?.id === sentinelReward.id);
 }
 
 function grantSentinelReward(save) {
-  if (hasSentinelReward(save) || (save.inventory !== undefined && !Array.isArray(save.inventory))) return save;
+  if (!canClaimSentinelReward(save)) return save;
   const {id, itemId} = sentinelReward;
   return {...save, inventory: [...(save.inventory ?? []), {id, itemId}]};
 }

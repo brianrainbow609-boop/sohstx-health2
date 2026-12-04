@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { awakeningAction, createLeader, isSentinelCharging, recruitCompanion, setPartyOrder } from './campaign-model.mjs';
+import { awakeningAction, createLeader, isSentinelCharging, recruitCompanion, setPartyOrder, tradeForStormvaultMap } from './campaign-model.mjs';
 
 function campaign(classId = 'guardian') {
   return { checkpointId: 'awakening-start', party: [createLeader(classId)] };
@@ -26,6 +26,23 @@ test('old campaign saves can start Awakening and victory advances XP once', () =
   assert.equal(next.party[0].hp, 31);
   assert.equal(awakeningAction(next, 'ability'), next);
   assert.equal(awakeningAction(next, 'enter'), next);
+});
+
+test('the trader exchanges one shard and unlocks Stormvault only once', () => {
+  const start = campaign();
+  assert.equal(tradeForStormvaultMap(start), start);
+  const cleared = {...start, checkpointId: 'awakening-cleared', inventory: [{id: 'other', itemId: 'other'}]};
+  assert.equal(tradeForStormvaultMap(cleared), cleared);
+  const claimed = awakeningAction(cleared, 'claim-reward');
+  const traded = tradeForStormvaultMap(claimed);
+  assert.deepEqual(traded.inventory, [
+    {id: 'other', itemId: 'other'},
+    {id: 'awakening-stormvault-map', itemId: 'stormvault-map'},
+  ]);
+  assert.deepEqual(traded.quests, {'awakening-stormvault': {status: 'unlocked'}});
+  assert.equal(tradeForStormvaultMap(traded), traded);
+  assert.equal(awakeningAction(traded, 'claim-reward'), traded);
+  assert.equal(traded.party, cleared.party);
 });
 
 test('defeat awards no XP and retry restores the starting encounter', () => {
