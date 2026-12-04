@@ -45,19 +45,30 @@ function createFilter(label, genre, view, current) {
 }
 
 function addFilters(genre, view) {
-  categoryNav.append(createFilter('All genres', '', view, !genre));
+  categoryNav.add(new Option('All genres', '', false, !genre));
   for (const [id, label] of Object.entries(genreNames)) {
-    categoryNav.append(createFilter(label, id, view, genre === id));
+    categoryNav.add(new Option(label, id, false, genre === id));
   }
-  viewNav.append(createFilter('All games', genre, '', !view));
-  for (const [id, label] of Object.entries(filters)) {
-    viewNav.append(createFilter(label, genre, id, view === id));
-  }
+  categoryNav.addEventListener('change', () => {
+    location.href = createFilter('', categoryNav.value, view, false).href;
+  });
+  viewNav.append(
+    createFilter('Featured', genre, 'featured', view === 'featured'),
+    createFilter('All games', genre, '', !view)
+  );
+  const personal = document.createElement('details');
+  personal.className = 'library-personal';
+  const summary = document.createElement('summary');
+  summary.textContent = 'My Library';
+  personal.open = view === 'recent' || view === 'favorites';
+  personal.append(summary, ...['recent', 'favorites'].map(
+    id => createFilter(filters[id], genre, id, view === id)
+  ));
+  viewNav.append(personal);
 }
-
 function makeGameCard(game, render, titleTag = 'h3') {
   const template = document.createElement('template');
-  template.innerHTML = '<article><div class="cover"><img alt="" loading="lazy"><span></span></div><div class="copy"><' + titleTag + '></' + titleTag + '> <p></p><div class="actions"><a class="primary">Play</a><a class="secondary">Install</a><button type="button" class="game-favorite">Favorite</button></div></div></article>';
+  template.innerHTML = '<article><div class="cover"><img alt="" loading="lazy"><span></span></div><div class="copy"><' + titleTag + '></' + titleTag + '> <p></p><div class="actions"><a class="primary">Play</a><a class="secondary">Install</a><button type="button" class="game-favorite">☆</button></div></div></article>';
   const card = template.content.firstElementChild;
   card.querySelector('img').src = game.artUrl?.startsWith('/games/art/')
     ? game.artUrl : '/games/art/' + game.art + '.webp';
@@ -77,8 +88,14 @@ function makeGameCard(game, render, titleTag = 'h3') {
   install.setAttribute('aria-label', 'Install ' + game.title);
   if (game.installable === false) install.remove();
   const favorite = card.querySelector('.game-favorite');
+  favorite.title = 'Favorite ' + game.title;
   favorite.setAttribute('aria-label', 'Favorite ' + game.title);
-  favorite.setAttribute('aria-pressed', String(local.favorites.has(game.dir)));
+  function updateFavorite() {
+    const selected = local.favorites.has(game.dir);
+    favorite.setAttribute('aria-pressed', String(selected));
+    favorite.textContent = selected ? '★' : '☆';
+  }
+  updateFavorite();
   favorite.addEventListener('click', () => {
     const wasFavorite = favorite.getAttribute('aria-pressed') === 'true';
     local = readLibrary() ?? local;
@@ -93,7 +110,7 @@ function makeGameCard(game, render, titleTag = 'h3') {
       viewNav.querySelector('[aria-current="page"]')?.focus();
       return;
     }
-    favorite.setAttribute('aria-pressed', String(local.favorites.has(game.dir)));
+    updateFavorite();
   });
   return card;
 }
@@ -164,4 +181,8 @@ async function renderLibrary() {
   }
 }
 renderLibrary().catch(() => { if (!cards.firstElementChild) cards.textContent = 'The game library could not load. Refresh to try again.'; });
-document.querySelector('a[href="#install"]').addEventListener('click', () => { document.querySelector('#install').open = true; });
+function revealInstallGuide() {
+  if (location.hash === '#install') document.querySelector('#install').open = true;
+}
+window.addEventListener('hashchange', revealInstallGuide);
+revealInstallGuide();

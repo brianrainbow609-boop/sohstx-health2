@@ -2,7 +2,7 @@
   {
     "dir": "games/pat-crane",
     "title": "Pat's Crane Game",
-    "genre": "Crane simulation Â· Precision puzzle",
+    "genre": "Crane simulation · Precision puzzle",
     "art": "pat-crane",
     "artUrl": "/games/art/pat-crane.png",
     "description": "Balance industrial cargo, work the crane and land each load on its marked pad through wind and swing.",
@@ -32,7 +32,7 @@
   {
     "dir": "games/tloves-city-builder",
     "title": "TLoves City Builder",
-    "genre": "City building Â· Survival",
+    "genre": "City building · Survival",
     "art": "tloves-city-builder",
     "description": "Lead the red-glove hero and his crew as they farm, claim land and raise watchtowers. Hold the town against mythical raiders and the Tire Demon.",
     "category": "simulation"
@@ -42,7 +42,7 @@
     "title": "Tempest Delver",
     "genre": "Dungeon roguelite",
     "art": "tempest-delver",
-    "description": "Guide Rimuru through Juraâ€™s caverns and castle strongholds. Absorb monsters, trade magic gems and evolve between expeditions.",
+    "description": "Guide Rimuru through Jura’s caverns and castle strongholds. Absorb monsters, trade magic gems and evolve between expeditions.",
     "category": "adventure"
   },
   {
@@ -50,7 +50,7 @@
     "title": "Tempest Chess",
     "genre": "Fantasy chess",
     "art": "tempest-chess-anime",
-    "description": "Take the white pieces in Rimuruâ€™s war council. Challenge Gobta, Benimaru, or Raphael and change difficulty during the match.",
+    "description": "Take the white pieces in Rimuru’s war council. Challenge Gobta, Benimaru, or Raphael and change difficulty during the match.",
     "category": "strategy",
     "featured": true
   },
@@ -83,7 +83,7 @@
     "title": "Retread Rampage",
     "genre": "First-person shooter",
     "art": "rampage",
-    "description": "Clear the bays of rogue tire monsters with your tire iron and impact wrench in this Doom 95â€“style shooter.",
+    "description": "Clear the bays of rogue tire monsters with your tire iron and impact wrench in this Doom 95–style shooter.",
     "category": "action"
   },
   {
