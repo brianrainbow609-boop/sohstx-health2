@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dr. SohStx Security Lab</title>
+<link rel="stylesheet" href="lab.css">
+
+<script src="evidence.js" defer></script>
+<script src="lab.js" defer></script>
+</head>
+<body class="hosted-demo">
+<header><a class="hub-link" href="/apps/">← App Hub</a><strong>Dr. SohStx</strong><span>Security Lab</span></header>
+<main>
+ <div class="page-heading">
+  <div><h1>Defender protection</h1><p id="source" role="status"></p></div>
+  <div class="controls">
+   <select id="source-choice" hidden aria-label="Evidence source"><option value="demo">Synthetic demo</option></select>
+   <label>Theme <select id="theme"><option value="glass">Black Glass</option><option value="contrast">High contrast</option></select></label>
+   <button id="refresh-snapshot" type="button" hidden>Reload snapshot</button>
+  </div>
+ </div>
+ <section class="vitals" aria-label="Defender vitals">
+  <article><h2>Protection</h2><p id="protection"></p><p id="mode" class="muted"></p></article>
+  <article><h2>Last scan</h2><p id="scan"></p><p class="muted">Latest reported completion</p></article>
+  <article><h2>Signatures</h2><p id="signatures"></p><p class="muted">Last reported update</p></article>
+ </section>
+ <section class="pulse analytics" aria-labelledby="analytics-title">
+  <div class="page-heading">
+   <div><h2 id="analytics-title">Defender analytics</h2><p id="analytics-coverage" class="muted"></p></div>
+   <div class="controls"><label>Window <select id="range"><option value="7">7 days</option><option value="3">3 days</option><option value="1">Today at capture</option></select></label>
+   <button id="export-receipt" type="button" hidden>Export Mission Control receipt</button></div>
+  </div>
+  <dl id="metrics" class="metrics"></dl>
+  <ul id="trend" class="trend" aria-label="Daily event counts"></ul>
+ </section>
+ <section class="pulse" aria-labelledby="pulse-title">
+  <div class="page-heading"><div><h2 id="pulse-title">Pulse timeline</h2><p id="coverage" class="muted"></p></div>
+  <div class="controls"><label>Filter <select id="filter"><option value="all">All events</option><option value="scan">Scans</option><option value="detection">Detections</option><option value="remediation">Remediation reports</option></select></label><button id="export-history" type="button" hidden>Export redacted history</button></div></div>
+  <p id="timeline-selection" class="muted"></p>
+  <button id="clear-day" type="button" hidden>Show all days</button>
+  <ol id="timeline" aria-live="polite"></ol>
+ </section>
+</main>
+</body>
+</html>
