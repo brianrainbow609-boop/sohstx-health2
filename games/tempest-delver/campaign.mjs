@@ -7,6 +7,7 @@ import {
   canRestAtCitadel, cinderReward, hasCinderReward, hasCitadelInfirmary,
   ashReward, canEnterAshGate, canScoutMarches, canTakeMarchesRoute, hasAshReward, marchesRoutes,
   canForgeEmberEdge, emberEdge, forgeEmberEdge, hasEmberEdge, leaderAttackPower,
+  canEnterWatchtower, canRepairMarchesBridge, hasMarchesBridge, repairMarchesBridge,
   restAtCitadel, tradeForStormvaultMap,
 } from './campaign-model.mjs';
 
@@ -31,6 +32,8 @@ rest.addEventListener('click', () => updateCampaign(restAtCitadel));
 const forge = document.getElementById('campaign-forge');
 const equipment = document.getElementById('campaign-equipment');
 forge.addEventListener('click', () => updateCampaign(forgeEmberEdge));
+const bridge = document.getElementById('campaign-bridge');
+bridge.addEventListener('click', () => updateCampaign(repairMarchesBridge));
 const actions = [...encounter.querySelectorAll('button')];
 const ability = actions.find(button => button.value === 'ability');
 const partyPanel = document.getElementById('campaign-party');
@@ -149,12 +152,14 @@ function loadCampaign() {
           ? 'Dealt ' + save.encounter.damage + ' damage. Took ' + save.encounter.retaliation + '. '
           : '';
         const warning = isEnemyCharging(save.encounter, enemy)
-          ? 'The ' + enemy.name.split(' ').at(-1) + ' is charging a heavy strike. Guard to reduce damage. '
+          ? 'The ' + enemy.name.split(' ').at(-1) + ' is charging a heavy strike. ' +
+            (enemy.drainsAbility ? 'Guard to protect your ability charges. ' : 'Guard to reduce damage. ')
           : '';
+        const drained = save.encounter.drained ? 'The hex drained an ability charge. ' : '';
         const armor = enemy.armor
           ? (save.encounter.exposed ? 'The Keeper is exposed for your next attack. ' : 'Armor absorbs 3 damage. Guard the charged strike to create an opening. ')
           : '';
-        report.textContent = exchange + warning + armor + enemy.name + ' · HP ' + save.encounter.enemyHp + '/' +
+        report.textContent = exchange + drained + warning + armor + enemy.name + ' · HP ' + save.encounter.enemyHp + '/' +
           enemy.health + ' · Your HP ' + leader.hp + '/' + maxHealth(leader);
         const uses = save.encounter.abilityUses ?? startingAbilityUses;
         ability.textContent = startingClass.ability + ' (' + uses + ' left)';
@@ -173,6 +178,9 @@ function loadCampaign() {
     } else if (checkpoint === 'ash-defeated') {
       report.textContent = 'The Keeper held the Ash Gate. Return to the Citadel to recover.';
       available.push('retreat-ash');
+    } else if (checkpoint === 'watch-defeated') {
+      report.textContent = 'The Hexer held the watchtower. Return to the Citadel to recover.';
+      available.push('retreat-watch');
     } else if (checkpoint === 'marches-crossing') {
       const canTakeRavine = canTakeMarchesRoute(save, 'ravine');
       report.textContent = 'Ember Marches. The Stone Causeway is safe and has one crate. ' +
@@ -189,22 +197,26 @@ function loadCampaign() {
       } else {
         report.textContent = 'The Ember Marches route could not be loaded.';
       }
-    } else if (['stormvault-cleared', 'cinder-cleared', 'ash-cleared', 'marches-cleared'].includes(checkpoint)) {
+    } else if (['stormvault-cleared', 'cinder-cleared', 'ash-cleared', 'marches-cleared', 'watch-cleared'].includes(checkpoint)) {
       const built = hasCitadelInfirmary(save);
       const canBuild = canBuildCitadelInfirmary(save);
       const canRest = canRestAtCitadel(save);
       const result = {'stormvault-cleared': 'Stormvault cleared.', 'cinder-cleared': 'Cinder Pass cleared.',
         'ash-cleared': 'Ash Gate secured. The Citadel has its first route beyond the pass.',
-        'marches-cleared': 'Ember Marches scouted. Citadel supply crates: ' + (save.citadel?.supplies ?? 0) + '.'};
+        'marches-cleared': (hasMarchesBridge(save) ? 'Marches bridge repaired. ' : 'Ember Marches scouted. ') +
+          'Citadel supply crates: ' + (save.citadel?.supplies ?? 0) + '.',
+        'watch-cleared': 'Watchtower secured. The far-bank beacon is lit.'};
       report.textContent = result[checkpoint];
       if (canEnterAshGate(save)) available.push('enter-ash');
       if (canScoutMarches(save)) available.push('scout-marches');
+      if (canEnterWatchtower(save)) available.push('enter-watch');
       if (canEnterCinderPass(save)) available.push('enter-cinder');
       citadel.hidden = !built && !canBuild;
       build.hidden = !canBuild;
       rest.hidden = !built;
       rest.disabled = !canRest;
       forge.hidden = !canForgeEmberEdge(save);
+      bridge.hidden = !canRepairMarchesBridge(save);
       equipment.hidden = !forged || leader.equipment?.weapon !== emberEdge.id;
       equipment.textContent = emberEdge.name + ' equipped. Strike power: ' + leaderAttackPower(save) + '.';
       citadelStatus.textContent = built

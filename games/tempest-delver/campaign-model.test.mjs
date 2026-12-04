@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { awakeningAction, buildCitadelInfirmary, createLeader, forgeEmberEdge, isEnemyCharging, recruitCompanion, restAtCitadel, setPartyOrder, tradeForStormvaultMap } from './campaign-model.mjs';
+import { awakeningAction, buildCitadelInfirmary, createLeader, forgeEmberEdge, isEnemyCharging, recruitCompanion, repairMarchesBridge, restAtCitadel, setPartyOrder, tradeForStormvaultMap } from './campaign-model.mjs';
 
 function campaign(classId = 'guardian') {
   return { checkpointId: 'awakening-start', party: [createLeader(classId)] };
@@ -184,6 +184,27 @@ test('Ember Marches routes trade party health for supplies and can only pay out 
   assert.equal(recovered.citadel.supplies, 6);
   assert.equal(recovered.citadel.infirmary, 1);
   assert.deepEqual(recovered.quests['ember-marches'], {status: 'completed', route: 'ravine'});
+});
+
+test('one crate repairs the bridge, and Guard protects ability charges at the watchtower', () => {
+  const start = {...campaign(), checkpointId: 'marches-cleared', citadel: {infirmary: 1, supplies: 1},
+    party: [{id: 'leader', classId: 'guardian', level: 5, xp: 80, hp: 48}]};
+  assert.equal(awakeningAction(start, 'enter-watch'), start);
+  const repaired = repairMarchesBridge(start);
+  assert.deepEqual(repaired.citadel, {infirmary: 1, supplies: 0, marchesBridge: 1});
+  assert.equal(repairMarchesBridge(repaired), repaired);
+  let fight = awakeningAction(repaired, 'enter-watch');
+  fight = awakeningAction(awakeningAction(fight, 'strike'), 'strike');
+  const exposed = awakeningAction(fight, 'strike');
+  assert.equal(exposed.encounter.abilityUses, 1);
+  assert.equal(exposed.encounter.drained, true);
+  const guarded = awakeningAction(fight, 'guard');
+  assert.equal(guarded.encounter.abilityUses, 2);
+  const won = awakeningAction(awakeningAction(guarded, 'ability'), 'ability');
+  assert.equal(won.checkpointId, 'watch-cleared');
+  assert.equal(won.citadel.watchtowerSecured, true);
+  assert.equal(won.quests['marches-watchtower'].status, 'completed');
+  assert.equal(awakeningAction(won, 'enter-watch'), won);
 });
 
 test('defeat awards no XP and retry restores the starting encounter', () => {

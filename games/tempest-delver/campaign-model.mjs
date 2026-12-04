@@ -17,7 +17,7 @@ export const partyOrders = new Map([
 
 export function canRecruit(save, id) {
   return recruits.has(id) &&
-    ['awakening-start', 'awakening-defeated', 'awakening-cleared', 'stormvault-defeated', 'stormvault-cleared', 'cinder-cleared', 'ash-cleared', 'marches-cleared'].includes(save.checkpointId) &&
+    ['awakening-start', 'awakening-defeated', 'awakening-cleared', 'stormvault-defeated', 'stormvault-cleared', 'cinder-cleared', 'ash-cleared', 'marches-cleared', 'watch-cleared'].includes(save.checkpointId) &&
     save.party.length < 4 && !save.party.some(member => member.id === id);
 }
 
@@ -37,11 +37,13 @@ export const firstEnemy = {name: 'Stormbound Sentinel', health: 21, power: 7};
 const stormvaultEnemy = {name: 'Stormvault Warden', health: 30, power: 9};
 const cinderEnemy = {name: 'Cinder Revenant', health: 30, power: 10, repeatCharge: true};
 const ashEnemy = {name: 'Ash Gate Keeper', health: 38, power: 11, repeatCharge: true, armor: 3};
+const watchEnemy = {name: 'Watchtower Hexer', health: 32, power: 11, repeatCharge: true, drainsAbility: true};
 export const campaignEnemies = new Map([
   ['awakening', firstEnemy],
   ['stormvault', stormvaultEnemy],
   ['cinder', cinderEnemy],
   ['ash', ashEnemy],
+  ['watch', watchEnemy],
 ]);
 
 export const cinderReward = Object.freeze({
@@ -180,7 +182,7 @@ export function buildCitadelInfirmary(save) {
 }
 
 export function canRestAtCitadel(save) {
-  return ['stormvault-cleared', 'cinder-cleared', 'ash-cleared', 'marches-cleared'].includes(save.checkpointId) && hasCitadelInfirmary(save) &&
+  return ['stormvault-cleared', 'cinder-cleared', 'ash-cleared', 'marches-cleared', 'watch-cleared'].includes(save.checkpointId) && hasCitadelInfirmary(save) &&
     save.party.some(member => member.hp < maxHealth(member));
 }
 
@@ -301,9 +303,50 @@ function marchesAction(save, action) {
   return save;
 }
 
+const watchQuestId = 'marches-watchtower';
+
+export function hasMarchesBridge(save) {
+  return save.citadel?.marchesBridge === 1;
+}
+
+export function canRepairMarchesBridge(save) {
+  const supplies = save.citadel?.supplies;
+  return save.checkpointId === 'marches-cleared' && !hasMarchesBridge(save) &&
+    Number.isSafeInteger(supplies) && supplies >= 1;
+}
+
+export function repairMarchesBridge(save) {
+  if (!canRepairMarchesBridge(save)) return save;
+  return {...save, citadel: {...save.citadel, supplies: save.citadel.supplies - 1, marchesBridge: 1}};
+}
+
+export function canEnterWatchtower(save) {
+  return save.checkpointId === 'marches-cleared' && hasMarchesBridge(save) && save.party[0]?.hp > 0 &&
+    save.quests?.[watchQuestId]?.status !== 'completed';
+}
+
+function secureWatchtower(save) {
+  return {
+    ...save,
+    citadel: {...save.citadel, watchtowerSecured: true},
+    quests: {...save.quests, [watchQuestId]: {status: 'completed'}},
+  };
+}
+
 export function awakeningAction(save, action) {
+  if (action === 'enter-watch' && canEnterWatchtower(save)) {
+    return {
+      ...save,
+      checkpointId: 'watch-encounter',
+      encounter: {enemyHp: watchEnemy.health, abilityUses: startingAbilityUses, turn: 0},
+      quests: {...save.quests, [watchQuestId]: {status: 'active'}},
+    };
+  }
   if (['scout-marches', 'return-marches', 'recover-marches'].includes(action) || marchesRoutes.has(action)) {
     return marchesAction(save, action);
+  }
+  if (save.checkpointId === 'watch-defeated' && action === 'retreat-watch') {
+    return {...save, checkpointId: 'marches-cleared'};
   }
   const [leader, ...companions] = save.party;
   const startingClass = classes.get(leader.classId);
@@ -378,6 +421,7 @@ export function awakeningAction(save, action) {
       encounter: {enemyHp, damage, retaliation: 0, abilityUses},
       party,
     };
+    if (area === 'watch') return secureWatchtower(cleared);
     if (area === 'ash') return completeAshGate(cleared);
     if (area === 'cinder') return completeCinderPass(cleared);
     if (area === 'stormvault') return completeStormvault(cleared);
@@ -390,6 +434,10 @@ export function awakeningAction(save, action) {
   const hp = Math.max(0, leader.hp - retaliation);
   const encounter = {enemyHp, damage, retaliation, abilityUses, turn: turn + 1};
   if (enemy.armor && charged && guarding) encounter.exposed = true;
+  if (enemy.drainsAbility && charged && !guarding && abilityUses > 0) {
+    encounter.abilityUses -= 1;
+    encounter.drained = true;
+  }
   return {
     ...save,
     checkpointId: hp === 0 ? area + '-defeated' : checkpoint,
