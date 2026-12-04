@@ -18,9 +18,20 @@ import {
   ashlandsReward, canEnterAshlands, encounterHeat, hasAshlandsChart,
   canEnterFoundry, canForgeKilnLining, canRestAtKiln, canSalvageKiln, canVisitKilnOutpost,
   forgeKilnLining, foundryReward, guardCooling, hasFoundryWrit, hasKilnLining, kilnLining, restAtKiln, salvageKiln,
+  canTravelFrostspire, hasRidgeCrest, isEnemyEnraged, spireReward,
   canEnterWatchtower, canRepairMarchesBridge, hasMarchesBridge, repairMarchesBridge,
   restAtCitadel, tradeForStormvaultMap,
-} from './campaign-model.mjs';
+} from './campaign-model.mjs?v=30';
+
+const campaignPanel = document.getElementById('campaign');
+function openCampaignFromLink() {
+  campaignPanel.open = true;
+}
+document.querySelector('.campaign-launch').addEventListener('click', openCampaignFromLink);
+window.addEventListener('hashchange', () => {
+  if (location.hash === '#campaign') openCampaignFromLink();
+});
+if (location.hash === '#campaign') openCampaignFromLink();
 
 const key = 'sohstx.tempest-delver.campaign';
 const schemaVersion = 1;
@@ -146,6 +157,7 @@ function renderJournal(save) {
     ['Secure the Ashlands crossing', complete('ashlands-crossing')],
     ['Find the Kiln Outpost', save.quests?.['kiln-outpost']?.status === 'discovered'],
     ['Secure the foundry', complete('kiln-foundry')],
+    ['Reach the Frostspire trailhead', complete('frostspire-trailhead')],
   ];
   const next = objectives.findIndex(([, done]) => !done);
   journalList.replaceChildren();
@@ -210,7 +222,7 @@ function loadCampaign() {
 
     renderParty(save);
     renderJournal(save);
-    const chapters = {awakening: 'Awakening', frostwood: 'Frostwood', ashlands: 'Ashlands'};
+    const chapters = {awakening: 'Awakening', frostwood: 'Frostwood', ashlands: 'Ashlands', frostspire: 'Frostspire'};
     const chapter = chapters[save.chapterId] ?? 'Awakening';
     status.textContent = startingClass.name + ' · Level ' + leader.level + ' · ' + chapter;
     const checkpoint = save.checkpointId;
@@ -231,6 +243,7 @@ function loadCampaign() {
     if (hasAshlandsChart(save)) inventory.push(ashlandsReward.name);
     if (hasKilnLining(save)) inventory.push(kilnLining.name);
     if (hasFoundryWrit(save)) inventory.push(foundryReward.name);
+    if (hasRidgeCrest(save)) inventory.push(spireReward.name);
     const hasMantle = hasFrostMantle(save);
     if (hasMantle) inventory.push(frostMantle.name);
     const enemy = campaignEnemies.get(checkpoint?.split('-')[0]);
@@ -252,7 +265,8 @@ function loadCampaign() {
             (enemy.drainsAbility ? 'Guard to protect your ability charges. ' : 'Guard to reduce damage. ')
           : '';
         const drained = save.encounter.drained ? 'The hex drained an ability charge. ' : '';
-        const armor = enemy.armor
+        const enraged = isEnemyEnraged(save.encounter, enemy);
+        const armor = enemy.armor && !enraged
           ? (save.encounter.exposed ? 'The ' + enemy.name.split(' ').at(-1) + ' is exposed for your next attack. '
             : 'Armor absorbs ' + enemy.armor + ' damage. Guard the charged strike to create an opening. ')
           : '';
@@ -260,7 +274,8 @@ function loadCampaign() {
         const adapted = enemy.adaptation && save.encounter.lastAttack
           ? 'Repeating your last ' + save.encounter.lastAttack + ' deals ' + enemy.adaptation + ' less damage. ' : '';
         const heat = enemy.heat ? 'Heat: ' + encounterHeat(save.encounter) + ' of 4. Guard cools it by up to ' + guardCooling(save) + '. ' : '';
-        report.textContent = exchange + drained + warning + armor + frost + heat + adapted + enemy.name + ' · HP ' + save.encounter.enemyHp + '/' +
+        const phase = enraged ? 'The Colossus is enraged. Its armor has shattered, and its attack is up by 3. ' : '';
+        report.textContent = exchange + drained + warning + armor + frost + heat + adapted + phase + enemy.name + ' · HP ' + save.encounter.enemyHp + '/' +
           enemy.health + ' · Your HP ' + leader.hp + '/' + maxHealth(leader);
         const uses = save.encounter.abilityUses ?? startingAbilityUses;
         ability.textContent = startingClass.ability + ' (' + uses + ' left)';
@@ -326,6 +341,11 @@ function loadCampaign() {
         (hasKilnLining(save) ? ' Heatguard Lining equipped. Guard cools up to 3 heat.' : '');
       available.push('leave-kiln');
       if (canEnterFoundry(save)) available.push('enter-foundry');
+      if (canTravelFrostspire(save)) available.push('travel-spire');
+      if (hasRidgeCrest(save)) report.textContent = 'Frostspire trailhead secured. The Ridge Crest is safe at the outpost.';
+    } else if (checkpoint === 'spire-defeated') {
+      report.textContent = 'The Colossus held the trailhead. Return to the Kiln Outpost to recover.';
+      available.push('retreat-spire');
     } else if (checkpoint === 'foundry-defeated') {
       report.textContent = 'The Engine held the foundry. Return to the Kiln Outpost to recover.';
       available.push('retreat-foundry');

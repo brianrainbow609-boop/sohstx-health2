@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#101a21"><title>Tempest Delver · SohStx Games</title><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon192.png"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="/games/shared/controls.css"><script type="module" src="game.js"></script><script src="/games/shared/legacy-storage.js"></script><link rel="stylesheet" href="/sohstx-brand.css"></head>
 <body class="sohstx-game-shell"><main><header><a href="/games/">‹ Game Hub</a> <a href="/" style="display:inline-flex;align-items:center;min-height:44px;padding:0 .55rem;color:inherit;text-decoration:underline;text-underline-offset:.2em">SohStx Home</a> <a href="/superetx/" style="display:inline-block;color:#27cefa;font-size:.8rem;font-weight:700;margin-inline-start:.65rem">SuperETX</a><button id="research">Evolution tree</button></header><h1>Tempest <em>Delver</em></h1>
+<a class="campaign-launch" href="#campaign">Play the campaign</a>
 <div class="viewbar"><label>View <select id="view"><option value="classic">Classic</option><option value="3d">3D</option></select></label><small id="view-status" role="status"></small></div>
 <div class="stage"><canvas id="actors" width="360" height="232" tabindex="0" aria-label="Dungeon floor. Tap a floor tile to walk, or use the arrow keys. Walk onto a marked passage to enter."></canvas><canvas id="first-person" hidden tabindex="0" aria-label="First-person dungeon" aria-describedby="controls-help"></canvas><span id="delver-hint"></span><span id="area"></span></div>
 <div id="delver-touch" hidden><div class="touch-stick" data-stick role="img" aria-label="Walk joystick"></div></div>
@@ -12,7 +13,7 @@
 <button data-action="strike">Strike</button></div>
 <div class="crewbar"><label>Delver <select id="delver"></select></label><small id="controls-help">Tap a floor tile, use the touch joystick, or press arrow keys or WASD.</small></div>
 <div class="stats" id="stats"></div><section class="panel"><ol class="path" id="path" aria-label="Chambers" hidden></ol><h2 id="title"></h2><p id="story"></p><div id="actions"></div><p id="report" role="status"></p></section>
-<details class="campaign">
+<details id="campaign" class="campaign">
   <summary>Campaign</summary>
   <p id="campaign-status" role="status"></p>
   <form id="campaign-start" hidden>
@@ -64,6 +65,8 @@
       <button type="button" value="leave-kiln" hidden>Return to the Ranger Shelter</button>
       <button type="button" value="enter-foundry" hidden>Enter the Foundry</button>
       <button type="button" value="retreat-foundry" hidden>Return to the Kiln Outpost</button>
+      <button type="button" value="travel-spire" hidden>Present the Writ and climb to Frostspire</button>
+      <button type="button" value="retreat-spire" hidden>Return to the Kiln Outpost</button>
       <button type="button" value="strike" hidden>Strike</button>
       <button type="button" value="guard" hidden>Guard</button>
       <button type="button" value="ability" hidden></button>
@@ -109,6 +112,6 @@
     <ol id="campaign-journal-list"></ol>
   </details>
 </details>
-<script type="module" src="campaign.mjs"></script>
+<script type="module" src="campaign.mjs?v=30"></script>
 <footer>Tempest Delver · An unofficial Slime fan game</footer></main>
 <dialog id="tree"><div class="dialoghead"><h2>Evolution tree</h2><button id="close">Close</button></div><p>Spend magic gems on traits that survive reincarnation.</p><div id="traits"></div></dialog></body></html>

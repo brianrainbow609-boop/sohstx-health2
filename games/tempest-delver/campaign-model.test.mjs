@@ -409,6 +409,29 @@ test('the Kiln Outpost provides one crate, equips heat lining and saves the foun
   assert.equal(awakeningAction(won, 'enter-foundry'), won);
 });
 
+test('the Writ opens Frostspire and the Colossus exchanges armor for damage at half health', () => {
+  const start = {...campaign(), chapterId: 'ashlands', checkpointId: 'kiln-outpost',
+    inventory: [{id: 'foundry-passage-writ', itemId: 'frostspire-writ'}],
+    party: [{id: 'leader', classId: 'guardian', level: 11, xp: 200, hp: 72}]};
+  assert.equal(awakeningAction({...start, inventory: []}, 'travel-spire').chapterId, 'ashlands');
+  const entered = awakeningAction(start, 'travel-spire');
+  assert.equal(entered.chapterId, 'frostspire');
+  const armored = awakeningAction(entered, 'strike');
+  assert.equal(armored.encounter.damage, 11);
+  assert.equal(armored.encounter.retaliation, 7);
+  const enraged = awakeningAction({...entered, encounter: {...entered.encounter, enemyHp: 36}}, 'strike');
+  assert.equal(enraged.encounter.damage, 14);
+  assert.equal(enraged.encounter.retaliation, 10);
+  const defeated = awakeningAction({...entered, party: [{...entered.party[0], hp: 1}]}, 'strike');
+  assert.equal(awakeningAction(defeated, 'retreat-spire').checkpointId, 'kiln-outpost');
+  const won = ['strike', 'strike', 'guard', 'ability', 'strike', 'ability', 'strike']
+    .reduce(awakeningAction, entered);
+  assert.equal(won.checkpointId, 'kiln-outpost');
+  assert.equal(won.quests['frostspire-trailhead'].status, 'completed');
+  assert.equal(won.inventory.at(-1).itemId, 'ridge-crest');
+  assert.equal(awakeningAction(won, 'travel-spire'), won);
+});
+
 test('defeat awards no XP and retry restores the starting encounter', () => {
   let next = awakeningAction(campaign('mage'), 'enter');
   next.party[0].hp = 1;

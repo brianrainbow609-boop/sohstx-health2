@@ -23,6 +23,8 @@
 @media(prefers-reduced-motion:no-preference){#first-person[data-effect]{animation:impact .56s ease-out}}
 @keyframes impact{25%{filter:brightness(1.23)}}
 
+.campaign-launch{display:inline-flex;align-items:center;min-height:44px;padding:0 .9rem;margin:0 0 .65rem;border-radius:6px;background:#d9eddb;color:#10231a;font-weight:700;text-decoration:none}
+.campaign-launch:focus-visible{outline:2px solid #f5d383;outline-offset:3px}
 .campaign{margin-top:12px;padding:12px 14px;border:1px solid #3d5056;border-radius:6px;background:#192a32}
 .campaign summary{min-height:44px;align-content:center;cursor:pointer;font-weight:650}
 .campaign p{margin:8px 0;color:#c6d5d3}

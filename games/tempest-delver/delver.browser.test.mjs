@@ -229,6 +229,17 @@ test('the chamber tracker shows the current route in both views', async () => {
   }, context => seed(context, progressed));
 });
 
+test('the game entry link opens the campaign and its direct URL', async () => {
+  await session({viewport: {width: 390, height: 844}}, async page => {
+    await page.getByRole('link', {name: 'Play the campaign'}).click();
+    await page.getByRole('button', {name: 'Begin campaign'}).waitFor();
+    assert.equal(new URL(page.url()).hash, '#campaign');
+    await page.reload();
+    await page.getByRole('button', {name: 'Begin campaign'}).waitFor();
+    assert.equal(await page.locator('#campaign').evaluate(panel => panel.open), true);
+  });
+});
+
 test('a campaign leader survives reload alongside an existing expedition', async () => {
   const campaignKey = 'sohstx.tempest-delver.campaign';
   await session({viewport: {width: 390, height: 844}}, async page => {
@@ -582,6 +593,29 @@ test('Awakening resumes a fight after reload and awards the level once', async (
     assert.equal(foundry.citadel.supplies, crossed.citadel.supplies);
     assert.equal(foundry.inventory.at(-1).itemId, 'frostspire-writ');
     assert.equal(foundry.quests['kiln-foundry'].status, 'completed');
+    await page.getByRole('button', {name: 'Rest at the outpost'}).click();
+    await page.waitForFunction(() => JSON.parse(localStorage.getItem('sohstx.tempest-delver.campaign')).party[0].hp === 72);
+    await page.getByRole('button', {name: 'Present the Writ and climb to Frostspire'}).click();
+    await page.getByText(/Frostspire Colossus .* HP 72\/72/).waitFor();
+    for (const report of [/HP 59\/72/, /The Colossus is charging/]) {
+      await page.getByRole('button', {name: 'Strike', exact: true}).click();
+      await page.getByText(report).waitFor();
+    }
+    await page.getByRole('button', {name: 'Guard', exact: true}).click();
+    await page.getByText(/The Colossus is exposed/).waitFor();
+    await page.getByRole('button', {name: 'Shield Bash (2 left)'}).click();
+    await page.getByText(/The Colossus is enraged/).waitFor();
+    await page.reload();
+    await openCampaign();
+    await page.getByText(/The Colossus is enraged/).waitFor();
+    await page.getByRole('button', {name: 'Strike', exact: true}).click();
+    await page.getByText(/HP 11\/72/).waitFor();
+    await page.getByRole('button', {name: 'Shield Bash (1 left)'}).click();
+    await page.getByText(/Frostspire trailhead secured/).waitFor();
+    const spire = await savedCampaign(page);
+    assert.equal(spire.chapterId, 'frostspire');
+    assert.equal(spire.quests['frostspire-trailhead'].status, 'completed');
+    assert.equal(spire.inventory.at(-1).itemId, 'ridge-crest');
     assert.deepEqual(await save(page), legacy);
   }, context => seed(context));
 });

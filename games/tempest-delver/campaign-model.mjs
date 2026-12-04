@@ -70,6 +70,7 @@ const cacheEnemy = {name: 'Rime Cache Warden', health: 44, power: 12, armor: 2, 
 const northEnemy = {name: 'Glacier Sentinel', health: 52, power: 12, frost: true, repeatCharge: true, adaptation: 4};
 const ashlandsEnemy = {name: 'Ashhorn Ram', health: 58, power: 12, repeatCharge: true, heat: true};
 const foundryEnemy = {name: 'Foundry Engine', health: 64, power: 13, repeatCharge: true, heat: true, armor: 2};
+const spireEnemy = {name: 'Frostspire Colossus', health: 72, power: 13, repeatCharge: true, frost: true, armor: 3, enrage: 3};
 export const campaignEnemies = new Map([
   ['awakening', firstEnemy],
   ['stormvault', stormvaultEnemy],
@@ -82,6 +83,7 @@ export const campaignEnemies = new Map([
   ['north', northEnemy],
   ['ashlands', ashlandsEnemy],
   ['foundry', foundryEnemy],
+  ['spire', spireEnemy],
 ]);
 
 export const cinderReward = Object.freeze({
@@ -387,6 +389,30 @@ const northQuestId = 'northern-trail';
 const ashlandsQuestId = 'ashlands-crossing';
 const salvageQuestId = 'kiln-salvage';
 const foundryQuestId = 'kiln-foundry';
+const spireQuestId = 'frostspire-trailhead';
+export const spireReward = Object.freeze({id: 'frostspire-ridge-crest', itemId: 'ridge-crest', name: 'Ridge Crest'});
+
+export function hasRidgeCrest(save) {
+  return hasInventoryItem(save, spireReward);
+}
+
+export function canTravelFrostspire(save) {
+  return save.checkpointId === 'kiln-outpost' && hasFoundryWrit(save) &&
+    save.party[0]?.hp > 0 && save.quests?.[spireQuestId]?.status !== 'completed';
+}
+
+export function isEnemyEnraged(encounter, enemy) {
+  return Boolean(enemy.enrage && encounter.enemyHp <= enemy.health / 2);
+}
+
+function secureFrostspire(save) {
+  const {id, itemId} = spireReward;
+  return {
+    ...save, checkpointId: 'kiln-outpost',
+    inventory: hasRidgeCrest(save) ? save.inventory : [...save.inventory, {id, itemId}],
+    quests: {...save.quests, [spireQuestId]: {status: 'completed'}},
+  };
+}
 
 export const kilnLining = Object.freeze({id: 'kiln-heatguard-lining', itemId: 'heatguard-lining', name: 'Heatguard Lining'});
 export const foundryReward = Object.freeze({id: 'foundry-passage-writ', itemId: 'frostspire-writ', name: 'Frostspire Passage Writ'});
@@ -674,6 +700,16 @@ function secureWatchtower(save) {
 }
 
 export function awakeningAction(save, action) {
+  if (action === 'travel-spire' && canTravelFrostspire(save)) {
+    return {
+      ...save, chapterId: 'frostspire', checkpointId: 'spire-encounter',
+      encounter: {enemyHp: spireEnemy.health, abilityUses: startingAbilityUses, turn: 0},
+      quests: {...save.quests, [spireQuestId]: {status: 'active'}},
+    };
+  }
+  if (action === 'retreat-spire' && save.checkpointId === 'spire-defeated') {
+    return {...save, checkpointId: 'kiln-outpost'};
+  }
   if (action === 'visit-kiln' && canVisitKilnOutpost(save)) {
     return {...save, checkpointId: 'kiln-outpost', quests: {...save.quests, 'kiln-outpost': {status: 'discovered'}}};
   }
@@ -828,7 +864,8 @@ export function awakeningAction(save, action) {
   const focus = support.filter(member => member.order === 'focus')
     .reduce((damage, member) => damage + (classes.get(member.classId).focus ?? 2), 0);
   const protection = support.filter(member => member.order === 'defend').length * 2;
-  const armor = save.encounter.exposed === true ? 0 : (enemy.armor ?? 0);
+  const enraged = isEnemyEnraged(save.encounter, enemy);
+  const armor = save.encounter.exposed === true || enraged ? 0 : (enemy.armor ?? 0);
   const adaptation = save.encounter.lastAttack === action ? (enemy.adaptation ?? 0) : 0;
   const damage = guarding ? 0 : Math.max(1, focus + leaderAttackPower(save) +
     (usingAbility ? startingClass.bonus : 0) - armor - adaptation);
@@ -845,6 +882,7 @@ export function awakeningAction(save, action) {
       encounter: {enemyHp, damage, retaliation: 0, abilityUses},
       party,
     };
+    if (area === 'spire') return secureFrostspire(cleared);
     if (area === 'foundry') return secureFoundry(cleared);
     if (area === 'ashlands') return secureAshlandsCrossing(cleared);
     if (area === 'north') return completeNorthernTrail(cleared);
@@ -860,12 +898,13 @@ export function awakeningAction(save, action) {
 
   const heat = enemy.heat ? encounterHeat(save.encounter) : 0;
   const retainedHeat = guarding && heat > 0 ? Math.max(0, heat - guardCooling(save)) : heat;
-  const attackPower = enemy.power + (charged ? 4 : 0) + frostAttackBonus(save.encounter, enemy, save) + retainedHeat;
+  const attackPower = enemy.power + (charged ? 4 : 0) + frostAttackBonus(save.encounter, enemy, save) +
+    retainedHeat + (enraged ? enemy.enrage : 0);
   const mitigation = protection + (usingAbility ? startingClass.ward : 0) + (guarding ? 6 : 0);
   const retaliation = Math.max(0, Math.max(1, attackPower - startingClass.guard) - mitigation);
   const hp = Math.max(0, leader.hp - retaliation);
   const encounter = {enemyHp, damage, retaliation, abilityUses, turn: turn + 1};
-  if (enemy.armor && charged && guarding) encounter.exposed = true;
+  if (enemy.armor && charged && guarding && !enraged) encounter.exposed = true;
   if (enemy.adaptation && !guarding) encounter.lastAttack = action;
   if (enemy.heat) encounter.heat = guarding ? retainedHeat : Math.min(4, heat + 1);
   if (enemy.drainsAbility && charged && !guarding && abilityUses > 0) {
