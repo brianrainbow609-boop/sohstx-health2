@@ -355,6 +355,27 @@ test('the Northern Trail guardian adapts to repeated attacks and the key drops o
   assert.equal(awakeningAction(won, 'travel-north'), won);
 });
 
+test('Northpass opens Ashlands and guarding reduces heat before the counterattack', () => {
+  const start = {...campaign(), chapterId: 'frostwood', checkpointId: 'frost-shelter',
+    inventory: [{id: 'northpass-reward', itemId: 'northpass-key'}],
+    party: [{id: 'leader', classId: 'guardian', level: 9, xp: 160, hp: 64}]};
+  assert.equal(awakeningAction({...start, inventory: []}, 'travel-ashlands').chapterId, 'frostwood');
+  let fight = awakeningAction(start, 'travel-ashlands');
+  assert.equal(fight.chapterId, 'ashlands');
+  assert.equal(fight.party, start.party);
+  fight = awakeningAction(awakeningAction(fight, 'strike'), 'strike');
+  assert.equal(fight.encounter.heat, 2);
+  assert.equal(awakeningAction(fight, 'strike').encounter.retaliation, 12);
+  fight = awakeningAction(fight, 'guard');
+  assert.equal(fight.encounter.heat, 0);
+  assert.equal(fight.encounter.retaliation, 4);
+  const won = ['ability', 'strike', 'ability'].reduce(awakeningAction, fight);
+  assert.equal(won.checkpointId, 'frost-shelter');
+  assert.equal(won.quests['ashlands-crossing'].status, 'completed');
+  assert.deepEqual(won.inventory.at(-1), {id: 'ashlands-crossing-reward', itemId: 'kiln-outpost-chart'});
+  assert.equal(awakeningAction(won, 'travel-ashlands'), won);
+});
+
 test('defeat awards no XP and retry restores the starting encounter', () => {
   let next = awakeningAction(campaign('mage'), 'enter');
   next.party[0].hp = 1;

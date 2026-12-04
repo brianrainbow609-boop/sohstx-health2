@@ -68,6 +68,7 @@ const frostEnemy = {name: 'Rimebound Beast', health: 42, power: 11, repeatCharge
 const hollowEnemy = {name: 'Whitepine Stalker', health: 46, power: 12, repeatCharge: true, frost: true};
 const cacheEnemy = {name: 'Rime Cache Warden', health: 44, power: 12, armor: 2, repeatCharge: true, frost: true};
 const northEnemy = {name: 'Glacier Sentinel', health: 52, power: 12, frost: true, repeatCharge: true, adaptation: 4};
+const ashlandsEnemy = {name: 'Ashhorn Ram', health: 58, power: 12, repeatCharge: true, heat: true};
 export const campaignEnemies = new Map([
   ['awakening', firstEnemy],
   ['stormvault', stormvaultEnemy],
@@ -78,6 +79,7 @@ export const campaignEnemies = new Map([
   ['hollow', hollowEnemy],
   ['cache', cacheEnemy],
   ['north', northEnemy],
+  ['ashlands', ashlandsEnemy],
 ]);
 
 export const cinderReward = Object.freeze({
@@ -380,6 +382,33 @@ export function hasCacheLens(save) {
 
 const signalQuestId = 'frostwood-beacon';
 const northQuestId = 'northern-trail';
+const ashlandsQuestId = 'ashlands-crossing';
+export const ashlandsReward = Object.freeze({
+  id: 'ashlands-crossing-reward', itemId: 'kiln-outpost-chart', name: 'Kiln Outpost Chart',
+});
+
+export function hasAshlandsChart(save) {
+  return Array.isArray(save.inventory) && save.inventory.some(item => item?.id === ashlandsReward.id);
+}
+
+export function canEnterAshlands(save) {
+  return save.checkpointId === 'frost-shelter' && hasNorthpassKey(save) &&
+    save.party[0]?.hp > 0 && save.quests?.[ashlandsQuestId]?.status !== 'completed';
+}
+
+function secureAshlandsCrossing(save) {
+  const {id, itemId} = ashlandsReward;
+  return {
+    ...save, checkpointId: 'frost-shelter',
+    inventory: hasAshlandsChart(save) ? save.inventory : [...save.inventory, {id, itemId}],
+    quests: {...save.quests, [ashlandsQuestId]: {status: 'completed'}},
+  };
+}
+
+export function encounterHeat(encounter) {
+  const heat = encounter.heat;
+  return Number.isSafeInteger(heat) ? Math.max(0, Math.min(4, heat)) : 0;
+}
 export const northReward = Object.freeze({id: 'northpass-reward', itemId: 'northpass-key', name: 'Northpass Key'});
 
 export function hasNorthpassKey(save) {
@@ -561,6 +590,16 @@ function secureWatchtower(save) {
 }
 
 export function awakeningAction(save, action) {
+  if (action === 'travel-ashlands' && canEnterAshlands(save)) {
+    return {
+      ...save, chapterId: 'ashlands', checkpointId: 'ashlands-encounter',
+      encounter: {enemyHp: ashlandsEnemy.health, abilityUses: startingAbilityUses, turn: 0, heat: 0},
+      quests: {...save.quests, [ashlandsQuestId]: {status: 'active'}},
+    };
+  }
+  if (action === 'retreat-ashlands' && save.checkpointId === 'ashlands-defeated') {
+    return {...save, checkpointId: 'frost-shelter'};
+  }
   if (action === 'travel-north' && canTravelNorthernTrail(save)) {
     return {
       ...save, checkpointId: 'north-encounter',
@@ -708,6 +747,7 @@ export function awakeningAction(save, action) {
       encounter: {enemyHp, damage, retaliation: 0, abilityUses},
       party,
     };
+    if (area === 'ashlands') return secureAshlandsCrossing(cleared);
     if (area === 'north') return completeNorthernTrail(cleared);
     if (area === 'cache') return recoverRimeCache(cleared, 'fought');
     if (area === 'hollow') return rescueWhitepinePatrol(cleared);
@@ -719,13 +759,16 @@ export function awakeningAction(save, action) {
     return grantSentinelReward(cleared);
   }
 
-  const attackPower = enemy.power + (charged ? 4 : 0) + frostAttackBonus(save.encounter, enemy, save);
+  const heat = enemy.heat ? encounterHeat(save.encounter) : 0;
+  const retainedHeat = guarding ? Math.max(0, heat - 2) : heat;
+  const attackPower = enemy.power + (charged ? 4 : 0) + frostAttackBonus(save.encounter, enemy, save) + retainedHeat;
   const mitigation = protection + (usingAbility ? startingClass.ward : 0) + (guarding ? 6 : 0);
   const retaliation = Math.max(0, Math.max(1, attackPower - startingClass.guard) - mitigation);
   const hp = Math.max(0, leader.hp - retaliation);
   const encounter = {enemyHp, damage, retaliation, abilityUses, turn: turn + 1};
   if (enemy.armor && charged && guarding) encounter.exposed = true;
   if (enemy.adaptation && !guarding) encounter.lastAttack = action;
+  if (enemy.heat) encounter.heat = guarding ? retainedHeat : Math.min(4, heat + 1);
   if (enemy.drainsAbility && charged && !guarding && abilityUses > 0) {
     encounter.abilityUses -= 1;
     encounter.drained = true;

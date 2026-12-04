@@ -492,6 +492,7 @@ test('Awakening resumes a fight after reload and awards the level once', async (
     assert.deepEqual(await savedCampaign(page), recovered);
     await page.getByRole('button', {name: 'Survey the Frostwood signal beacon'}).click();
     const mirrorReport = page.locator('#campaign-report');
+    await page.getByText(/The Lens shows/).waitFor();
     const clues = await mirrorReport.textContent();
     const order = clues.match(/The Lens shows (\w+) before (\w+), and (\w+) after/).slice(1);
     await page.getByRole('button', {name: 'Align ' + order[0] + ' mirror'}).click();
@@ -528,6 +529,28 @@ test('Awakening resumes a fight after reload and awards the level once', async (
     const secured = await savedCampaign(page);
     assert.equal(secured.inventory.at(-1).itemId, 'northpass-key');
     assert.equal(secured.quests['northern-trail'].status, 'completed');
+    await page.getByRole('button', {name: 'Rest at the shelter'}).click();
+    await page.getByText(/Your party is at full health/).waitFor();
+    await page.getByRole('button', {name: 'Unlock the road to Ashlands'}).click();
+    await page.getByText(/Ashhorn Ram .* HP 58\/58/).waitFor();
+    assert.match(await page.locator('#campaign-status').textContent(), /Ashlands/);
+    for (const report of [/Heat: 1 of 4/, /Heat: 2 of 4/]) {
+      await page.getByRole('button', {name: 'Strike', exact: true}).click();
+      await page.getByText(report).waitFor();
+    }
+    await page.reload();
+    await openCampaign();
+    await page.getByText(/Heat: 2 of 4/).waitFor();
+    await page.getByRole('button', {name: 'Guard', exact: true}).click();
+    await page.getByText(/Heat: 0 of 4/).waitFor();
+    await page.getByRole('button', {name: 'Shield Bash (2 left)'}).click();
+    await page.getByText(/HP 13\/58/).waitFor();
+    await page.getByRole('button', {name: 'Strike', exact: true}).click();
+    await page.getByText(/Ashlands crossing secured/).waitFor();
+    const crossed = await savedCampaign(page);
+    assert.equal(crossed.chapterId, 'ashlands');
+    assert.equal(crossed.quests['ashlands-crossing'].status, 'completed');
+    assert.equal(crossed.inventory.at(-1).itemId, 'kiln-outpost-chart');
     assert.deepEqual(await save(page), legacy);
   }, context => seed(context));
 });
