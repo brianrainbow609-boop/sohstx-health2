@@ -12,5 +12,15 @@
 <button data-action="strike">Strike</button></div>
 <div class="crewbar"><label>Delver <select id="delver"></select></label><small id="controls-help">Tap a floor tile, use the touch joystick, or press arrow keys or WASD.</small></div>
 <div class="stats" id="stats"></div><section class="panel"><ol class="path" id="path" aria-label="Chambers" hidden></ol><h2 id="title"></h2><p id="story"></p><div id="actions"></div><p id="report" role="status"></p></section>
+<details class="campaign">
+  <summary>Campaign</summary>
+  <p id="campaign-status" role="status"></p>
+  <form id="campaign-start" hidden>
+    <label for="campaign-class">Starting class</label>
+    <select id="campaign-class" required></select>
+    <button type="submit">Begin campaign</button>
+  </form>
+</details>
+<script type="module" src="campaign.mjs"></script>
 <footer>Tempest Delver · An unofficial Slime fan game</footer></main>
 <dialog id="tree"><div class="dialoghead"><h2>Evolution tree</h2><button id="close">Close</button></div><p>Spend magic gems on traits that survive reincarnation.</p><div id="traits"></div></dialog></body></html>

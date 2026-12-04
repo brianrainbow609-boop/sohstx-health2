@@ -228,3 +228,35 @@ test('the chamber tracker shows the current route in both views', async () => {
     assert.deepEqual((await save(page)).run, progressed.run);
   }, context => seed(context, progressed));
 });
+
+test('a campaign leader survives reload alongside an existing expedition', async () => {
+  const campaignKey = 'sohstx.tempest-delver.campaign';
+  await session({viewport: {width: 390, height: 844}}, async page => {
+    await page.getByText('Campaign', {exact: true}).click();
+    await page.getByLabel('Starting class').selectOption('guardian');
+    await page.getByRole('button', {name: 'Begin campaign'}).click();
+    const campaign = await page.evaluate(key => JSON.parse(localStorage.getItem(key)), campaignKey);
+    assert.equal(campaign.schemaVersion, 1);
+    assert.equal(campaign.chapterId, 'awakening');
+    assert.equal(campaign.party[0].classId, 'guardian');
+    assert.equal(campaign.party[0].level, 1);
+    assert.deepEqual(await save(page), legacy);
+    await page.reload();
+    await page.getByText('Campaign', {exact: true}).click();
+    assert.match(await page.locator('#campaign-status').textContent(), /Guardian.*Level 1/);
+    assert.equal(await page.getByRole('button', {name: 'Begin campaign'}).isVisible(), false);
+  }, context => seed(context));
+});
+
+test('an unsupported campaign save stays intact', async () => {
+  const campaignKey = 'sohstx.tempest-delver.campaign';
+  const futureSave = '{"schemaVersion":2,"party":[{"id":"leader","classId":"mage","level":5}]}';
+  await session({}, async page => {
+    await page.getByText('Campaign', {exact: true}).click();
+    assert.match(await page.locator('#campaign-status').textContent(), /compatible version/);
+    assert.equal(await page.getByRole('button', {name: 'Begin campaign'}).isVisible(), false);
+    assert.equal(await page.evaluate(key => localStorage.getItem(key), campaignKey), futureSave);
+  }, context => context.addInitScript(({key, raw}) => {
+    localStorage.setItem(key, raw);
+  }, {key: campaignKey, raw: futureSave}));
+});

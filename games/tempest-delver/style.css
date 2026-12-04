@@ -22,3 +22,9 @@
 #delver-3d-touch button[data-held]{background:#547771}
 @media(prefers-reduced-motion:no-preference){#first-person[data-effect]{animation:impact .56s ease-out}}
 @keyframes impact{25%{filter:brightness(1.23)}}
+
+.campaign{margin-top:12px;padding:12px 14px;border:1px solid #3d5056;border-radius:6px;background:#192a32}
+.campaign summary{min-height:44px;align-content:center;cursor:pointer;font-weight:650}
+.campaign p{margin:8px 0;color:#c6d5d3}
+.campaign form:not([hidden]){display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.campaign select{min-height:44px;font:inherit}
