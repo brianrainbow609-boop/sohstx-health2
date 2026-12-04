@@ -551,6 +551,37 @@ test('Awakening resumes a fight after reload and awards the level once', async (
     assert.equal(crossed.chapterId, 'ashlands');
     assert.equal(crossed.quests['ashlands-crossing'].status, 'completed');
     assert.equal(crossed.inventory.at(-1).itemId, 'kiln-outpost-chart');
+    await page.getByText('Campaign journal', {exact: true}).click();
+    await page.getByText('Find the Kiln Outpost (next)', {exact: true}).waitFor();
+    await page.getByRole('button', {name: 'Follow the chart to Kiln Outpost'}).click();
+    await page.getByRole('heading', {name: 'Kiln Outpost', exact: true}).waitFor();
+    await page.getByText('Find the Kiln Outpost (complete)', {exact: true}).waitFor();
+    await page.getByRole('button', {name: 'Salvage a supply crate'}).click();
+    await page.getByRole('button', {name: 'Forge Heatguard Lining (1 crate)'}).click();
+    await page.getByText(/Heatguard Lining equipped/).waitFor();
+    await page.getByRole('button', {name: 'Rest at the outpost'}).click();
+    await page.waitForFunction(() => JSON.parse(localStorage.getItem('sohstx.tempest-delver.campaign')).party[0].hp === 68);
+    await page.getByRole('button', {name: 'Enter the Foundry'}).click();
+    await page.getByText(/Foundry Engine .* HP 64\/64/).waitFor();
+    for (const report of [/HP 51\/64/, /The Engine is charging/]) {
+      await page.getByRole('button', {name: 'Strike', exact: true}).click();
+      await page.getByText(report).waitFor();
+    }
+    await page.reload();
+    await openCampaign();
+    await page.getByText(/Guard cools it by up to 3/).waitFor();
+    await page.getByRole('button', {name: 'Guard', exact: true}).click();
+    await page.getByText(/The Engine is exposed/).waitFor();
+    await page.getByRole('button', {name: 'Shield Bash (2 left)'}).click();
+    await page.getByText(/HP 20\/64/).waitFor();
+    await page.getByRole('button', {name: 'Strike', exact: true}).click();
+    await page.getByText(/HP 7\/64/).waitFor();
+    await page.getByRole('button', {name: 'Shield Bash (1 left)'}).click();
+    await page.getByText(/Foundry secured/).waitFor();
+    const foundry = await savedCampaign(page);
+    assert.equal(foundry.citadel.supplies, crossed.citadel.supplies);
+    assert.equal(foundry.inventory.at(-1).itemId, 'frostspire-writ');
+    assert.equal(foundry.quests['kiln-foundry'].status, 'completed');
     assert.deepEqual(await save(page), legacy);
   }, context => seed(context));
 });

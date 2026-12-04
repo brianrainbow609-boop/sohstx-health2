@@ -69,6 +69,7 @@ const hollowEnemy = {name: 'Whitepine Stalker', health: 46, power: 12, repeatCha
 const cacheEnemy = {name: 'Rime Cache Warden', health: 44, power: 12, armor: 2, repeatCharge: true, frost: true};
 const northEnemy = {name: 'Glacier Sentinel', health: 52, power: 12, frost: true, repeatCharge: true, adaptation: 4};
 const ashlandsEnemy = {name: 'Ashhorn Ram', health: 58, power: 12, repeatCharge: true, heat: true};
+const foundryEnemy = {name: 'Foundry Engine', health: 64, power: 13, repeatCharge: true, heat: true, armor: 2};
 export const campaignEnemies = new Map([
   ['awakening', firstEnemy],
   ['stormvault', stormvaultEnemy],
@@ -80,6 +81,7 @@ export const campaignEnemies = new Map([
   ['cache', cacheEnemy],
   ['north', northEnemy],
   ['ashlands', ashlandsEnemy],
+  ['foundry', foundryEnemy],
 ]);
 
 export const cinderReward = Object.freeze({
@@ -383,6 +385,88 @@ export function hasCacheLens(save) {
 const signalQuestId = 'frostwood-beacon';
 const northQuestId = 'northern-trail';
 const ashlandsQuestId = 'ashlands-crossing';
+const salvageQuestId = 'kiln-salvage';
+const foundryQuestId = 'kiln-foundry';
+
+export const kilnLining = Object.freeze({id: 'kiln-heatguard-lining', itemId: 'heatguard-lining', name: 'Heatguard Lining'});
+export const foundryReward = Object.freeze({id: 'foundry-passage-writ', itemId: 'frostspire-writ', name: 'Frostspire Passage Writ'});
+
+function hasInventoryItem(save, item) {
+  return Array.isArray(save.inventory) &&
+    save.inventory.some(found => found?.id === item.id && found.itemId === item.itemId);
+}
+
+export function hasKilnLining(save) {
+  return hasInventoryItem(save, kilnLining);
+}
+
+export function hasFoundryWrit(save) {
+  return hasInventoryItem(save, foundryReward);
+}
+
+export function canVisitKilnOutpost(save) {
+  return save.checkpointId === 'frost-shelter' && hasAshlandsChart(save);
+}
+
+export function canRestAtKiln(save) {
+  return save.checkpointId === 'kiln-outpost' && save.party.some(member => member.hp < maxHealth(member));
+}
+
+export function restAtKiln(save) {
+  return canRestAtKiln(save) ? restorePartyHealth(save) : save;
+}
+
+export function canSalvageKiln(save) {
+  const supplies = save.citadel?.supplies ?? 0;
+  return save.checkpointId === 'kiln-outpost' && !save.quests?.[salvageQuestId] &&
+    Number.isSafeInteger(supplies) && supplies >= 0 && Number.isSafeInteger(supplies + 1);
+}
+
+export function salvageKiln(save) {
+  if (!canSalvageKiln(save)) return save;
+  return {
+    ...save, citadel: {...save.citadel, supplies: (save.citadel?.supplies ?? 0) + 1},
+    quests: {...save.quests, [salvageQuestId]: {status: 'completed'}},
+  };
+}
+
+export function canForgeKilnLining(save) {
+  const supplies = save.citadel?.supplies;
+  const equipment = save.party[0]?.equipment;
+  return save.checkpointId === 'kiln-outpost' && Array.isArray(save.inventory) && !hasKilnLining(save) &&
+    Number.isSafeInteger(supplies) && supplies > 0 && !equipment?.lining &&
+    (equipment == null || (typeof equipment === 'object' && !Array.isArray(equipment)));
+}
+
+export function forgeKilnLining(save) {
+  if (!canForgeKilnLining(save)) return save;
+  const [leader, ...companions] = save.party;
+  const {id, itemId} = kilnLining;
+  return {
+    ...save,
+    citadel: {...save.citadel, supplies: save.citadel.supplies - 1},
+    inventory: [...save.inventory, {id, itemId}],
+    party: [{...leader, equipment: {...leader.equipment, lining: id}}, ...companions],
+  };
+}
+
+export function guardCooling(save) {
+  return save.party[0]?.equipment?.lining === kilnLining.id && hasKilnLining(save) ? 3 : 2;
+}
+
+export function canEnterFoundry(save) {
+  return save.checkpointId === 'kiln-outpost' && save.party[0]?.hp > 0 && Array.isArray(save.inventory) &&
+    save.quests?.[foundryQuestId]?.status !== 'completed';
+}
+
+function secureFoundry(save) {
+  const {id, itemId} = foundryReward;
+  return {
+    ...save, checkpointId: 'kiln-outpost',
+    inventory: hasFoundryWrit(save) ? save.inventory : [...save.inventory, {id, itemId}],
+    quests: {...save.quests, [foundryQuestId]: {status: 'completed'}},
+  };
+}
 export const ashlandsReward = Object.freeze({
   id: 'ashlands-crossing-reward', itemId: 'kiln-outpost-chart', name: 'Kiln Outpost Chart',
 });
@@ -590,6 +674,20 @@ function secureWatchtower(save) {
 }
 
 export function awakeningAction(save, action) {
+  if (action === 'visit-kiln' && canVisitKilnOutpost(save)) {
+    return {...save, checkpointId: 'kiln-outpost', quests: {...save.quests, 'kiln-outpost': {status: 'discovered'}}};
+  }
+  if (action === 'leave-kiln' && save.checkpointId === 'kiln-outpost') return {...save, checkpointId: 'frost-shelter'};
+  if (action === 'enter-foundry' && canEnterFoundry(save)) {
+    return {
+      ...save, checkpointId: 'foundry-encounter',
+      encounter: {enemyHp: foundryEnemy.health, abilityUses: startingAbilityUses, turn: 0, heat: 0},
+      quests: {...save.quests, [foundryQuestId]: {status: 'active'}},
+    };
+  }
+  if (action === 'retreat-foundry' && save.checkpointId === 'foundry-defeated') {
+    return {...save, checkpointId: 'kiln-outpost'};
+  }
   if (action === 'travel-ashlands' && canEnterAshlands(save)) {
     return {
       ...save, chapterId: 'ashlands', checkpointId: 'ashlands-encounter',
@@ -747,6 +845,7 @@ export function awakeningAction(save, action) {
       encounter: {enemyHp, damage, retaliation: 0, abilityUses},
       party,
     };
+    if (area === 'foundry') return secureFoundry(cleared);
     if (area === 'ashlands') return secureAshlandsCrossing(cleared);
     if (area === 'north') return completeNorthernTrail(cleared);
     if (area === 'cache') return recoverRimeCache(cleared, 'fought');
@@ -760,7 +859,7 @@ export function awakeningAction(save, action) {
   }
 
   const heat = enemy.heat ? encounterHeat(save.encounter) : 0;
-  const retainedHeat = guarding ? Math.max(0, heat - 2) : heat;
+  const retainedHeat = guarding && heat > 0 ? Math.max(0, heat - guardCooling(save)) : heat;
   const attackPower = enemy.power + (charged ? 4 : 0) + frostAttackBonus(save.encounter, enemy, save) + retainedHeat;
   const mitigation = protection + (usingAbility ? startingClass.ward : 0) + (guarding ? 6 : 0);
   const retaliation = Math.max(0, Math.max(1, attackPower - startingClass.guard) - mitigation);

@@ -376,6 +376,39 @@ test('Northpass opens Ashlands and guarding reduces heat before the counterattac
   assert.equal(awakeningAction(won, 'travel-ashlands'), won);
 });
 
+test('the Kiln Outpost provides one crate, equips heat lining and saves the foundry writ', async () => {
+  const {forgeKilnLining, guardCooling, restAtKiln, salvageKiln} = await import('./campaign-model.mjs');
+  const start = {...campaign(), checkpointId: 'frost-shelter', inventory: [
+    {id: 'ashlands-crossing-reward', itemId: 'kiln-outpost-chart'},
+  ], citadel: {supplies: 0}, party: [{id: 'leader', classId: 'guardian', level: 10, xp: 180, hp: 12}]};
+  const outpost = awakeningAction(start, 'visit-kiln');
+  assert.equal(outpost.quests['kiln-outpost'].status, 'discovered');
+  assert.equal(forgeKilnLining(outpost), outpost);
+  const salvaged = salvageKiln(outpost);
+  assert.equal(salvaged.citadel.supplies, 1);
+  assert.equal(salvageKiln(salvaged), salvaged);
+  const forged = forgeKilnLining(salvaged);
+  assert.equal(forged.citadel.supplies, 0);
+  assert.equal(guardCooling(forged), 3);
+  assert.equal(forgeKilnLining(forged), forged);
+  const rested = restAtKiln(forged);
+  assert.equal(rested.party[0].hp, 68);
+  const fight = awakeningAction(rested, 'enter-foundry');
+  const heated = {...fight, encounter: {...fight.encounter, turn: 3, heat: 3}};
+  const unlined = awakeningAction({...heated, party: outpost.party}, 'guard');
+  assert.equal(unlined.encounter.heat, 1);
+  assert.equal(awakeningAction(heated, 'guard').encounter.heat, 0);
+  const down = awakeningAction({...heated, party: [{...rested.party[0], hp: 1}]}, 'strike');
+  assert.equal(down.checkpointId, 'foundry-defeated');
+  assert.equal(awakeningAction(down, 'retreat-foundry').checkpointId, 'kiln-outpost');
+  const won = ['strike', 'strike', 'guard', 'ability', 'strike', 'ability', 'strike']
+    .reduce(awakeningAction, fight);
+  assert.equal(won.checkpointId, 'kiln-outpost');
+  assert.equal(won.quests['kiln-foundry'].status, 'completed');
+  assert.equal(won.inventory.at(-1).itemId, 'frostspire-writ');
+  assert.equal(awakeningAction(won, 'enter-foundry'), won);
+});
+
 test('defeat awards no XP and retry restores the starting encounter', () => {
   let next = awakeningAction(campaign('mage'), 'enter');
   next.party[0].hp = 1;

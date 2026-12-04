@@ -16,6 +16,8 @@ import {
   canVisitFrostSignal, frostSignalOrder, frostSignalProgress, hasLitFrostSignal, signalMirrors,
   canTravelNorthernTrail, hasNorthpassKey, northReward,
   ashlandsReward, canEnterAshlands, encounterHeat, hasAshlandsChart,
+  canEnterFoundry, canForgeKilnLining, canRestAtKiln, canSalvageKiln, canVisitKilnOutpost,
+  forgeKilnLining, foundryReward, guardCooling, hasFoundryWrit, hasKilnLining, kilnLining, restAtKiln, salvageKiln,
   canEnterWatchtower, canRepairMarchesBridge, hasMarchesBridge, repairMarchesBridge,
   restAtCitadel, tradeForStormvaultMap,
 } from './campaign-model.mjs';
@@ -49,6 +51,16 @@ const shelterRest = document.getElementById('campaign-frost-rest');
 const outfit = document.getElementById('campaign-frost-outfit');
 shelterRest.addEventListener('click', () => updateCampaign(restAtFrostShelter));
 outfit.addEventListener('click', () => updateCampaign(equipFrostMantle));
+const kiln = document.getElementById('campaign-kiln');
+const kilnStatus = document.getElementById('campaign-kiln-status');
+const kilnRest = document.getElementById('campaign-kiln-rest');
+const kilnSalvage = document.getElementById('campaign-kiln-salvage');
+const kilnForge = document.getElementById('campaign-kiln-forge');
+const journal = document.getElementById('campaign-journal');
+const journalList = document.getElementById('campaign-journal-list');
+kilnRest.addEventListener('click', () => updateCampaign(restAtKiln));
+kilnSalvage.addEventListener('click', () => updateCampaign(salvageKiln));
+kilnForge.addEventListener('click', () => updateCampaign(forgeKilnLining));
 const actions = [...encounter.querySelectorAll('button')];
 const ability = actions.find(button => button.value === 'ability');
 const partyPanel = document.getElementById('campaign-party');
@@ -112,6 +124,41 @@ for (const [id, {name, health, power, guard, recruitOnly}] of classes) {
   classPicker.add(new Option(name + ' · HP ' + health + ' · Power ' + power + ' · Guard ' + guard, id));
 }
 
+function renderJournal(save) {
+  const complete = id => save.quests?.[id]?.status === 'completed';
+  const objectives = [
+    ['Defeat the Stormbound Sentinel', save.party[0].xp >= 20 || ['awakening-cleared', 'stormvault-encounter', 'stormvault-defeated', 'stormvault-cleared'].includes(save.checkpointId)],
+    ['Trade for the Stormvault Map', hasStormvaultMap(save)],
+    ['Clear Stormvault', complete('awakening-stormvault')],
+    ['Build the Citadel infirmary', hasCitadelInfirmary(save)],
+    ['Scout Cinder Pass', complete('cinder-pass')],
+    ['Forge Ember Edge', hasEmberEdge(save)],
+    ['Secure Ash Gate', complete('ash-gate')],
+    ['Scout the Ember Marches', complete('ember-marches')],
+    ['Repair the Marches bridge', hasMarchesBridge(save)],
+    ['Light the watchtower beacon', complete('marches-watchtower')],
+    ['Chart the Frostwood trail', complete('frostwood-trail')],
+    ['Find the Ranger Shelter', save.quests?.['frostwood-shelter']?.status === 'discovered'],
+    ['Rescue the Whitepine patrol', hasRescuedWhitepinePatrol(save)],
+    ['Recover the Rimeglass Lens', hasCacheLens(save)],
+    ['Light the Frostwood signal beacon', hasLitFrostSignal(save)],
+    ['Secure the Northern Trail', complete('northern-trail')],
+    ['Secure the Ashlands crossing', complete('ashlands-crossing')],
+    ['Find the Kiln Outpost', save.quests?.['kiln-outpost']?.status === 'discovered'],
+    ['Secure the foundry', complete('kiln-foundry')],
+  ];
+  const next = objectives.findIndex(([, done]) => !done);
+  journalList.replaceChildren();
+  for (const [index, [title, done]] of objectives.entries()) {
+    if (!done && index !== next) continue;
+    const row = document.createElement('li');
+    row.textContent = title + (done ? ' (complete)' : ' (next)');
+    if (!done) row.setAttribute('aria-current', 'step');
+    journalList.append(row);
+  }
+  journal.hidden = false;
+}
+
 function loadCampaign() {
   form.hidden = true;
   encounter.hidden = true;
@@ -119,6 +166,8 @@ function loadCampaign() {
   vendor.hidden = true;
   citadel.hidden = true;
   shelter.hidden = true;
+  kiln.hidden = true;
+  journal.hidden = true;
   try {
     rawSave = localStorage.getItem(key);
     if (rawSave === null) {
@@ -160,6 +209,7 @@ function loadCampaign() {
     }
 
     renderParty(save);
+    renderJournal(save);
     const chapters = {awakening: 'Awakening', frostwood: 'Frostwood', ashlands: 'Ashlands'};
     const chapter = chapters[save.chapterId] ?? 'Awakening';
     status.textContent = startingClass.name + ' · Level ' + leader.level + ' · ' + chapter;
@@ -179,6 +229,8 @@ function loadCampaign() {
     if (hasCacheLens(save)) inventory.push(cacheLens.name);
     if (hasNorthpassKey(save)) inventory.push(northReward.name);
     if (hasAshlandsChart(save)) inventory.push(ashlandsReward.name);
+    if (hasKilnLining(save)) inventory.push(kilnLining.name);
+    if (hasFoundryWrit(save)) inventory.push(foundryReward.name);
     const hasMantle = hasFrostMantle(save);
     if (hasMantle) inventory.push(frostMantle.name);
     const enemy = campaignEnemies.get(checkpoint?.split('-')[0]);
@@ -207,7 +259,7 @@ function loadCampaign() {
         const frost = enemy.frost ? 'Deepening cold: beast attack +' + frostAttackBonus(save.encounter, enemy, save) + '. ' : '';
         const adapted = enemy.adaptation && save.encounter.lastAttack
           ? 'Repeating your last ' + save.encounter.lastAttack + ' deals ' + enemy.adaptation + ' less damage. ' : '';
-        const heat = enemy.heat ? 'Heat: ' + encounterHeat(save.encounter) + ' of 4. Guard cools it by up to 2. ' : '';
+        const heat = enemy.heat ? 'Heat: ' + encounterHeat(save.encounter) + ' of 4. Guard cools it by up to ' + guardCooling(save) + '. ' : '';
         report.textContent = exchange + drained + warning + armor + frost + heat + adapted + enemy.name + ' · HP ' + save.encounter.enemyHp + '/' +
           enemy.health + ' · Your HP ' + leader.hp + '/' + maxHealth(leader);
         const uses = save.encounter.abilityUses ?? startingAbilityUses;
@@ -255,12 +307,28 @@ function loadCampaign() {
       if (hasNorthpassKey(save)) report.textContent = 'Northern Trail secured. The Northpass Key is back at the shelter.';
       if (canEnterAshlands(save)) available.push('travel-ashlands');
       if (hasAshlandsChart(save)) report.textContent = 'Ashlands crossing secured. The Kiln Outpost Chart is back at the shelter.';
+      if (canVisitKilnOutpost(save)) available.push('visit-kiln');
       shelter.hidden = false;
       shelterRest.disabled = !canRest;
       outfit.hidden = !canEquipFrostMantle(save);
       shelterStatus.textContent = (canRest ? 'Rest to restore party health.' : 'Your party is at full health.') +
         (hasMantle ? ' Frostwoven Mantle reduces the cold attack bonus by up to 2.' : '');
       available.push('leave-frost-shelter');
+    } else if (checkpoint === 'kiln-outpost') {
+      report.textContent = hasFoundryWrit(save)
+        ? 'Foundry secured. The Frostspire Passage Writ is safe at the outpost.'
+        : 'The chart led you to the Kiln Outpost. The old foundry still runs beyond the yard.';
+      kiln.hidden = false;
+      kilnRest.disabled = !canRestAtKiln(save);
+      kilnSalvage.hidden = !canSalvageKiln(save);
+      kilnForge.hidden = !canForgeKilnLining(save);
+      kilnStatus.textContent = 'Supply crates: ' + (save.citadel?.supplies ?? 0) + '.' +
+        (hasKilnLining(save) ? ' Heatguard Lining equipped. Guard cools up to 3 heat.' : '');
+      available.push('leave-kiln');
+      if (canEnterFoundry(save)) available.push('enter-foundry');
+    } else if (checkpoint === 'foundry-defeated') {
+      report.textContent = 'The Engine held the foundry. Return to the Kiln Outpost to recover.';
+      available.push('retreat-foundry');
     } else if (checkpoint === 'ashlands-defeated') {
       report.textContent = 'The Ram held the crossing. Return to the Ranger Shelter to recover.';
       available.push('retreat-ashlands');

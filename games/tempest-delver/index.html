@@ -60,6 +60,10 @@
       <button type="button" value="retreat-north" hidden>Return to the Ranger Shelter</button>
       <button type="button" value="travel-ashlands" hidden>Unlock the road to Ashlands</button>
       <button type="button" value="retreat-ashlands" hidden>Return to the Ranger Shelter</button>
+      <button type="button" value="visit-kiln" hidden>Follow the chart to Kiln Outpost</button>
+      <button type="button" value="leave-kiln" hidden>Return to the Ranger Shelter</button>
+      <button type="button" value="enter-foundry" hidden>Enter the Foundry</button>
+      <button type="button" value="retreat-foundry" hidden>Return to the Kiln Outpost</button>
       <button type="button" value="strike" hidden>Strike</button>
       <button type="button" value="guard" hidden>Guard</button>
       <button type="button" value="ability" hidden></button>
@@ -91,6 +95,19 @@
       <button id="campaign-frost-outfit" type="button" hidden>Equip Frostwoven Mantle</button>
     </div>
   </section>
+  <section id="campaign-kiln" aria-labelledby="campaign-kiln-title" hidden>
+    <h3 id="campaign-kiln-title">Kiln Outpost</h3>
+    <p id="campaign-kiln-status" role="status"></p>
+    <div class="campaign-actions">
+      <button id="campaign-kiln-rest" type="button">Rest at the outpost</button>
+      <button id="campaign-kiln-salvage" type="button" hidden>Salvage a supply crate</button>
+      <button id="campaign-kiln-forge" type="button" hidden>Forge Heatguard Lining (1 crate)</button>
+    </div>
+  </section>
+  <details id="campaign-journal" hidden>
+    <summary>Campaign journal</summary>
+    <ol id="campaign-journal-list"></ol>
+  </details>
 </details>
 <script type="module" src="campaign.mjs"></script>
 <footer>Tempest Delver · An unofficial Slime fan game</footer></main>
