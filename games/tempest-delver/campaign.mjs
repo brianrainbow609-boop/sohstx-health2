@@ -21,7 +21,7 @@ import {
   canTravelFrostspire, hasRidgeCrest, isEnemyEnraged, spireReward,
   canEnterWatchtower, canRepairMarchesBridge, hasMarchesBridge, repairMarchesBridge,
   restAtCitadel, tradeForStormvaultMap,
-} from './campaign-model.mjs?v=30';
+} from './campaign-model.mjs?v=31';
 
 const campaignPanel = document.getElementById('campaign');
 function openCampaignFromLink() {
@@ -76,6 +76,8 @@ const actions = [...encounter.querySelectorAll('button')];
 const ability = actions.find(button => button.value === 'ability');
 const partyPanel = document.getElementById('campaign-party');
 const partySize = document.getElementById('campaign-party-size');
+const leaderStats = document.getElementById('campaign-leader-stats');
+const leaderGear = document.getElementById('campaign-leader-gear');
 const roster = document.getElementById('campaign-roster');
 const recruitControls = new Map();
 let rawSave;
@@ -107,6 +109,16 @@ for (const [id, {name, classId}] of recruits) {
 }
 
 function renderParty(save) {
+  const [leader] = save.party;
+  leaderStats.textContent = 'Leader HP ' + leader.hp + '/' + maxHealth(leader) +
+    ' | Strike power ' + leaderAttackPower(save);
+  const equipment = leader.equipment;
+  const equipped = [];
+  if (equipment?.weapon === emberEdge.id && hasEmberEdge(save)) equipped.push(emberEdge.name);
+  if (equipment?.mantle === frostMantle.id && hasFrostMantle(save)) equipped.push(frostMantle.name);
+  if (equipment?.lining === kilnLining.id && hasKilnLining(save)) equipped.push(kilnLining.name);
+  leaderGear.hidden = equipped.length === 0;
+  leaderGear.textContent = 'Equipped: ' + equipped.join(', ');
   partySize.textContent = save.party.length + ' of 4 party members, including your leader';
   const canManage = canManageReserves(save);
   for (const [id, {row, title, recruit, orderLabel, order, reserve, activate}] of recruitControls) {
@@ -123,7 +135,8 @@ function renderParty(save) {
     activate.disabled = save.party.length >= 4;
     if (rosterMember) {
       const {name, classId} = recruits.get(id);
-      title.textContent = name + ' · ' + classes.get(classId).name + ' · Level ' + rosterMember.level + (waiting ? ' (reserve)' : '');
+      title.textContent = name + ' · ' + classes.get(classId).name + ' · Level ' + rosterMember.level + (waiting ? ' (reserve)' : '') +
+        ' | HP ' + rosterMember.hp + '/' + maxHealth(rosterMember);
       if (member) order.value = member.order;
     }
   }

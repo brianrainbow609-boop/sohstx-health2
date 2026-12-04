@@ -593,6 +593,12 @@ test('Awakening resumes a fight after reload and awards the level once', async (
     assert.equal(foundry.citadel.supplies, crossed.citadel.supplies);
     assert.equal(foundry.inventory.at(-1).itemId, 'frostspire-writ');
     assert.equal(foundry.quests['kiln-foundry'].status, 'completed');
+    await page.getByText(/Equipped: Ember Edge, Frostwoven Mantle, Heatguard Lining/).waitFor();
+    await page.getByRole('button', {name: 'Reserve Sable'}).click();
+    await page.getByText(/Sable.*reserve.*HP/).waitFor();
+    await page.getByRole('button', {name: 'Activate Sable'}).click();
+    await page.getByLabel('Sable order').waitFor();
+    assert.equal(await page.getByLabel('Sable order').inputValue(), 'defend');
     await page.getByRole('button', {name: 'Rest at the outpost'}).click();
     await page.waitForFunction(() => JSON.parse(localStorage.getItem('sohstx.tempest-delver.campaign')).party[0].hp === 72);
     await page.getByRole('button', {name: 'Present the Writ and climb to Frostspire'}).click();

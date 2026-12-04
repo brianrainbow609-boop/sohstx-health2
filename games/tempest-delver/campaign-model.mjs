@@ -18,8 +18,8 @@ export const partyOrders = new Map([
 ]);
 
 export function canRecruit(save, id) {
-  return recruits.has(id) && (id !== 'sable' || canManageReserves(save)) &&
-    ['awakening-start', 'awakening-defeated', 'awakening-cleared', 'stormvault-defeated', 'stormvault-cleared', 'cinder-cleared', 'ash-cleared', 'marches-cleared', 'watch-cleared', 'frost-cleared', 'frost-shelter'].includes(save.checkpointId) &&
+  return recruits.has(id) && (id !== 'sable' || (save.checkpointId === 'frost-shelter' && canManageReserves(save))) &&
+    ['awakening-start', 'awakening-defeated', 'awakening-cleared', 'stormvault-defeated', 'stormvault-cleared', 'cinder-cleared', 'ash-cleared', 'marches-cleared', 'watch-cleared', 'frost-cleared', 'frost-shelter', 'kiln-outpost'].includes(save.checkpointId) &&
     save.party.length < 4 && ![...save.party, ...(save.reserves ?? [])].some(member => member.id === id);
 }
 
@@ -30,7 +30,7 @@ export function recruitCompanion(save, id) {
 }
 
 export function canManageReserves(save) {
-  return save.checkpointId === 'frost-shelter' && hasRescuedWhitepinePatrol(save);
+  return ['frost-shelter', 'kiln-outpost'].includes(save.checkpointId) && hasRescuedWhitepinePatrol(save);
 }
 
 export function moveCompanionToReserve(save, id) {

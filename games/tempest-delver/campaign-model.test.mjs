@@ -286,6 +286,8 @@ test('rescuing Sable unlocks shelter reserves without losing companion progress'
   const restored = activateReserve(moveCompanionToReserve(recruited, 'sable'), 'oren');
   assert.equal(restored.party.at(-1), progress);
   assert.equal(restored.reserves[0].id, 'sable');
+  const kiln = {...restored, checkpointId: 'kiln-outpost'};
+  assert.equal(activateReserve(moveCompanionToReserve(kiln, 'oren'), 'sable').party.at(-1).id, 'sable');
 
   const strike = party => awakeningAction({...shelter, party, checkpointId: 'hollow-encounter',
     encounter: {enemyHp: 46, turn: 0, abilityUses: 2}}, 'strike').encounter.damage;
