@@ -213,3 +213,18 @@ test('context loss switches to Classic with the same active fight and allows ret
     assert.deepEqual(await save(page),before);
   },seed);
 });
+
+test('the chamber tracker shows the current route in both views', async () => {
+  const progressed = structuredClone(legacy);
+  progressed.run.step = 2;
+  await session({viewport: {width: 390, height: 844}}, async page => {
+    await view(page, '3d');
+    const route = page.getByRole('list', {name: 'Chambers'});
+    assert.equal(await route.getByRole('listitem').count(), 5);
+    assert.equal(await route.locator('[aria-current="step"]').textContent(), '3');
+    await page.locator('#view').selectOption('classic');
+    await view(page, 'classic');
+    assert.equal(await route.locator('[aria-current="step"]').textContent(), '3');
+    assert.deepEqual((await save(page)).run, progressed.run);
+  }, context => seed(context, progressed));
+});

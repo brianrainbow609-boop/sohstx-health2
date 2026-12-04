@@ -72,8 +72,16 @@ function render(){
  }
  a.replaceChildren();
  $('area').textContent=lands[z];$('stats').textContent=(r?'HP '+r.hp+'/'+r.max+'   ·   Magicules '+r.mp+'/9   ·   ':'')+'◆ '+state.gems+' gems'+(r?'   ·   Draughts '+r.potions:'');
- $('path').replaceChildren();
- if(r)for(let i=0;i<5;i++){const el=document.createElement('i');if(i<=r.step)el.className='done';$('path').append(el);}
+ const path=$('path');
+ path.hidden=!r;
+ const chambers=Array.isArray(r?.map)?r.map:[];
+ path.replaceChildren(...Array.from(chambers, (_, index) => {
+  const chamber=document.createElement('li');
+  chamber.textContent=String(index+1);
+  if(index<r.step) chamber.className='done';
+  if(index===r.step) chamber.setAttribute('aria-current','step');
+  return chamber;
+ }));
  function copy(title,story){$('title').textContent=title;$('story').textContent=story;}
  const act=(label,fn,off)=>button(a,label,fn,off);
  if(mode==='home'){copy('The labyrinth awaits','Guide Rimuru through Jura’s caverns and two castle strongholds. Choose your rooms, absorb monsters and carry gems into your next life.');act('Enter the labyrinth',start);}
