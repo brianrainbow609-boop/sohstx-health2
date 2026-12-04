@@ -1,4 +1,4 @@
-import { drownedReward, leaveDrownedArchive, visitDrownedArchive } from './campaign-archive.mjs?v=34';
+import { drownedReward, leaveDrownedArchive, visitDrownedArchive } from './campaign-archive.mjs?v=35';
 export { drownedReward };
 
 export const classes = new Map([

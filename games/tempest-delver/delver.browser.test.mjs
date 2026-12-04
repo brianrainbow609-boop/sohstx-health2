@@ -696,6 +696,16 @@ test('Awakening resumes a fight after reload and awards the level once', async (
     await page.getByRole('button', {name: 'Use the compass to enter the archive'}).click();
     await page.getByText(/You are in the Archive vault/).waitFor();
     assert.deepEqual(await savedCampaign(page), archive);
+    assert.equal(await page.getByRole('heading', {name: 'Codex waypoints'}).isVisible(), false);
+    await page.getByRole('button', {name: 'Leave the archive for the quay'}).click();
+    await page.getByRole('button', {name: 'Travel to Ranger Shelter', exact: true}).click();
+    await page.getByRole('heading', {name: 'Ranger Shelter', exact: true}).waitFor();
+    await page.reload();
+    await openCampaign();
+    await page.getByRole('heading', {name: 'Ranger Shelter', exact: true}).waitFor();
+    await page.getByRole('button', {name: 'Travel to Sunken Quay', exact: true}).click();
+    await page.getByRole('heading', {name: 'Sunken Quay', exact: true}).waitFor();
+    assert.deepEqual(await savedCampaign(page), {...archive, checkpointId: 'sunken-quay'});
     assert.deepEqual(await save(page), legacy);
   }, context => seed(context));
 });

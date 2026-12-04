@@ -24,9 +24,12 @@ import {
   hasFloodmarkCompass, hasOpenedTidegate, restAtSunkenQuay, sunkenTide,
   canEnterWatchtower, canRepairMarchesBridge, hasMarchesBridge, repairMarchesBridge,
   restAtCitadel, tradeForStormvaultMap,
-} from './campaign-model.mjs?v=34';
-import { campaignRosterProblem, campaignSchemaVersion, maxCampaignBackupBytes, parseCampaignBackup } from './campaign-backup.mjs?v=34';
-import { archiveCodex, archiveCompleted, archivePosition, archiveTiles, archiveWidth, canMoveInArchive, canVisitDrownedArchive, moveInArchive } from './campaign-archive.mjs?v=34';
+} from './campaign-model.mjs?v=35';
+import { campaignRosterProblem, campaignSchemaVersion, maxCampaignBackupBytes, parseCampaignBackup } from './campaign-backup.mjs?v=35';
+import {
+  archiveCodex, archiveCompleted, archivePosition, archiveTiles, archiveWidth, availableWaypoints,
+  canMoveInArchive, canVisitDrownedArchive, moveInArchive, travelToWaypoint,
+} from './campaign-archive.mjs?v=35';
 
 const campaignPanel = document.getElementById('campaign');
 function openCampaignFromLink() {
@@ -81,6 +84,8 @@ const sunkenQuay = document.getElementById('campaign-quay');
 const quayRest = document.getElementById('campaign-quay-rest');
 quayRest.addEventListener('click', () => updateCampaign(restAtSunkenQuay));
 const archive = document.getElementById('campaign-archive');
+const waypointPanel = document.getElementById('campaign-waypoints');
+const waypointList = document.getElementById('campaign-waypoint-list');
 const archiveGrid = document.getElementById('campaign-archive-grid');
 const archiveButtons = archiveTiles.map((name, index) => {
   const tile = document.createElement('button');
@@ -241,6 +246,7 @@ function loadCampaign() {
   summitCamp.hidden = true;
   sunkenQuay.hidden = true;
   archive.hidden = true;
+  waypointPanel.hidden = true;
   journal.hidden = true;
   try {
     rawSave = localStorage.getItem(key);
@@ -267,6 +273,15 @@ function loadCampaign() {
 
     renderParty(save);
     renderJournal(save);
+    const destinations = availableWaypoints(save);
+    waypointList.replaceChildren(...destinations.map(([id, destination]) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = 'Travel to ' + destination.name;
+      button.addEventListener('click', () => updateCampaign(previous => travelToWaypoint(previous, id)));
+      return button;
+    }));
+    waypointPanel.hidden = destinations.length === 0;
     const chapters = {awakening: 'Awakening', frostwood: 'Frostwood', ashlands: 'Ashlands', frostspire: 'Frostspire', sunken: 'Sunken Empire'};
     const chapter = chapters[save.chapterId] ?? 'Awakening';
     status.textContent = startingClass.name + ' · Level ' + leader.level + ' · ' + chapter;

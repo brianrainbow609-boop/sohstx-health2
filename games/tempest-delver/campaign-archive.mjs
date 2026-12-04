@@ -10,6 +10,25 @@ const archiveQuest = 'drowned-archive';
 export const drownedReward = Object.freeze({id: 'sunken-floodmark-compass', itemId: 'floodmark-compass', name: 'Floodmark Compass'});
 export const archiveCodex = Object.freeze({id: 'drowned-archive-codex', itemId: 'tidebound-codex', name: 'Tidebound Codex'});
 
+const waypoints = new Map([
+  ['frost-shelter', {name: 'Ranger Shelter', quest: 'frostwood-shelter'}],
+  ['kiln-outpost', {name: 'Kiln Outpost', quest: 'kiln-outpost'}],
+  ['summit-camp', {name: 'Upper Frostspire Camp', quest: 'summit-camp'}],
+  ['sunken-quay', {name: 'Sunken Quay', quest: 'sunken-quay'}],
+]);
+
+export function availableWaypoints(save) {
+  if (!waypoints.has(save.checkpointId) || !archiveCompleted(save) || !Array.isArray(save.inventory) ||
+      !save.inventory.some(item => item?.id === archiveCodex.id && item.itemId === archiveCodex.itemId)) return [];
+  return [...waypoints].filter(([id, destination]) => id !== save.checkpointId &&
+    save.quests?.[destination.quest]?.status === 'discovered');
+}
+
+export function travelToWaypoint(save, destination) {
+  if (!availableWaypoints(save).some(([id]) => id === destination)) return save;
+  return {...save, checkpointId: destination};
+}
+
 export function canVisitDrownedArchive(save) {
   return save.checkpointId === 'sunken-quay' && Array.isArray(save.inventory) &&
     save.inventory.some(item => item?.id === drownedReward.id && item.itemId === drownedReward.itemId);

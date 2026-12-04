@@ -1,12 +1,28 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { parseCampaignBackup } from './campaign-backup.mjs';
-import { archiveCompleted, archivePosition, moveInArchive } from './campaign-archive.mjs';
+import { archiveCompleted, archivePosition, availableWaypoints, moveInArchive, travelToWaypoint } from './campaign-archive.mjs';
 import { activateReserve, awakeningAction, buildCitadelInfirmary, campaignEnemies, equipFrostMantle, frostAttackBonus, frostSignalOrder, createLeader, forgeEmberEdge, isEnemyCharging, moveCompanionToReserve, recruitCompanion, repairMarchesBridge, restAtCitadel, restAtFrostShelter, setPartyOrder, tradeForStormvaultMap } from './campaign-model.mjs';
 
 function campaign(classId = 'guardian') {
   return { checkpointId: 'awakening-start', party: [createLeader(classId)] };
 }
+
+test('Codex travel only connects discovered camps and keeps the rest of the save intact', () => {
+  const start = {...campaign(), checkpointId: 'sunken-quay', chapterId: 'sunken', inventory: [],
+    quests: {'drowned-archive': {status: 'completed', position: 15},
+      'frostwood-shelter': {status: 'discovered'}, 'sunken-quay': {status: 'discovered'}}};
+  assert.deepEqual(availableWaypoints(start), []);
+  const unlocked = {...start, inventory: [{id: 'drowned-archive-codex', itemId: 'tidebound-codex'}]};
+  assert.deepEqual(availableWaypoints(unlocked).map(([id]) => id), ['frost-shelter']);
+  assert.equal(travelToWaypoint(unlocked, 'kiln-outpost'), unlocked);
+  for (const checkpointId of ['drowned-archive', 'drowned-encounter', 'drowned-defeated']) {
+    assert.equal(availableWaypoints({...unlocked, checkpointId}).length, 0);
+  }
+  const arrived = travelToWaypoint(unlocked, 'frost-shelter');
+  assert.deepEqual(arrived, {...unlocked, checkpointId: 'frost-shelter'});
+  assert.deepEqual(travelToWaypoint(arrived, 'sunken-quay'), unlocked);
+});
 
 test('the Drowned Archive saves a dry route and awards the Codex only once', () => {
   const quay = {...campaign(), checkpointId: 'sunken-quay', inventory: []};
