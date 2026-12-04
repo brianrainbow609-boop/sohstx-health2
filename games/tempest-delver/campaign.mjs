@@ -24,12 +24,13 @@ import {
   hasFloodmarkCompass, hasOpenedTidegate, restAtSunkenQuay, sunkenTide,
   canEnterWatchtower, canRepairMarchesBridge, hasMarchesBridge, repairMarchesBridge,
   restAtCitadel, tradeForStormvaultMap,
-} from './campaign-model.mjs?v=35';
-import { campaignRosterProblem, campaignSchemaVersion, maxCampaignBackupBytes, parseCampaignBackup } from './campaign-backup.mjs?v=35';
+} from './campaign-model.mjs?v=36';
+import { campaignRosterProblem, campaignSchemaVersion, maxCampaignBackupBytes, parseCampaignBackup } from './campaign-backup.mjs?v=36';
 import {
   archiveCodex, archiveCompleted, archivePosition, archiveTiles, archiveWidth, availableWaypoints,
+  archiveTileName, archiveSupplyClaimed, canClaimArchiveSupply, canEnterSluiceworks, sluiceDrained,
   canMoveInArchive, canVisitDrownedArchive, moveInArchive, travelToWaypoint,
-} from './campaign-archive.mjs?v=35';
+} from './campaign-archive.mjs?v=36';
 
 const campaignPanel = document.getElementById('campaign');
 function openCampaignFromLink() {
@@ -221,6 +222,8 @@ function renderJournal(save) {
     ['Open the tidegate', hasOpenedTidegate(save)],
     ['Recover the Floodmark Compass', complete('sunken-gatekeeper')],
     ['Recover the Tidebound Codex', archiveCompleted(save)],
+    ['Drain the archive service tunnel', sluiceDrained(save)],
+    ['Recover the archive supply crate', archiveSupplyClaimed(save)],
   ];
   const next = objectives.findIndex(([, done]) => !done);
   journalList.replaceChildren();
@@ -432,9 +435,16 @@ function loadCampaign() {
       if (canVisitDrownedArchive(save)) available.push('visit-archive');
     } else if (checkpoint === 'drowned-archive') {
       const position = archivePosition(save);
-      report.textContent = 'Drowned Archive. You are in the ' + archiveTiles[position] + '.' +
-        (archiveCompleted(save) ? ' The Tidebound Codex is recovered.' : ' Follow the dry rooms to the vault.');
+      report.textContent = 'Drowned Archive. You are in the ' + archiveTileName(save, position) + '.' +
+        (sluiceDrained(save) ? ' The service tunnel is dry.' :
+          archiveCompleted(save) ? ' The Tidebound Codex is recovered. The pump chamber is accessible from the vault.' :
+            ' Follow the dry rooms to the vault.');
+      if (canEnterSluiceworks(save)) available.push('enter-sluice');
+      if (canClaimArchiveSupply(save)) available.push('claim-archive-supply');
       archiveButtons.forEach((tile, index) => {
+        const name = archiveTileName(save, index);
+        tile.textContent = name ?? 'Flooded';
+        tile.classList.toggle('archive-flooded', !name);
         tile.disabled = !canMoveInArchive(save, index);
         if (index === position) tile.setAttribute('aria-current', 'location');
         else tile.removeAttribute('aria-current');
@@ -446,6 +456,9 @@ function loadCampaign() {
       report.textContent = 'The tide is ' + tide + '. The gate can only be opened at low tide.';
       available.push('wait-tide', 'leave-tidegate');
       if (tide === 'low') available.push('open-tidegate');
+    } else if (checkpoint === 'sluice-defeated') {
+      report.textContent = 'The Construct held the chamber. Retreat to the vault and rest at the quay before trying again.';
+      available.push('retreat-sluice');
     } else if (checkpoint === 'drowned-defeated') {
       report.textContent = 'The Gatekeeper drove you back. Return to the Sunken Quay to recover.';
       available.push('retreat-drowned');

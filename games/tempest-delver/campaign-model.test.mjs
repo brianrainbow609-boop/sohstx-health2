@@ -599,3 +599,30 @@ test('guard reduces the telegraphed strike without spending an ability', () => {
   assert.equal(resumed.encounter.turn, 1);
   assert.equal(resumed.encounter.retaliation, 1);
 });
+
+test('the archive pump opens the flooded route and the crate can only be claimed once', () => {
+  const vault = {
+    ...campaign(), checkpointId: 'drowned-archive',
+    quests: {'drowned-archive': {status: 'completed', position: 15}},
+    citadel: {supplies: 2},
+  };
+  const landing = [14, 10].reduce(moveInArchive, vault);
+  assert.equal(moveInArchive(landing, 11), landing);
+  assert.equal(awakeningAction(landing, 'enter-sluice'), landing);
+  const battle = awakeningAction(vault, 'enter-sluice');
+  assert.equal(battle.checkpointId, 'sluice-encounter');
+  const wounded = {...battle, party: [{...battle.party[0], hp: 1}]};
+  const defeated = awakeningAction(wounded, 'strike');
+  assert.equal(defeated.checkpointId, 'sluice-defeated');
+  const retreated = awakeningAction(defeated, 'retreat-sluice');
+  assert.equal(archivePosition(retreated), 15);
+  assert.equal(awakeningAction(retreated, 'enter-sluice'), retreated);
+  const cleared = awakeningAction({...battle, encounter: {...battle.encounter, enemyHp: 1}}, 'strike');
+  assert.equal(awakeningAction(cleared, 'enter-sluice'), cleared);
+  assert.equal(awakeningAction(cleared, 'claim-archive-supply'), cleared);
+  const cache = [14, 10, 11, 7, 3].reduce(moveInArchive, cleared);
+  assert.equal(archivePosition(JSON.parse(JSON.stringify(cache))), 3);
+  const claimed = awakeningAction(cache, 'claim-archive-supply');
+  assert.equal(claimed.citadel.supplies, 3);
+  assert.equal(awakeningAction(claimed, 'claim-archive-supply'), claimed);
+});

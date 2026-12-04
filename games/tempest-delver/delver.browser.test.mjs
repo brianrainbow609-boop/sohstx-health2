@@ -706,6 +706,27 @@ test('Awakening resumes a fight after reload and awards the level once', async (
     await page.getByRole('button', {name: 'Travel to Sunken Quay', exact: true}).click();
     await page.getByRole('heading', {name: 'Sunken Quay', exact: true}).waitFor();
     assert.deepEqual(await savedCampaign(page), {...archive, checkpointId: 'sunken-quay'});
+    await page.getByRole('button', {name: 'Rest at the quay'}).click();
+    await page.getByRole('button', {name: 'Use the compass to enter the archive'}).click();
+    await page.getByRole('button', {name: 'Enter the pump chamber'}).click();
+    await page.getByText(/Sluice Construct .* HP 94\/94/).waitFor();
+    for (const action of ['Strike', 'Strike', 'Guard', 'Shield Bash (2 left)', 'Strike', 'Guard', 'Shield Bash (1 left)', 'Strike']) {
+      await page.getByRole('button', {name: action, exact: true}).click();
+    }
+    await page.getByText(/The service tunnel is dry/).waitFor();
+    for (const room of ['Record room', 'Vault door', 'Pump landing', 'Dry service tunnel', 'Supply cache']) {
+      await map.getByRole('button', {name: room, exact: true}).click();
+    }
+    await page.reload();
+    await openCampaign();
+    await page.getByText(/You are in the Supply cache/).waitFor();
+    const claim = page.getByRole('button', {name: 'Claim the archive supply crate', exact: true});
+    await claim.click();
+    await page.reload();
+    await openCampaign();
+    await page.getByText(/You are in the Supply cache/).waitFor();
+    assert.equal(await claim.isVisible(), false);
+    assert.equal((await savedCampaign(page)).citadel.supplies, archive.citadel.supplies + 1);
     assert.deepEqual(await save(page), legacy);
   }, context => seed(context));
 });

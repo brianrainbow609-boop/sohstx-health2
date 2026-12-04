@@ -1,4 +1,4 @@
-import { drownedReward, leaveDrownedArchive, visitDrownedArchive } from './campaign-archive.mjs?v=35';
+import { canEnterSluiceworks, claimArchiveSupply, drownedReward, leaveDrownedArchive, visitDrownedArchive } from './campaign-archive.mjs?v=36';
 export { drownedReward };
 
 export const classes = new Map([
@@ -75,6 +75,7 @@ const ashlandsEnemy = {name: 'Ashhorn Ram', health: 58, power: 12, repeatCharge:
 const foundryEnemy = {name: 'Foundry Engine', health: 64, power: 13, repeatCharge: true, heat: true, armor: 2};
 const spireEnemy = {name: 'Frostspire Colossus', health: 72, power: 13, repeatCharge: true, frost: true, armor: 3, enrage: 3};
 const summitEnemy = {name: 'Summit Eidolon', health: 82, power: 13, repeatCharge: true, frost: true, ward: 5};
+const sluiceEnemy = {name: 'Sluice Construct', health: 94, power: 14, armor: 4, repeatCharge: true};
 const drownedEnemy = {name: 'Drowned Gatekeeper', health: 88, power: 14, tide: true};
 export const campaignEnemies = new Map([
   ['awakening', firstEnemy],
@@ -91,6 +92,7 @@ export const campaignEnemies = new Map([
   ['spire', spireEnemy],
   ['summit', summitEnemy],
   ['drowned', drownedEnemy],
+  ['sluice', sluiceEnemy],
 ]);
 
 export const cinderReward = Object.freeze({
@@ -794,6 +796,14 @@ function secureWatchtower(save) {
 }
 
 export function awakeningAction(save, action) {
+  if (action === 'claim-archive-supply') return claimArchiveSupply(save);
+  if (action === 'enter-sluice' && canEnterSluiceworks(save)) {
+    return {...save, checkpointId: 'sluice-encounter',
+      encounter: {enemyHp: sluiceEnemy.health, abilityUses: startingAbilityUses, turn: 0}};
+  }
+  if (action === 'retreat-sluice' && save.checkpointId === 'sluice-defeated') {
+    return {...save, checkpointId: 'drowned-archive'};
+  }
   if (action === 'visit-archive') return visitDrownedArchive(save);
   if (action === 'leave-archive') return leaveDrownedArchive(save);
   if (action === 'travel-sunken' && canTravelSunkenQuay(save)) {
@@ -1017,6 +1027,8 @@ export function awakeningAction(save, action) {
       encounter: {enemyHp, damage, retaliation: 0, abilityUses},
       party,
     };
+    if (area === 'sluice') return {...cleared, checkpointId: 'drowned-archive',
+      quests: {...save.quests, 'archive-sluice': {status: 'completed'}}};
     if (area === 'drowned') return completeDrownedGate(cleared);
     if (area === 'summit') return secureSummit(cleared);
     if (area === 'spire') return secureFrostspire(cleared);
