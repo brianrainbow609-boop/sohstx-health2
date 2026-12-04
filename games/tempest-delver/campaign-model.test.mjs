@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { awakeningAction, buildCitadelInfirmary, createLeader, forgeEmberEdge, isEnemyCharging, recruitCompanion, repairMarchesBridge, restAtCitadel, setPartyOrder, tradeForStormvaultMap } from './campaign-model.mjs';
+import { awakeningAction, buildCitadelInfirmary, campaignEnemies, equipFrostMantle, frostAttackBonus, createLeader, forgeEmberEdge, isEnemyCharging, recruitCompanion, repairMarchesBridge, restAtCitadel, restAtFrostShelter, setPartyOrder, tradeForStormvaultMap } from './campaign-model.mjs';
 
 function campaign(classId = 'guardian') {
   return { checkpointId: 'awakening-start', party: [createLeader(classId)] };
@@ -223,6 +223,29 @@ test('the beacon opens Frostwood, where the cold increases enemy attack and vict
   assert.equal(fight.quests['frostwood-trail'].status, 'completed');
   assert.deepEqual(fight.inventory, [{id: 'frostwood-trail-reward', itemId: 'frostwood-trail-chart'}]);
   assert.equal(awakeningAction(fight, 'travel-frost'), fight);
+});
+
+test('the Frostwood shelter saves discovery, recovery and cold gear without replacing a weapon', () => {
+  const start = campaign();
+  assert.equal(awakeningAction(start, 'visit-frost-shelter'), start);
+  const cleared = {...start, checkpointId: 'frost-cleared',
+    inventory: [{id: 'frostwood-trail-reward', itemId: 'frostwood-trail-chart'}],
+    party: [{...start.party[0], hp: 16, equipment: {weapon: 'citadel-ember-edge'}}]};
+  const shelter = awakeningAction(cleared, 'visit-frost-shelter');
+  assert.equal(shelter.quests['frostwood-shelter'].status, 'discovered');
+  const equipped = equipFrostMantle(shelter);
+  assert.deepEqual(equipped.party[0].equipment,
+    {weapon: 'citadel-ember-edge', mantle: 'frostwood-ranger-mantle'});
+  assert.equal(equipFrostMantle(equipped), equipped);
+  const frost = campaignEnemies.get('frost');
+  assert.equal(frostAttackBonus({turn: 6}, frost, shelter), 3);
+  assert.equal(frostAttackBonus({turn: 6}, frost, equipped), 1);
+  assert.equal(frostAttackBonus({turn: 2}, frost, equipped), 0);
+  const rested = restAtFrostShelter(equipped);
+  assert.equal(rested.party[0].hp, 32);
+  const returned = awakeningAction(rested, 'leave-frost-shelter');
+  assert.equal(returned.checkpointId, 'frost-cleared');
+  assert.equal(equipFrostMantle(awakeningAction(returned, 'visit-frost-shelter')).inventory, equipped.inventory);
 });
 
 test('defeat awards no XP and retry restores the starting encounter', () => {

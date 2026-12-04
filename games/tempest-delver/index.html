@@ -44,6 +44,8 @@
       <button type="button" value="retreat-watch" hidden>Return to the Citadel</button>
       <button type="button" value="travel-frost" hidden>Travel to Frostwood</button>
       <button type="button" value="retreat-frost" hidden>Return to the Citadel</button>
+      <button type="button" value="visit-frost-shelter" hidden>Follow the chart to the shelter</button>
+      <button type="button" value="leave-frost-shelter" hidden>Return to the Citadel</button>
       <button type="button" value="strike" hidden>Strike</button>
       <button type="button" value="guard" hidden>Guard</button>
       <button type="button" value="ability" hidden></button>
@@ -65,6 +67,14 @@
       <button id="campaign-rest" type="button" hidden>Rest party</button>
       <button id="campaign-forge" type="button" hidden>Forge Ember Edge with Cinder Sigil</button>
       <button id="campaign-bridge" type="button" hidden>Repair the Marches bridge (1 crate)</button>
+    </div>
+  </section>
+  <section id="campaign-frost-shelter" aria-labelledby="campaign-frost-shelter-title" hidden>
+    <h3 id="campaign-frost-shelter-title">Ranger Shelter</h3>
+    <p id="campaign-frost-shelter-status" role="status"></p>
+    <div class="campaign-actions">
+      <button id="campaign-frost-rest" type="button">Rest at the shelter</button>
+      <button id="campaign-frost-outfit" type="button" hidden>Equip Frostwoven Mantle</button>
     </div>
   </section>
 </details>

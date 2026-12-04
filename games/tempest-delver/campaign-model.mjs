@@ -17,7 +17,7 @@ export const partyOrders = new Map([
 
 export function canRecruit(save, id) {
   return recruits.has(id) &&
-    ['awakening-start', 'awakening-defeated', 'awakening-cleared', 'stormvault-defeated', 'stormvault-cleared', 'cinder-cleared', 'ash-cleared', 'marches-cleared', 'watch-cleared', 'frost-cleared'].includes(save.checkpointId) &&
+    ['awakening-start', 'awakening-defeated', 'awakening-cleared', 'stormvault-defeated', 'stormvault-cleared', 'cinder-cleared', 'ash-cleared', 'marches-cleared', 'watch-cleared', 'frost-cleared', 'frost-shelter'].includes(save.checkpointId) &&
     save.party.length < 4 && !save.party.some(member => member.id === id);
 }
 
@@ -190,6 +190,10 @@ export function canRestAtCitadel(save) {
 
 export function restAtCitadel(save) {
   if (!canRestAtCitadel(save)) return save;
+  return restorePartyHealth(save);
+}
+
+function restorePartyHealth(save) {
   return {...save, party: save.party.map(member => ({...member, hp: maxHealth(member)}))};
 }
 
@@ -330,8 +334,53 @@ function completeFrostTrail(save) {
   };
 }
 
-export function frostAttackBonus(encounter, enemy) {
-  return enemy.frost ? Math.min(3, Math.floor((encounter.turn ?? 0) / 2)) : 0;
+const frostShelterQuestId = 'frostwood-shelter';
+export const frostMantle = Object.freeze({
+  id: 'frostwood-ranger-mantle', itemId: 'frostwoven-mantle', name: 'Frostwoven Mantle', coldResistance: 2,
+});
+
+export function canVisitFrostShelter(save) {
+  return save.checkpointId === 'frost-cleared' && hasFrostReward(save);
+}
+
+export function hasFrostMantle(save) {
+  return Array.isArray(save.inventory) &&
+    save.inventory.some(item => item?.id === frostMantle.id && item.itemId === frostMantle.itemId);
+}
+
+export function canEquipFrostMantle(save) {
+  const equipment = save.party[0]?.equipment;
+  return save.checkpointId === 'frost-shelter' && hasFrostReward(save) &&
+    !hasFrostMantle(save) && !equipment?.mantle &&
+    (equipment == null || (typeof equipment === 'object' && !Array.isArray(equipment)));
+}
+
+export function equipFrostMantle(save) {
+  if (!canEquipFrostMantle(save)) return save;
+  const [leader, ...companions] = save.party;
+  const {id, itemId} = frostMantle;
+  return {
+    ...save,
+    inventory: [...save.inventory, {id, itemId}],
+    party: [{...leader, equipment: {...leader.equipment, mantle: id}}, ...companions],
+  };
+}
+
+export function canRestAtFrostShelter(save) {
+  return save.checkpointId === 'frost-shelter' &&
+    save.party.some(member => member.hp < maxHealth(member));
+}
+
+export function restAtFrostShelter(save) {
+  if (!canRestAtFrostShelter(save)) return save;
+  return restorePartyHealth(save);
+}
+
+export function frostAttackBonus(encounter, enemy, save) {
+  if (!enemy.frost) return 0;
+  const cold = Math.min(3, Math.floor((encounter.turn ?? 0) / 2));
+  const protectedLeader = save?.party[0]?.equipment?.mantle === frostMantle.id && hasFrostMantle(save);
+  return protectedLeader ? Math.max(0, cold - frostMantle.coldResistance) : cold;
 }
 
 export function hasMarchesBridge(save) {
@@ -363,6 +412,13 @@ function secureWatchtower(save) {
 }
 
 export function awakeningAction(save, action) {
+  if (action === 'visit-frost-shelter' && canVisitFrostShelter(save)) {
+    return {...save, checkpointId: 'frost-shelter',
+      quests: {...save.quests, [frostShelterQuestId]: {status: 'discovered'}}};
+  }
+  if (action === 'leave-frost-shelter' && save.checkpointId === 'frost-shelter') {
+    return {...save, checkpointId: 'frost-cleared'};
+  }
   if (action === 'travel-frost' && canTravelToFrostwood(save)) {
     return {
       ...save,
@@ -470,7 +526,7 @@ export function awakeningAction(save, action) {
     return grantSentinelReward(cleared);
   }
 
-  const attackPower = enemy.power + (charged ? 4 : 0) + frostAttackBonus(save.encounter, enemy);
+  const attackPower = enemy.power + (charged ? 4 : 0) + frostAttackBonus(save.encounter, enemy, save);
   const mitigation = protection + (usingAbility ? startingClass.ward : 0) + (guarding ? 6 : 0);
   const retaliation = Math.max(0, Math.max(1, attackPower - startingClass.guard) - mitigation);
   const hp = Math.max(0, leader.hp - retaliation);

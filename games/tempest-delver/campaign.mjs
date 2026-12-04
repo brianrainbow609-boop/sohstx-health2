@@ -8,6 +8,8 @@ import {
   ashReward, canEnterAshGate, canScoutMarches, canTakeMarchesRoute, hasAshReward, marchesRoutes,
   canForgeEmberEdge, emberEdge, forgeEmberEdge, hasEmberEdge, leaderAttackPower,
   canTravelToFrostwood, frostAttackBonus, frostReward, hasFrostReward,
+  canEquipFrostMantle, canRestAtFrostShelter, canVisitFrostShelter, equipFrostMantle,
+  frostMantle, hasFrostMantle, restAtFrostShelter,
   canEnterWatchtower, canRepairMarchesBridge, hasMarchesBridge, repairMarchesBridge,
   restAtCitadel, tradeForStormvaultMap,
 } from './campaign-model.mjs';
@@ -35,6 +37,12 @@ const equipment = document.getElementById('campaign-equipment');
 forge.addEventListener('click', () => updateCampaign(forgeEmberEdge));
 const bridge = document.getElementById('campaign-bridge');
 bridge.addEventListener('click', () => updateCampaign(repairMarchesBridge));
+const shelter = document.getElementById('campaign-frost-shelter');
+const shelterStatus = document.getElementById('campaign-frost-shelter-status');
+const shelterRest = document.getElementById('campaign-frost-rest');
+const outfit = document.getElementById('campaign-frost-outfit');
+shelterRest.addEventListener('click', () => updateCampaign(restAtFrostShelter));
+outfit.addEventListener('click', () => updateCampaign(equipFrostMantle));
 const actions = [...encounter.querySelectorAll('button')];
 const ability = actions.find(button => button.value === 'ability');
 const partyPanel = document.getElementById('campaign-party');
@@ -89,6 +97,7 @@ function loadCampaign() {
   partyPanel.hidden = true;
   vendor.hidden = true;
   citadel.hidden = true;
+  shelter.hidden = true;
   try {
     rawSave = localStorage.getItem(key);
     if (rawSave === null) {
@@ -140,6 +149,8 @@ function loadCampaign() {
     if (forged) inventory.push(emberEdge.name);
     if (hasAshReward(save)) inventory.push(ashReward.name);
     if (hasFrostReward(save)) inventory.push(frostReward.name);
+    const hasMantle = hasFrostMantle(save);
+    if (hasMantle) inventory.push(frostMantle.name);
     const enemy = campaignEnemies.get(checkpoint?.split('-')[0]);
     reward.hidden = inventory.length === 0;
     reward.textContent = 'Inventory: ' + inventory.join(', ');
@@ -162,7 +173,7 @@ function loadCampaign() {
         const armor = enemy.armor
           ? (save.encounter.exposed ? 'The Keeper is exposed for your next attack. ' : 'Armor absorbs 3 damage. Guard the charged strike to create an opening. ')
           : '';
-        const frost = enemy.frost ? 'Deepening cold: beast attack +' + frostAttackBonus(save.encounter, enemy) + '. ' : '';
+        const frost = enemy.frost ? 'Deepening cold: beast attack +' + frostAttackBonus(save.encounter, enemy, save) + '. ' : '';
         report.textContent = exchange + drained + warning + armor + frost + enemy.name + ' · HP ' + save.encounter.enemyHp + '/' +
           enemy.health + ' · Your HP ' + leader.hp + '/' + maxHealth(leader);
         const uses = save.encounter.abilityUses ?? startingAbilityUses;
@@ -182,6 +193,15 @@ function loadCampaign() {
     } else if (checkpoint === 'ash-defeated') {
       report.textContent = 'The Keeper held the Ash Gate. Return to the Citadel to recover.';
       available.push('retreat-ash');
+    } else if (checkpoint === 'frost-shelter') {
+      const canRest = canRestAtFrostShelter(save);
+      report.textContent = 'The trail chart led you to the Ranger Shelter.';
+      shelter.hidden = false;
+      shelterRest.disabled = !canRest;
+      outfit.hidden = !canEquipFrostMantle(save);
+      shelterStatus.textContent = (canRest ? 'Rest to restore party health.' : 'Your party is at full health.') +
+        (hasMantle ? ' Frostwoven Mantle reduces the cold attack bonus by up to 2.' : '');
+      available.push('leave-frost-shelter');
     } else if (checkpoint === 'frost-defeated') {
       report.textContent = 'The Beast drove your party from Frostwood. Return to the Citadel to recover.';
       available.push('retreat-frost');
@@ -219,6 +239,7 @@ function loadCampaign() {
       if (canScoutMarches(save)) available.push('scout-marches');
       if (canEnterWatchtower(save)) available.push('enter-watch');
       if (canTravelToFrostwood(save)) available.push('travel-frost');
+      if (canVisitFrostShelter(save)) available.push('visit-frost-shelter');
       if (canEnterCinderPass(save)) available.push('enter-cinder');
       citadel.hidden = !built && !canBuild;
       build.hidden = !canBuild;
