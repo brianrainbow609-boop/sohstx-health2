@@ -335,6 +335,26 @@ test('Frostwood mirror progress survives leaving and the beacon lights once', ()
   assert.equal(awakeningAction(lit, 'visit-signal'), lit);
 });
 
+test('the Northern Trail guardian adapts to repeated attacks and the key drops once', () => {
+  const start = {...campaign(), checkpointId: 'frost-shelter', inventory: [],
+    quests: {'frostwood-beacon': {status: 'completed', aligned: 3}},
+    party: [{id: 'leader', classId: 'guardian', level: 8, xp: 140, hp: 60}]};
+  assert.equal(awakeningAction({...start, quests: {}}, 'travel-north').checkpointId, 'frost-shelter');
+  const fight = awakeningAction(start, 'travel-north');
+  const first = awakeningAction(fight, 'strike');
+  assert.equal(first.encounter.damage, 11);
+  assert.equal(awakeningAction(first, 'ability').encounter.damage, 14);
+  const repeated = awakeningAction(first, 'strike');
+  assert.equal(repeated.encounter.damage, 7);
+  const guarded = awakeningAction(repeated, 'guard');
+  assert.equal(awakeningAction(guarded, 'strike').encounter.damage, 11);
+  const won = ['ability', 'strike', 'ability'].reduce(awakeningAction, guarded);
+  assert.equal(won.checkpointId, 'frost-shelter');
+  assert.equal(won.quests['northern-trail'].status, 'completed');
+  assert.deepEqual(won.inventory, [{id: 'northpass-reward', itemId: 'northpass-key'}]);
+  assert.equal(awakeningAction(won, 'travel-north'), won);
+});
+
 test('defeat awards no XP and retry restores the starting encounter', () => {
   let next = awakeningAction(campaign('mage'), 'enter');
   next.party[0].hp = 1;

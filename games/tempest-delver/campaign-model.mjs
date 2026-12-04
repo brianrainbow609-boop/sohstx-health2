@@ -67,6 +67,7 @@ const watchEnemy = {name: 'Watchtower Hexer', health: 32, power: 11, repeatCharg
 const frostEnemy = {name: 'Rimebound Beast', health: 42, power: 11, repeatCharge: true, frost: true};
 const hollowEnemy = {name: 'Whitepine Stalker', health: 46, power: 12, repeatCharge: true, frost: true};
 const cacheEnemy = {name: 'Rime Cache Warden', health: 44, power: 12, armor: 2, repeatCharge: true, frost: true};
+const northEnemy = {name: 'Glacier Sentinel', health: 52, power: 12, frost: true, repeatCharge: true, adaptation: 4};
 export const campaignEnemies = new Map([
   ['awakening', firstEnemy],
   ['stormvault', stormvaultEnemy],
@@ -76,6 +77,7 @@ export const campaignEnemies = new Map([
   ['frost', frostEnemy],
   ['hollow', hollowEnemy],
   ['cache', cacheEnemy],
+  ['north', northEnemy],
 ]);
 
 export const cinderReward = Object.freeze({
@@ -377,6 +379,27 @@ export function hasCacheLens(save) {
 }
 
 const signalQuestId = 'frostwood-beacon';
+const northQuestId = 'northern-trail';
+export const northReward = Object.freeze({id: 'northpass-reward', itemId: 'northpass-key', name: 'Northpass Key'});
+
+export function hasNorthpassKey(save) {
+  return Array.isArray(save.inventory) && save.inventory.some(item => item?.id === northReward.id);
+}
+
+export function canTravelNorthernTrail(save) {
+  return save.checkpointId === 'frost-shelter' && hasLitFrostSignal(save) &&
+    save.party[0]?.hp > 0 && Array.isArray(save.inventory) &&
+    save.quests?.[northQuestId]?.status !== 'completed';
+}
+
+function completeNorthernTrail(save) {
+  const {id, itemId} = northReward;
+  return {
+    ...save, checkpointId: 'frost-shelter',
+    inventory: hasNorthpassKey(save) ? save.inventory : [...save.inventory, {id, itemId}],
+    quests: {...save.quests, [northQuestId]: {status: 'completed'}},
+  };
+}
 export const signalMirrors = new Map([
   ['mirror-lower', 'Lower'],
   ['mirror-ridge', 'Ridge'],
@@ -538,6 +561,16 @@ function secureWatchtower(save) {
 }
 
 export function awakeningAction(save, action) {
+  if (action === 'travel-north' && canTravelNorthernTrail(save)) {
+    return {
+      ...save, checkpointId: 'north-encounter',
+      encounter: {enemyHp: northEnemy.health, abilityUses: startingAbilityUses, turn: 0},
+      quests: {...save.quests, [northQuestId]: {status: 'active'}},
+    };
+  }
+  if (action === 'retreat-north' && save.checkpointId === 'north-defeated') {
+    return {...save, checkpointId: 'frost-shelter'};
+  }
   if (action === 'visit-signal' && canVisitFrostSignal(save)) {
     return {...save, checkpointId: 'frost-signal'};
   }
@@ -659,8 +692,9 @@ export function awakeningAction(save, action) {
     .reduce((damage, member) => damage + (classes.get(member.classId).focus ?? 2), 0);
   const protection = support.filter(member => member.order === 'defend').length * 2;
   const armor = save.encounter.exposed === true ? 0 : (enemy.armor ?? 0);
+  const adaptation = save.encounter.lastAttack === action ? (enemy.adaptation ?? 0) : 0;
   const damage = guarding ? 0 : Math.max(1, focus + leaderAttackPower(save) +
-    (usingAbility ? startingClass.bonus : 0) - armor);
+    (usingAbility ? startingClass.bonus : 0) - armor - adaptation);
   const enemyHp = Math.max(0, save.encounter.enemyHp - damage);
   if (enemyHp === 0) {
     const party = save.party.map(member => {
@@ -674,6 +708,7 @@ export function awakeningAction(save, action) {
       encounter: {enemyHp, damage, retaliation: 0, abilityUses},
       party,
     };
+    if (area === 'north') return completeNorthernTrail(cleared);
     if (area === 'cache') return recoverRimeCache(cleared, 'fought');
     if (area === 'hollow') return rescueWhitepinePatrol(cleared);
     if (area === 'frost') return completeFrostTrail(cleared);
@@ -690,6 +725,7 @@ export function awakeningAction(save, action) {
   const hp = Math.max(0, leader.hp - retaliation);
   const encounter = {enemyHp, damage, retaliation, abilityUses, turn: turn + 1};
   if (enemy.armor && charged && guarding) encounter.exposed = true;
+  if (enemy.adaptation && !guarding) encounter.lastAttack = action;
   if (enemy.drainsAbility && charged && !guarding && abilityUses > 0) {
     encounter.abilityUses -= 1;
     encounter.drained = true;

@@ -14,6 +14,7 @@ import {
   activateReserve, canManageReserves, moveCompanionToReserve,
   cacheLens, canApproachRimeCache, canScoutRimeCache, hasCacheLens, rimeCacheRoute,
   canVisitFrostSignal, frostSignalOrder, frostSignalProgress, hasLitFrostSignal, signalMirrors,
+  canTravelNorthernTrail, hasNorthpassKey, northReward,
   canEnterWatchtower, canRepairMarchesBridge, hasMarchesBridge, repairMarchesBridge,
   restAtCitadel, tradeForStormvaultMap,
 } from './campaign-model.mjs';
@@ -174,6 +175,7 @@ function loadCampaign() {
     if (hasAshReward(save)) inventory.push(ashReward.name);
     if (hasFrostReward(save)) inventory.push(frostReward.name);
     if (hasCacheLens(save)) inventory.push(cacheLens.name);
+    if (hasNorthpassKey(save)) inventory.push(northReward.name);
     const hasMantle = hasFrostMantle(save);
     if (hasMantle) inventory.push(frostMantle.name);
     const enemy = campaignEnemies.get(checkpoint?.split('-')[0]);
@@ -200,7 +202,9 @@ function loadCampaign() {
             : 'Armor absorbs ' + enemy.armor + ' damage. Guard the charged strike to create an opening. ')
           : '';
         const frost = enemy.frost ? 'Deepening cold: beast attack +' + frostAttackBonus(save.encounter, enemy, save) + '. ' : '';
-        report.textContent = exchange + drained + warning + armor + frost + enemy.name + ' · HP ' + save.encounter.enemyHp + '/' +
+        const adapted = enemy.adaptation && save.encounter.lastAttack
+          ? 'Repeating your last ' + save.encounter.lastAttack + ' deals ' + enemy.adaptation + ' less damage. ' : '';
+        report.textContent = exchange + drained + warning + armor + frost + adapted + enemy.name + ' · HP ' + save.encounter.enemyHp + '/' +
           enemy.health + ' · Your HP ' + leader.hp + '/' + maxHealth(leader);
         const uses = save.encounter.abilityUses ?? startingAbilityUses;
         ability.textContent = startingClass.ability + ' (' + uses + ' left)';
@@ -243,12 +247,17 @@ function loadCampaign() {
         : 'The Cache Warden fell. The Rimeglass Lens is back at the shelter.';
       if (canVisitFrostSignal(save)) available.push('visit-signal');
       if (hasLitFrostSignal(save)) report.textContent = 'Frostwood signal beacon lit. The northern trail is marked.';
+      if (canTravelNorthernTrail(save)) available.push('travel-north');
+      if (hasNorthpassKey(save)) report.textContent = 'Northern Trail secured. The Northpass Key is back at the shelter.';
       shelter.hidden = false;
       shelterRest.disabled = !canRest;
       outfit.hidden = !canEquipFrostMantle(save);
       shelterStatus.textContent = (canRest ? 'Rest to restore party health.' : 'Your party is at full health.') +
         (hasMantle ? ' Frostwoven Mantle reduces the cold attack bonus by up to 2.' : '');
       available.push('leave-frost-shelter');
+    } else if (checkpoint === 'north-defeated') {
+      report.textContent = 'The Sentinel held the Northern Trail. Return to the Ranger Shelter to recover.';
+      available.push('retreat-north');
     } else if (checkpoint === 'cache-defeated') {
       report.textContent = 'The Cache Warden drove you back. Return to the Ranger Shelter to recover.';
       available.push('retreat-cache');
