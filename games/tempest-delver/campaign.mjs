@@ -13,6 +13,7 @@ import {
   canEnterWhitepineHollow, hasRescuedWhitepinePatrol,
   activateReserve, canManageReserves, moveCompanionToReserve,
   cacheLens, canApproachRimeCache, canScoutRimeCache, hasCacheLens, rimeCacheRoute,
+  canVisitFrostSignal, frostSignalOrder, frostSignalProgress, hasLitFrostSignal, signalMirrors,
   canEnterWatchtower, canRepairMarchesBridge, hasMarchesBridge, repairMarchesBridge,
   restAtCitadel, tradeForStormvaultMap,
 } from './campaign-model.mjs';
@@ -218,6 +219,13 @@ function loadCampaign() {
     } else if (checkpoint === 'ash-defeated') {
       report.textContent = 'The Keeper held the Ash Gate. Return to the Citadel to recover.';
       available.push('retreat-ash');
+    } else if (checkpoint === 'frost-signal') {
+      const [first, second, third] = frostSignalOrder(save.seed).map(id => signalMirrors.get(id));
+      const {aligned, reset} = frostSignalProgress(save);
+      report.textContent = (reset ? 'The reflection slipped. Start the sequence again. ' : '') +
+        'The Lens shows ' + first + ' before ' + second + ', and ' + third + ' after ' + second +
+        '. Mirrors aligned: ' + aligned + ' of 3.';
+      available.push(...signalMirrors.keys(), 'leave-signal');
     } else if (checkpoint === 'frost-shelter') {
       const canRest = canRestAtFrostShelter(save);
       report.textContent = hasRescuedWhitepinePatrol(save)
@@ -233,6 +241,8 @@ function loadCampaign() {
       if (recovered) report.textContent = recovered === 'scouted'
         ? 'Sable found a hidden path. The Rimeglass Lens is back at the shelter.'
         : 'The Cache Warden fell. The Rimeglass Lens is back at the shelter.';
+      if (canVisitFrostSignal(save)) available.push('visit-signal');
+      if (hasLitFrostSignal(save)) report.textContent = 'Frostwood signal beacon lit. The northern trail is marked.';
       shelter.hidden = false;
       shelterRest.disabled = !canRest;
       outfit.hidden = !canEquipFrostMantle(save);

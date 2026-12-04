@@ -376,6 +376,51 @@ export function hasCacheLens(save) {
   return Array.isArray(save.inventory) && save.inventory.some(item => item?.id === cacheLens.id);
 }
 
+const signalQuestId = 'frostwood-beacon';
+export const signalMirrors = new Map([
+  ['mirror-lower', 'Lower'],
+  ['mirror-ridge', 'Ridge'],
+  ['mirror-summit', 'Summit'],
+]);
+
+export function frostSignalOrder(seed) {
+  const variant = (Number.isSafeInteger(seed) ? seed >>> 0 : 0) % 6;
+  const mirrors = [...signalMirrors.keys()];
+  const first = mirrors.splice(Math.floor(variant / 2), 1)[0];
+  return [first, mirrors[variant % 2], mirrors[1 - variant % 2]];
+}
+
+export function frostSignalProgress(save) {
+  const signal = save.quests?.[signalQuestId];
+  const count = signal?.aligned;
+  return {
+    aligned: Number.isSafeInteger(count) && count >= 0 && count < signalMirrors.size ? count : 0,
+    reset: signal?.reset === true,
+  };
+}
+
+export function hasLitFrostSignal(save) {
+  return save.quests?.[signalQuestId]?.status === 'completed';
+}
+
+export function canVisitFrostSignal(save) {
+  return save.checkpointId === 'frost-shelter' && hasCacheLens(save) && !hasLitFrostSignal(save);
+}
+
+function alignFrostMirror(save, action) {
+  if (save.checkpointId !== 'frost-signal' || !hasCacheLens(save) || hasLitFrostSignal(save)) return save;
+  const order = frostSignalOrder(save.seed);
+  const {aligned} = frostSignalProgress(save);
+  const correct = order[aligned] === action;
+  const next = correct ? aligned + 1 : 0;
+  const complete = next === order.length;
+  const signal = complete ? {status: 'completed', aligned: next} : {status: 'active', aligned: next, reset: !correct};
+  return {
+    ...save, checkpointId: complete ? 'frost-shelter' : 'frost-signal',
+    quests: {...save.quests, [signalQuestId]: signal},
+  };
+}
+
 export function rimeCacheRoute(save) {
   const quest = save.quests?.[cacheQuestId];
   return quest?.status === 'completed' ? quest.route : undefined;
@@ -493,6 +538,13 @@ function secureWatchtower(save) {
 }
 
 export function awakeningAction(save, action) {
+  if (action === 'visit-signal' && canVisitFrostSignal(save)) {
+    return {...save, checkpointId: 'frost-signal'};
+  }
+  if (action === 'leave-signal' && save.checkpointId === 'frost-signal') {
+    return {...save, checkpointId: 'frost-shelter'};
+  }
+  if (signalMirrors.has(action)) return alignFrostMirror(save, action);
   if (action === 'scout-cache' && canScoutRimeCache(save)) return recoverRimeCache(save, 'scouted');
   if (action === 'fight-cache' && canApproachRimeCache(save)) {
     return {

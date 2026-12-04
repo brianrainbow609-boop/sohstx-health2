@@ -490,6 +490,23 @@ test('Awakening resumes a fight after reload and awards the level once', async (
     await page.getByText(/Sable found a hidden path/).waitFor();
     assert.equal(await page.getByRole('button', {name: 'Fight the Cache Warden'}).isVisible(), false);
     assert.deepEqual(await savedCampaign(page), recovered);
+    await page.getByRole('button', {name: 'Survey the Frostwood signal beacon'}).click();
+    const mirrorReport = page.locator('#campaign-report');
+    const clues = await mirrorReport.textContent();
+    const order = clues.match(/The Lens shows (\w+) before (\w+), and (\w+) after/).slice(1);
+    await page.getByRole('button', {name: 'Align ' + order[0] + ' mirror'}).click();
+    await page.getByText(/Mirrors aligned: 1 of 3/).waitFor();
+    await page.reload();
+    await openCampaign();
+    await page.getByText(/Mirrors aligned: 1 of 3/).waitFor();
+    for (const mirror of order.slice(1)) {
+      await page.getByRole('button', {name: 'Align ' + mirror + ' mirror'}).click();
+      if (mirror === order[1]) await page.getByText(/Mirrors aligned: 2 of 3/).waitFor();
+    }
+    await page.getByText(/Frostwood signal beacon lit/).waitFor();
+    const lit = await savedCampaign(page);
+    assert.equal(lit.quests['frostwood-beacon'].status, 'completed');
+    assert.deepEqual(lit.inventory, recovered.inventory);
     assert.deepEqual(await save(page), legacy);
   }, context => seed(context));
 });

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { activateReserve, awakeningAction, buildCitadelInfirmary, campaignEnemies, equipFrostMantle, frostAttackBonus, createLeader, forgeEmberEdge, isEnemyCharging, moveCompanionToReserve, recruitCompanion, repairMarchesBridge, restAtCitadel, restAtFrostShelter, setPartyOrder, tradeForStormvaultMap } from './campaign-model.mjs';
+import { activateReserve, awakeningAction, buildCitadelInfirmary, campaignEnemies, equipFrostMantle, frostAttackBonus, frostSignalOrder, createLeader, forgeEmberEdge, isEnemyCharging, moveCompanionToReserve, recruitCompanion, repairMarchesBridge, restAtCitadel, restAtFrostShelter, setPartyOrder, tradeForStormvaultMap } from './campaign-model.mjs';
 
 function campaign(classId = 'guardian') {
   return { checkpointId: 'awakening-start', party: [createLeader(classId)] };
@@ -314,6 +314,25 @@ test('Rime Cache accepts either an active Sable or a fight and only gives the le
   assert.equal(battle.party[0].xp, 160);
   assert.deepEqual(battle.inventory, scouted.inventory);
   assert.equal(awakeningAction(battle, 'fight-cache'), battle);
+});
+
+test('Frostwood mirror progress survives leaving and the beacon lights once', () => {
+  const start = {...campaign(), seed: 3, checkpointId: 'frost-shelter', inventory: []};
+  assert.equal(awakeningAction(start, 'visit-signal'), start);
+  const withLens = {...start, inventory: [{id: 'rime-cache-lens', itemId: 'rimeglass-lens'}]};
+  const [first, second, third] = frostSignalOrder(start.seed);
+  assert.equal(new Set(Array.from({length: 6}, (_, seed) => frostSignalOrder(seed).join(','))).size, 6);
+  let signal = awakeningAction(withLens, 'visit-signal');
+  signal = awakeningAction(awakeningAction(signal, first), third);
+  assert.deepEqual(signal.quests['frostwood-beacon'], {status: 'active', aligned: 0, reset: true});
+  signal = awakeningAction(signal, first);
+  signal = awakeningAction(awakeningAction(signal, 'leave-signal'), 'visit-signal');
+  assert.equal(signal.quests['frostwood-beacon'].aligned, 1);
+  const lit = awakeningAction(awakeningAction(signal, second), third);
+  assert.equal(lit.checkpointId, 'frost-shelter');
+  assert.deepEqual(lit.quests['frostwood-beacon'], {status: 'completed', aligned: 3});
+  assert.equal(lit.inventory, withLens.inventory);
+  assert.equal(awakeningAction(lit, 'visit-signal'), lit);
 });
 
 test('defeat awards no XP and retry restores the starting encounter', () => {
