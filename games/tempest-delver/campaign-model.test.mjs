@@ -248,6 +248,28 @@ test('the Frostwood shelter saves discovery, recovery and cold gear without repl
   assert.equal(equipFrostMantle(awakeningAction(returned, 'visit-frost-shelter')).inventory, equipped.inventory);
 });
 
+test('Whitepine rescue returns to the shelter on victory or retreat, and the mantle reduces cold', () => {
+  const start = {...campaign(), checkpointId: 'frost-shelter',
+    inventory: [{id: 'frostwood-trail-reward', itemId: 'frostwood-trail-chart'}],
+    party: [{id: 'leader', classId: 'guardian', level: 7, xp: 120, hp: 1}]};
+  const battle = awakeningAction(start, 'enter-hollow');
+  const down = awakeningAction(battle, 'strike');
+  assert.equal(down.checkpointId, 'hollow-defeated');
+  const returned = awakeningAction(down, 'retreat-hollow');
+  assert.equal(returned.checkpointId, 'frost-shelter');
+  assert.equal(awakeningAction(returned, 'enter-hollow'), returned);
+  const rested = restAtFrostShelter(returned);
+  const charged = save => ['strike', 'strike', 'guard'].reduce(awakeningAction, awakeningAction(save, 'enter-hollow'));
+  assert.equal(charged(rested).encounter.retaliation, 5);
+  const protectedFight = charged(equipFrostMantle(rested));
+  assert.equal(protectedFight.encounter.retaliation, 4);
+  const rescued = ['ability', 'ability', 'strike'].reduce(awakeningAction, protectedFight);
+  assert.equal(rescued.checkpointId, 'frost-shelter');
+  assert.equal(rescued.quests['whitepine-patrol'].status, 'completed');
+  assert.equal(rescued.party[0].xp, 140);
+  assert.equal(awakeningAction(rescued, 'enter-hollow'), rescued);
+});
+
 test('defeat awards no XP and retry restores the starting encounter', () => {
   let next = awakeningAction(campaign('mage'), 'enter');
   next.party[0].hp = 1;

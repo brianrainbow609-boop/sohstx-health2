@@ -10,6 +10,7 @@ import {
   canTravelToFrostwood, frostAttackBonus, frostReward, hasFrostReward,
   canEquipFrostMantle, canRestAtFrostShelter, canVisitFrostShelter, equipFrostMantle,
   frostMantle, hasFrostMantle, restAtFrostShelter,
+  canEnterWhitepineHollow, hasRescuedWhitepinePatrol,
   canEnterWatchtower, canRepairMarchesBridge, hasMarchesBridge, repairMarchesBridge,
   restAtCitadel, tradeForStormvaultMap,
 } from './campaign-model.mjs';
@@ -195,13 +196,19 @@ function loadCampaign() {
       available.push('retreat-ash');
     } else if (checkpoint === 'frost-shelter') {
       const canRest = canRestAtFrostShelter(save);
-      report.textContent = 'The trail chart led you to the Ranger Shelter.';
+      report.textContent = hasRescuedWhitepinePatrol(save)
+        ? 'Whitepine patrol rescued. The rangers are back at the shelter.'
+        : 'A ranger patrol is overdue from Whitepine Hollow.';
+      if (canEnterWhitepineHollow(save)) available.push('enter-hollow');
       shelter.hidden = false;
       shelterRest.disabled = !canRest;
       outfit.hidden = !canEquipFrostMantle(save);
       shelterStatus.textContent = (canRest ? 'Rest to restore party health.' : 'Your party is at full health.') +
         (hasMantle ? ' Frostwoven Mantle reduces the cold attack bonus by up to 2.' : '');
       available.push('leave-frost-shelter');
+    } else if (checkpoint === 'hollow-defeated') {
+      report.textContent = 'The Stalker drove you back. Return to the Ranger Shelter to recover.';
+      available.push('retreat-hollow');
     } else if (checkpoint === 'frost-defeated') {
       report.textContent = 'The Beast drove your party from Frostwood. Return to the Citadel to recover.';
       available.push('retreat-frost');

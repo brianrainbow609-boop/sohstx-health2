@@ -442,6 +442,27 @@ test('Awakening resumes a fight after reload and awards the level once', async (
     await page.getByRole('heading', {name: 'Ranger Shelter'}).waitFor();
     assert.equal(await page.getByRole('button', {name: 'Equip Frostwoven Mantle'}).isVisible(), false);
     assert.deepEqual(await savedCampaign(page), sheltered);
+    await page.getByRole('button', {name: 'Search Whitepine Hollow'}).click();
+    await page.getByText(/Whitepine Stalker .* HP 46\/46/).waitFor();
+    for (const report of [/HP 34\/46/, /The Stalker is charging/]) {
+      await page.getByRole('button', {name: 'Strike', exact: true}).click();
+      await page.getByText(report).waitFor();
+    }
+    await page.getByText(/Deepening cold: beast attack \+0/).waitFor();
+    await page.getByRole('button', {name: 'Guard', exact: true}).click();
+    await page.getByText(/Dealt 0 damage. Took 4/).waitFor();
+    await page.getByRole('button', {name: 'Shield Bash (2 left)'}).click();
+    await page.getByText(/HP 7\/46/).waitFor();
+    await page.getByRole('button', {name: 'Shield Bash (1 left)'}).click();
+    await page.getByText(/Whitepine patrol rescued/).waitFor();
+    const rescued = await savedCampaign(page);
+    assert.equal(rescued.checkpointId, 'frost-shelter');
+    assert.equal(rescued.quests['whitepine-patrol'].status, 'completed');
+    await page.reload();
+    await openCampaign();
+    await page.getByText(/Whitepine patrol rescued/).waitFor();
+    assert.equal(await page.getByRole('button', {name: 'Search Whitepine Hollow'}).isVisible(), false);
+    assert.deepEqual(await savedCampaign(page), rescued);
     assert.deepEqual(await save(page), legacy);
   }, context => seed(context));
 });

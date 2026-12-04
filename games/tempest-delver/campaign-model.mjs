@@ -39,6 +39,7 @@ const cinderEnemy = {name: 'Cinder Revenant', health: 30, power: 10, repeatCharg
 const ashEnemy = {name: 'Ash Gate Keeper', health: 38, power: 11, repeatCharge: true, armor: 3};
 const watchEnemy = {name: 'Watchtower Hexer', health: 32, power: 11, repeatCharge: true, drainsAbility: true};
 const frostEnemy = {name: 'Rimebound Beast', health: 42, power: 11, repeatCharge: true, frost: true};
+const hollowEnemy = {name: 'Whitepine Stalker', health: 46, power: 12, repeatCharge: true, frost: true};
 export const campaignEnemies = new Map([
   ['awakening', firstEnemy],
   ['stormvault', stormvaultEnemy],
@@ -46,6 +47,7 @@ export const campaignEnemies = new Map([
   ['ash', ashEnemy],
   ['watch', watchEnemy],
   ['frost', frostEnemy],
+  ['hollow', hollowEnemy],
 ]);
 
 export const cinderReward = Object.freeze({
@@ -335,6 +337,24 @@ function completeFrostTrail(save) {
 }
 
 const frostShelterQuestId = 'frostwood-shelter';
+const hollowQuestId = 'whitepine-patrol';
+
+export function hasRescuedWhitepinePatrol(save) {
+  return save.quests?.[hollowQuestId]?.status === 'completed';
+}
+
+export function canEnterWhitepineHollow(save) {
+  return save.checkpointId === 'frost-shelter' && hasFrostReward(save) &&
+    save.party[0]?.hp > 0 && !hasRescuedWhitepinePatrol(save);
+}
+
+function rescueWhitepinePatrol(save) {
+  return {
+    ...save,
+    checkpointId: 'frost-shelter',
+    quests: {...save.quests, [hollowQuestId]: {status: 'completed'}},
+  };
+}
 export const frostMantle = Object.freeze({
   id: 'frostwood-ranger-mantle', itemId: 'frostwoven-mantle', name: 'Frostwoven Mantle', coldResistance: 2,
 });
@@ -412,6 +432,17 @@ function secureWatchtower(save) {
 }
 
 export function awakeningAction(save, action) {
+  if (action === 'enter-hollow' && canEnterWhitepineHollow(save)) {
+    return {
+      ...save,
+      checkpointId: 'hollow-encounter',
+      encounter: {enemyHp: hollowEnemy.health, abilityUses: startingAbilityUses, turn: 0},
+      quests: {...save.quests, [hollowQuestId]: {status: 'active'}},
+    };
+  }
+  if (action === 'retreat-hollow' && save.checkpointId === 'hollow-defeated') {
+    return {...save, checkpointId: 'frost-shelter'};
+  }
   if (action === 'visit-frost-shelter' && canVisitFrostShelter(save)) {
     return {...save, checkpointId: 'frost-shelter',
       quests: {...save.quests, [frostShelterQuestId]: {status: 'discovered'}}};
@@ -518,6 +549,7 @@ export function awakeningAction(save, action) {
       encounter: {enemyHp, damage, retaliation: 0, abilityUses},
       party,
     };
+    if (area === 'hollow') return rescueWhitepinePatrol(cleared);
     if (area === 'frost') return completeFrostTrail(cleared);
     if (area === 'watch') return secureWatchtower(cleared);
     if (area === 'ash') return completeAshGate(cleared);
