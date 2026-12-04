@@ -333,6 +333,20 @@ test('Awakening resumes a fight after reload and awards the level once', async (
     assert.equal(await page.getByRole('button', {name: 'Build infirmary'}).isVisible(), false);
     assert.equal(await page.getByRole('button', {name: 'Rest party'}).isEnabled(), false);
     assert.deepEqual(await savedCampaign(page), upgraded);
+    await page.getByRole('button', {name: 'Scout Cinder Pass'}).click();
+    await page.getByText(/Cinder Revenant .* HP 30\/30/).waitFor();
+    await page.getByRole('button', {name: /Shield Bash/}).click();
+    await page.getByText(/HP 21\/30/).waitFor();
+    await page.getByRole('button', {name: /Shield Bash/}).click();
+    await page.getByText(/The Revenant is charging/).waitFor();
+    await page.getByRole('button', {name: 'Guard', exact: true}).click();
+    await page.getByText(/Dealt 0 damage. Took 2/).waitFor();
+    for (const report of [/HP 6\/30/, /Cinder Pass cleared/]) {
+      await page.getByRole('button', {name: 'Strike', exact: true}).click();
+      await page.getByText(report).waitFor();
+    }
+    await page.getByText('Inventory: Stormvault Map, Cinder Sigil', {exact: true}).waitFor();
+    assert.equal((await savedCampaign(page)).quests['cinder-pass'].status, 'completed');
     assert.deepEqual(await save(page), legacy);
   }, context => seed(context));
 });

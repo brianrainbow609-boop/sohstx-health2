@@ -17,7 +17,7 @@ export const partyOrders = new Map([
 
 export function canRecruit(save, id) {
   return recruits.has(id) &&
-    ['awakening-start', 'awakening-defeated', 'awakening-cleared', 'stormvault-defeated', 'stormvault-cleared'].includes(save.checkpointId) &&
+    ['awakening-start', 'awakening-defeated', 'awakening-cleared', 'stormvault-defeated', 'stormvault-cleared', 'cinder-cleared'].includes(save.checkpointId) &&
     save.party.length < 4 && !save.party.some(member => member.id === id);
 }
 
@@ -34,7 +34,39 @@ export function setPartyOrder(save, id, order) {
 }
 
 export const firstEnemy = {name: 'Stormbound Sentinel', health: 21, power: 7};
-export const stormvaultEnemy = {name: 'Stormvault Warden', health: 30, power: 9};
+const stormvaultEnemy = {name: 'Stormvault Warden', health: 30, power: 9};
+const cinderEnemy = {name: 'Cinder Revenant', health: 30, power: 10, repeatCharge: true};
+export const campaignEnemies = new Map([
+  ['awakening', firstEnemy],
+  ['stormvault', stormvaultEnemy],
+  ['cinder', cinderEnemy],
+]);
+
+export const cinderReward = Object.freeze({
+  id: 'cinder-pass-reward',
+  itemId: 'cinder-sigil',
+  name: 'Cinder Sigil',
+});
+const cinderQuestId = 'cinder-pass';
+
+export function hasCinderReward(save) {
+  return Array.isArray(save.inventory) && save.inventory.some(item => item?.id === cinderReward.id);
+}
+
+export function canEnterCinderPass(save) {
+  return save.checkpointId === 'stormvault-cleared' && hasCitadelInfirmary(save) &&
+    Array.isArray(save.inventory) && save.party[0]?.hp > 0 &&
+    save.quests?.[cinderQuestId]?.status !== 'completed';
+}
+
+function completeCinderPass(save) {
+  const {id, itemId} = cinderReward;
+  return {
+    ...save,
+    inventory: hasCinderReward(save) ? save.inventory : [...save.inventory, {id, itemId}],
+    quests: {...save.quests, [cinderQuestId]: {status: 'completed'}},
+  };
+}
 export const citadelReward = Object.freeze({
   id: 'stormvault-warden-reward',
   itemId: 'citadel-keystone',
@@ -88,7 +120,7 @@ export function buildCitadelInfirmary(save) {
 }
 
 export function canRestAtCitadel(save) {
-  return save.checkpointId === 'stormvault-cleared' && hasCitadelInfirmary(save) &&
+  return ['stormvault-cleared', 'cinder-cleared'].includes(save.checkpointId) && hasCitadelInfirmary(save) &&
     save.party.some(member => member.hp < maxHealth(member));
 }
 
@@ -153,8 +185,9 @@ export function maxHealth(leader) {
   return classes.get(leader.classId).health + (leader.level - 1) * healthPerLevel;
 }
 
-export function isEnemyCharging(encounter) {
-  return encounter.turn === 2;
+export function isEnemyCharging(encounter, enemy = firstEnemy) {
+  const turn = encounter.turn ?? 0;
+  return enemy.repeatCharge ? turn % 3 === 2 : turn === 2;
 }
 
 export function awakeningAction(save, action) {
@@ -163,12 +196,25 @@ export function awakeningAction(save, action) {
   const checkpoint = save.checkpointId;
   if (checkpoint === 'awakening-cleared' && action === 'claim-reward') return grantSentinelReward(save);
 
+  if (checkpoint === 'cinder-defeated' && action === 'retreat-cinder') {
+    return {...save, checkpointId: 'stormvault-cleared'};
+  }
+
   const enteringVault = action === 'enter-stormvault' && canEnterStormvault(save);
-  const inVault = enteringVault || checkpoint === 'stormvault-encounter' || checkpoint === 'stormvault-defeated';
-  const enemy = inVault ? stormvaultEnemy : firstEnemy;
-  const area = inVault ? 'stormvault' : 'awakening';
+  if (action === 'enter-cinder' && canEnterCinderPass(save)) {
+    return {
+      ...save,
+      checkpointId: 'cinder-encounter',
+      encounter: {enemyHp: cinderEnemy.health, abilityUses: startingAbilityUses, turn: 0},
+      quests: {...save.quests, [cinderQuestId]: {status: 'active'}},
+    };
+  }
+
+  const area = enteringVault ? 'stormvault' : checkpoint?.split('-')[0];
+  const enemy = campaignEnemies.get(area);
+  if (!enemy) return save;
   if (enteringVault || (checkpoint === 'awakening-start' && action === 'enter') ||
-      (checkpoint === area + '-defeated' && action === 'retry')) {
+      (area !== 'cinder' && checkpoint === area + '-defeated' && action === 'retry')) {
     return {
       ...save,
       checkpointId: area + '-encounter',
@@ -182,7 +228,7 @@ export function awakeningAction(save, action) {
   const usingAbility = action === 'ability';
   const guarding = action === 'guard';
   const turn = save.encounter.turn ?? 0;
-  const charged = isEnemyCharging(save.encounter);
+  const charged = isEnemyCharging(save.encounter, enemy);
   const remainingUses = save.encounter.abilityUses ?? startingAbilityUses;
   if (usingAbility && remainingUses === 0) return save;
   const abilityUses = remainingUses - Number(usingAbility);
@@ -204,7 +250,9 @@ export function awakeningAction(save, action) {
       encounter: {enemyHp, damage, retaliation: 0, abilityUses},
       party,
     };
-    return inVault ? completeStormvault(cleared) : grantSentinelReward(cleared);
+    if (area === 'cinder') return completeCinderPass(cleared);
+    if (area === 'stormvault') return completeStormvault(cleared);
+    return grantSentinelReward(cleared);
   }
 
   const attackPower = enemy.power + (charged ? 4 : 0);

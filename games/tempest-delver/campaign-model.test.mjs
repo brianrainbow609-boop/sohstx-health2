@@ -95,6 +95,31 @@ test('the Citadel infirmary spends one Keystone and restores party health on res
   assert.equal(restAtCitadel(fighting), fighting);
 });
 
+test('Cinder Pass uses current health, lets a defeated party retreat and rewards victory once', () => {
+  const start = campaign();
+  const upgraded = {...start, checkpointId: 'stormvault-cleared', inventory: [],
+    citadel: {infirmary: 1}, party: [{id: 'leader', classId: 'guardian', level: 3, xp: 40, hp: 1}]};
+  assert.equal(awakeningAction(start, 'enter-cinder'), start);
+  const entered = awakeningAction(upgraded, 'enter-cinder');
+  assert.equal(entered.checkpointId, 'cinder-encounter');
+  assert.equal(entered.party[0].hp, 1);
+  const defeated = awakeningAction(entered, 'strike');
+  assert.equal(defeated.checkpointId, 'cinder-defeated');
+  assert.equal(defeated.inventory.length, 0);
+  const returned = awakeningAction(defeated, 'retreat-cinder');
+  assert.equal(awakeningAction(returned, 'enter-cinder'), returned);
+  let fight = awakeningAction(restAtCitadel(returned), 'enter-cinder');
+  for (const action of ['ability', 'ability', 'guard', 'strike', 'strike']) {
+    fight = awakeningAction(fight, action);
+  }
+  assert.equal(fight.checkpointId, 'cinder-cleared');
+  assert.equal(fight.quests['cinder-pass'].status, 'completed');
+  assert.deepEqual(fight.inventory, [{id: 'cinder-pass-reward', itemId: 'cinder-sigil'}]);
+  assert.equal(fight.party[0].xp, 60);
+  assert.equal(awakeningAction(fight, 'enter-cinder'), fight);
+  assert.equal(restAtCitadel(fight).party[0].hp, 44);
+});
+
 test('defeat awards no XP and retry restores the starting encounter', () => {
   let next = awakeningAction(campaign('mage'), 'enter');
   next.party[0].hp = 1;

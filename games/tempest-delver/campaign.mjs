@@ -1,9 +1,10 @@
 import {
   awakeningAction, canClaimSentinelReward, canEnterStormvault, canRecruit, canTradeForStormvaultMap, classes,
-  citadelReward, createLeader, firstEnemy, hasCitadelReward, hasSentinelReward, hasStormvaultMap,
-  isEnemyCharging, maxHealth, stormvaultEnemy,
+  citadelReward, createLeader, hasCitadelReward, hasSentinelReward, hasStormvaultMap,
+  isEnemyCharging, maxHealth,
   partyOrders, recruitCompanion, recruits, sentinelReward, setPartyOrder, startingAbilityUses,
-  buildCitadelInfirmary, canBuildCitadelInfirmary, canRestAtCitadel, hasCitadelInfirmary,
+  buildCitadelInfirmary, campaignEnemies, canBuildCitadelInfirmary, canEnterCinderPass,
+  canRestAtCitadel, cinderReward, hasCinderReward, hasCitadelInfirmary,
   restAtCitadel, tradeForStormvaultMap,
 } from './campaign-model.mjs';
 
@@ -124,14 +125,14 @@ function loadCampaign() {
     if (rewardCollected) inventory.push(sentinelReward.name);
     if (mapped) inventory.push('Stormvault Map');
     if (hasCitadelReward(save)) inventory.push(citadelReward.name);
+    if (hasCinderReward(save)) inventory.push(cinderReward.name);
+    const enemy = campaignEnemies.get(checkpoint?.split('-')[0]);
     reward.hidden = inventory.length === 0;
     reward.textContent = 'Inventory: ' + inventory.join(', ');
     if (checkpoint === 'awakening-start') {
       report.textContent = 'A stormbound sentinel blocks the path out of the ruins.';
       available.push('enter');
-    } else if (checkpoint === 'awakening-encounter' || checkpoint === 'stormvault-encounter') {
-      const inVault = checkpoint === 'stormvault-encounter';
-      const enemy = inVault ? stormvaultEnemy : firstEnemy;
+    } else if (enemy && checkpoint.endsWith('-encounter')) {
       if (!Number.isSafeInteger(save.encounter?.enemyHp) || save.encounter.enemyHp < 1 ||
           save.encounter.enemyHp > enemy.health || leader.hp === 0) {
         report.textContent = 'The encounter could not be loaded.';
@@ -139,8 +140,8 @@ function loadCampaign() {
         const exchange = save.encounter.damage !== undefined
           ? 'Dealt ' + save.encounter.damage + ' damage. Took ' + save.encounter.retaliation + '. '
           : '';
-        const warning = isEnemyCharging(save.encounter)
-          ? (inVault ? 'The Warden' : 'The Sentinel') + ' is charging a heavy strike. Guard to reduce damage. '
+        const warning = isEnemyCharging(save.encounter, enemy)
+          ? 'The ' + enemy.name.split(' ').at(-1) + ' is charging a heavy strike. Guard to reduce damage. '
           : '';
         report.textContent = exchange + warning + enemy.name + ' · HP ' + save.encounter.enemyHp + '/' +
           enemy.health + ' · Your HP ' + leader.hp + '/' + maxHealth(leader);
@@ -155,11 +156,15 @@ function loadCampaign() {
     } else if (checkpoint === 'stormvault-defeated') {
       report.textContent = 'The Warden drove you back. You can retry at full health.';
       available.push('retry');
-    } else if (checkpoint === 'stormvault-cleared') {
+    } else if (checkpoint === 'cinder-defeated') {
+      report.textContent = 'The Revenant defeated your party. Return to the Citadel to recover.';
+      available.push('retreat-cinder');
+    } else if (checkpoint === 'stormvault-cleared' || checkpoint === 'cinder-cleared') {
       const built = hasCitadelInfirmary(save);
       const canBuild = canBuildCitadelInfirmary(save);
       const canRest = canRestAtCitadel(save);
-      report.textContent = 'Stormvault cleared.';
+      report.textContent = checkpoint === 'cinder-cleared' ? 'Cinder Pass cleared.' : 'Stormvault cleared.';
+      if (canEnterCinderPass(save)) available.push('enter-cinder');
       citadel.hidden = !built && !canBuild;
       build.hidden = !canBuild;
       rest.hidden = !built;
