@@ -162,6 +162,30 @@ test('Ash Gate armor rewards guarding a charge and pays out only once', () => {
   assert.equal(awakeningAction(fight, 'enter-ash'), fight);
 });
 
+test('Ember Marches routes trade party health for supplies and can only pay out once', () => {
+  const start = campaign();
+  assert.equal(awakeningAction(start, 'scout-marches'), start);
+  const gate = {...start, checkpointId: 'ash-cleared', inventory: [{id: 'ash-gate-reward', itemId: 'ash-gate-seal'}],
+    citadel: {infirmary: 1, supplies: 4}, party: [{...start.party[0], hp: 4}]};
+  let crossing = awakeningAction(gate, 'scout-marches');
+  assert.equal(awakeningAction(crossing, 'ravine'), crossing);
+  const safe = awakeningAction(awakeningAction(crossing, 'causeway'), 'recover-marches');
+  assert.equal(safe.party[0].hp, 4);
+  assert.equal(safe.citadel.supplies, 5);
+  assert.equal(awakeningAction(safe, 'recover-marches'), safe);
+  assert.equal(awakeningAction(safe, 'scout-marches'), safe);
+
+  const rested = restAtCitadel(awakeningAction(crossing, 'return-marches'));
+  crossing = awakeningAction(rested, 'scout-marches');
+  const ravine = awakeningAction(crossing, 'ravine');
+  assert.equal(ravine.party[0].hp, 28);
+  assert.equal(awakeningAction(ravine, 'causeway'), ravine);
+  const recovered = awakeningAction(ravine, 'recover-marches');
+  assert.equal(recovered.citadel.supplies, 6);
+  assert.equal(recovered.citadel.infirmary, 1);
+  assert.deepEqual(recovered.quests['ember-marches'], {status: 'completed', route: 'ravine'});
+});
+
 test('defeat awards no XP and retry restores the starting encounter', () => {
   let next = awakeningAction(campaign('mage'), 'enter');
   next.party[0].hp = 1;

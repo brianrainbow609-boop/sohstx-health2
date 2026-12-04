@@ -17,7 +17,7 @@ export const partyOrders = new Map([
 
 export function canRecruit(save, id) {
   return recruits.has(id) &&
-    ['awakening-start', 'awakening-defeated', 'awakening-cleared', 'stormvault-defeated', 'stormvault-cleared', 'cinder-cleared', 'ash-cleared'].includes(save.checkpointId) &&
+    ['awakening-start', 'awakening-defeated', 'awakening-cleared', 'stormvault-defeated', 'stormvault-cleared', 'cinder-cleared', 'ash-cleared', 'marches-cleared'].includes(save.checkpointId) &&
     save.party.length < 4 && !save.party.some(member => member.id === id);
 }
 
@@ -180,7 +180,7 @@ export function buildCitadelInfirmary(save) {
 }
 
 export function canRestAtCitadel(save) {
-  return ['stormvault-cleared', 'cinder-cleared', 'ash-cleared'].includes(save.checkpointId) && hasCitadelInfirmary(save) &&
+  return ['stormvault-cleared', 'cinder-cleared', 'ash-cleared', 'marches-cleared'].includes(save.checkpointId) && hasCitadelInfirmary(save) &&
     save.party.some(member => member.hp < maxHealth(member));
 }
 
@@ -250,7 +250,61 @@ export function isEnemyCharging(encounter, enemy = firstEnemy) {
   return enemy.repeatCharge ? turn % 3 === 2 : turn === 2;
 }
 
+const marchesQuestId = 'ember-marches';
+const ravineHealthCost = 4;
+export const marchesRoutes = new Map([
+  ['causeway', {name: 'Stone Causeway', supplies: 1, healthCost: 0}],
+  ['ravine', {name: 'Cinder Ravine', supplies: 2, healthCost: ravineHealthCost}],
+]);
+
+export function canScoutMarches(save) {
+  return save.checkpointId === 'ash-cleared' && hasAshReward(save) &&
+    save.quests?.[marchesQuestId]?.status !== 'completed';
+}
+
+export function canTakeMarchesRoute(save, routeId) {
+  const route = marchesRoutes.get(routeId);
+  return save.checkpointId === 'marches-crossing' && route &&
+    (!route.healthCost || save.party.every(member => member.hp > route.healthCost));
+}
+
+function marchesAction(save, action) {
+  if (action === 'scout-marches' && canScoutMarches(save)) {
+    return {...save, checkpointId: 'marches-crossing',
+      quests: {...save.quests, [marchesQuestId]: {status: 'active'}}};
+  }
+  if (action === 'return-marches' && save.checkpointId === 'marches-crossing') {
+    return {...save, checkpointId: 'ash-cleared'};
+  }
+  if (canTakeMarchesRoute(save, action)) {
+    const {healthCost} = marchesRoutes.get(action);
+    return {
+      ...save,
+      checkpointId: 'marches-cache',
+      party: healthCost ? save.party.map(member => ({...member, hp: member.hp - healthCost})) : save.party,
+      quests: {...save.quests, [marchesQuestId]: {status: 'active', route: action}},
+    };
+  }
+  const quest = save.quests?.[marchesQuestId];
+  const route = marchesRoutes.get(quest?.route);
+  if (action === 'recover-marches' && save.checkpointId === 'marches-cache' &&
+      quest?.status === 'active' && route) {
+    const supplies = save.citadel?.supplies ?? 0;
+    if (!Number.isSafeInteger(supplies) || supplies < 0 || !Number.isSafeInteger(supplies + route.supplies)) return save;
+    return {
+      ...save,
+      checkpointId: 'marches-cleared',
+      citadel: {...save.citadel, supplies: supplies + route.supplies},
+      quests: {...save.quests, [marchesQuestId]: {...quest, status: 'completed'}},
+    };
+  }
+  return save;
+}
+
 export function awakeningAction(save, action) {
+  if (['scout-marches', 'return-marches', 'recover-marches'].includes(action) || marchesRoutes.has(action)) {
+    return marchesAction(save, action);
+  }
   const [leader, ...companions] = save.party;
   const startingClass = classes.get(leader.classId);
   const checkpoint = save.checkpointId;

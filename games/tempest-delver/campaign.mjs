@@ -5,7 +5,7 @@ import {
   partyOrders, recruitCompanion, recruits, sentinelReward, setPartyOrder, startingAbilityUses,
   buildCitadelInfirmary, campaignEnemies, canBuildCitadelInfirmary, canEnterCinderPass,
   canRestAtCitadel, cinderReward, hasCinderReward, hasCitadelInfirmary,
-  ashReward, canEnterAshGate, hasAshReward,
+  ashReward, canEnterAshGate, canScoutMarches, canTakeMarchesRoute, hasAshReward, marchesRoutes,
   canForgeEmberEdge, emberEdge, forgeEmberEdge, hasEmberEdge, leaderAttackPower,
   restAtCitadel, tradeForStormvaultMap,
 } from './campaign-model.mjs';
@@ -173,14 +173,32 @@ function loadCampaign() {
     } else if (checkpoint === 'ash-defeated') {
       report.textContent = 'The Keeper held the Ash Gate. Return to the Citadel to recover.';
       available.push('retreat-ash');
-    } else if (['stormvault-cleared', 'cinder-cleared', 'ash-cleared'].includes(checkpoint)) {
+    } else if (checkpoint === 'marches-crossing') {
+      const canTakeRavine = canTakeMarchesRoute(save, 'ravine');
+      report.textContent = 'Ember Marches. The Stone Causeway is safe and has one crate. ' +
+        'The Cinder Ravine has two crates but costs each party member 4 HP.' +
+        (canTakeRavine ? '' : ' Everyone needs more than 4 HP to take the ravine.');
+      available.push('causeway', 'return-marches');
+      if (canTakeRavine) available.push('ravine');
+    } else if (checkpoint === 'marches-cache') {
+      const route = marchesRoutes.get(save.quests?.['ember-marches']?.route);
+      if (route) {
+        report.textContent = route.name + '. You found ' + route.supplies +
+          (route.supplies === 1 ? ' supply crate.' : ' supply crates.');
+        available.push('recover-marches');
+      } else {
+        report.textContent = 'The Ember Marches route could not be loaded.';
+      }
+    } else if (['stormvault-cleared', 'cinder-cleared', 'ash-cleared', 'marches-cleared'].includes(checkpoint)) {
       const built = hasCitadelInfirmary(save);
       const canBuild = canBuildCitadelInfirmary(save);
       const canRest = canRestAtCitadel(save);
       const result = {'stormvault-cleared': 'Stormvault cleared.', 'cinder-cleared': 'Cinder Pass cleared.',
-        'ash-cleared': 'Ash Gate secured. The Citadel has its first route beyond the pass.'};
+        'ash-cleared': 'Ash Gate secured. The Citadel has its first route beyond the pass.',
+        'marches-cleared': 'Ember Marches scouted. Citadel supply crates: ' + (save.citadel?.supplies ?? 0) + '.'};
       report.textContent = result[checkpoint];
       if (canEnterAshGate(save)) available.push('enter-ash');
+      if (canScoutMarches(save)) available.push('scout-marches');
       if (canEnterCinderPass(save)) available.push('enter-cinder');
       citadel.hidden = !built && !canBuild;
       build.hidden = !canBuild;
