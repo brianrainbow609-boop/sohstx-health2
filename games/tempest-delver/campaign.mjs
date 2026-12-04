@@ -3,7 +3,8 @@ import {
   citadelReward, createLeader, firstEnemy, hasCitadelReward, hasSentinelReward, hasStormvaultMap,
   isEnemyCharging, maxHealth, stormvaultEnemy,
   partyOrders, recruitCompanion, recruits, sentinelReward, setPartyOrder, startingAbilityUses,
-  tradeForStormvaultMap,
+  buildCitadelInfirmary, canBuildCitadelInfirmary, canRestAtCitadel, hasCitadelInfirmary,
+  restAtCitadel, tradeForStormvaultMap,
 } from './campaign-model.mjs';
 
 const key = 'sohstx.tempest-delver.campaign';
@@ -18,6 +19,12 @@ const vendor = document.getElementById('campaign-vendor');
 const vendorStatus = document.getElementById('campaign-vendor-status');
 const trade = document.getElementById('campaign-trade');
 trade.addEventListener('click', () => updateCampaign(tradeForStormvaultMap));
+const citadel = document.getElementById('campaign-citadel');
+const citadelStatus = document.getElementById('campaign-citadel-status');
+const build = document.getElementById('campaign-build-infirmary');
+const rest = document.getElementById('campaign-rest');
+build.addEventListener('click', () => updateCampaign(buildCitadelInfirmary));
+rest.addEventListener('click', () => updateCampaign(restAtCitadel));
 const actions = [...encounter.querySelectorAll('button')];
 const ability = actions.find(button => button.value === 'ability');
 const partyPanel = document.getElementById('campaign-party');
@@ -71,6 +78,7 @@ function loadCampaign() {
   encounter.hidden = true;
   partyPanel.hidden = true;
   vendor.hidden = true;
+  citadel.hidden = true;
   try {
     rawSave = localStorage.getItem(key);
     if (rawSave === null) {
@@ -148,7 +156,17 @@ function loadCampaign() {
       report.textContent = 'The Warden drove you back. You can retry at full health.';
       available.push('retry');
     } else if (checkpoint === 'stormvault-cleared') {
-      report.textContent = 'Stormvault cleared. The Citadel Keystone is ready to bring home.';
+      const built = hasCitadelInfirmary(save);
+      const canBuild = canBuildCitadelInfirmary(save);
+      const canRest = canRestAtCitadel(save);
+      report.textContent = 'Stormvault cleared.';
+      citadel.hidden = !built && !canBuild;
+      build.hidden = !canBuild;
+      rest.hidden = !built;
+      rest.disabled = !canRest;
+      citadelStatus.textContent = built
+        ? (canRest ? 'Infirmary built. Your party can rest here.' : 'Infirmary built. Your party is at full health.')
+        : 'Use the Citadel Keystone to build an infirmary for your party.';
     } else if (checkpoint === 'awakening-cleared') {
       report.textContent = 'Sentinel defeated. ' + leader.xp + ' total XP.';
       if (canClaimSentinelReward(save)) available.push('claim-reward');

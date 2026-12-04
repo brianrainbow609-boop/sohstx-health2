@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { awakeningAction, createLeader, isEnemyCharging, recruitCompanion, setPartyOrder, tradeForStormvaultMap } from './campaign-model.mjs';
+import { awakeningAction, buildCitadelInfirmary, createLeader, isEnemyCharging, recruitCompanion, restAtCitadel, setPartyOrder, tradeForStormvaultMap } from './campaign-model.mjs';
 
 function campaign(classId = 'guardian') {
   return { checkpointId: 'awakening-start', party: [createLeader(classId)] };
@@ -68,6 +68,31 @@ test('Stormvault requires the map quest, supports retry and awards the keystone 
   assert.deepEqual(resumed.inventory.at(-1), {id: 'stormvault-warden-reward', itemId: 'citadel-keystone'});
   assert.equal(resumed.party[0].xp, 20);
   assert.equal(awakeningAction(resumed, 'enter-stormvault'), resumed);
+});
+
+test('the Citadel infirmary spends one Keystone and restores party health on rest', () => {
+  const start = campaign();
+  assert.equal(buildCitadelInfirmary(start), start);
+  assert.equal(restAtCitadel(start), start);
+  const keystone = {id: 'stormvault-warden-reward', itemId: 'citadel-keystone'};
+  const map = {id: 'awakening-stormvault-map', itemId: 'stormvault-map'};
+  const cleared = {
+    ...start,
+    checkpointId: 'stormvault-cleared',
+    inventory: [map, keystone],
+    citadel: {existingUpgrade: 1},
+    party: [{...createLeader('guardian'), hp: 16}, {...createLeader('mage'), id: 'oren', hp: 4}],
+  };
+  const built = buildCitadelInfirmary(cleared);
+  assert.deepEqual(built.inventory, [map]);
+  assert.deepEqual(built.citadel, {existingUpgrade: 1, infirmary: 1});
+  assert.equal(buildCitadelInfirmary(built), built);
+  const rested = restAtCitadel(built);
+  assert.deepEqual(rested.party.map(member => member.hp), [32, 20]);
+  assert.equal(rested.inventory, built.inventory);
+  assert.equal(restAtCitadel(rested), rested);
+  const fighting = {...built, checkpointId: 'stormvault-encounter'};
+  assert.equal(restAtCitadel(fighting), fighting);
 });
 
 test('defeat awards no XP and retry restores the starting encounter', () => {

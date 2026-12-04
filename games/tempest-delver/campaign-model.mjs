@@ -68,6 +68,35 @@ export function hasCitadelReward(save) {
     save.inventory.some(item => item?.id === citadelReward.id && item.itemId === citadelReward.itemId);
 }
 
+export function hasCitadelInfirmary(save) {
+  return save.citadel?.infirmary === 1;
+}
+
+export function canBuildCitadelInfirmary(save) {
+  return save.checkpointId === 'stormvault-cleared' && hasCitadelReward(save) &&
+    !Object.hasOwn(save.citadel ?? {}, 'infirmary') &&
+    (save.citadel == null || (typeof save.citadel === 'object' && !Array.isArray(save.citadel)));
+}
+
+export function buildCitadelInfirmary(save) {
+  if (!canBuildCitadelInfirmary(save)) return save;
+  return {
+    ...save,
+    inventory: save.inventory.filter(item => item?.id !== citadelReward.id),
+    citadel: {...save.citadel, infirmary: 1},
+  };
+}
+
+export function canRestAtCitadel(save) {
+  return save.checkpointId === 'stormvault-cleared' && hasCitadelInfirmary(save) &&
+    save.party.some(member => member.hp < maxHealth(member));
+}
+
+export function restAtCitadel(save) {
+  if (!canRestAtCitadel(save)) return save;
+  return {...save, party: save.party.map(member => ({...member, hp: maxHealth(member)}))};
+}
+
 function completeStormvault(save) {
   const {id, itemId} = citadelReward;
   return {

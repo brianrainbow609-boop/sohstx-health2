@@ -319,6 +319,20 @@ test('Awakening resumes a fight after reload and awards the level once', async (
     }
     await page.getByText('Inventory: Stormvault Map, Citadel Keystone', {exact: true}).waitFor();
     assert.equal((await savedCampaign(page)).quests['awakening-stormvault'].status, 'completed');
+    await page.getByRole('button', {name: 'Build infirmary'}).click();
+    await page.getByText('Infirmary built. Your party can rest here.', {exact: true}).waitFor();
+    await page.getByRole('button', {name: 'Rest party'}).click();
+    await page.getByText('Infirmary built. Your party is at full health.', {exact: true}).waitFor();
+    const upgraded = await savedCampaign(page);
+    assert.equal(upgraded.citadel.infirmary, 1);
+    assert.equal(upgraded.party[0].hp, 40);
+    assert.deepEqual(upgraded.inventory, traded.inventory);
+    await page.reload();
+    await openCampaign();
+    await page.getByText('Infirmary built. Your party is at full health.', {exact: true}).waitFor();
+    assert.equal(await page.getByRole('button', {name: 'Build infirmary'}).isVisible(), false);
+    assert.equal(await page.getByRole('button', {name: 'Rest party'}).isEnabled(), false);
+    assert.deepEqual(await savedCampaign(page), upgraded);
     assert.deepEqual(await save(page), legacy);
   }, context => seed(context));
 });
