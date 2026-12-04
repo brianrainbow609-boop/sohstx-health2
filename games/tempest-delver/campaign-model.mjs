@@ -2,12 +2,14 @@ export const classes = new Map([
   ['warrior', {name: 'Warrior', health: 26, power: 7, guard: 3, ability: 'Heavy Slash', bonus: 3, ward: 0}],
   ['guardian', {name: 'Guardian', health: 32, power: 4, guard: 6, ability: 'Shield Bash', bonus: 3, ward: 3}],
   ['mage', {name: 'Mage', health: 20, power: 8, guard: 2, ability: 'Storm Spark', bonus: 4, ward: 0}],
+  ['ranger', {name: 'Ranger', health: 24, power: 6, guard: 3, ability: 'Pinning Shot', bonus: 3, ward: 0, recruitOnly: true, focus: 3}],
 ]);
 
 export const recruits = new Map([
   ['tamsin', {name: 'Tamsin', classId: 'warrior'}],
   ['ilya', {name: 'Ilya', classId: 'guardian'}],
   ['oren', {name: 'Oren', classId: 'mage'}],
+  ['sable', {name: 'Sable', classId: 'ranger'}],
 ]);
 
 export const partyOrders = new Map([
@@ -16,15 +18,39 @@ export const partyOrders = new Map([
 ]);
 
 export function canRecruit(save, id) {
-  return recruits.has(id) &&
+  return recruits.has(id) && (id !== 'sable' || canManageReserves(save)) &&
     ['awakening-start', 'awakening-defeated', 'awakening-cleared', 'stormvault-defeated', 'stormvault-cleared', 'cinder-cleared', 'ash-cleared', 'marches-cleared', 'watch-cleared', 'frost-cleared', 'frost-shelter'].includes(save.checkpointId) &&
-    save.party.length < 4 && !save.party.some(member => member.id === id);
+    save.party.length < 4 && ![...save.party, ...(save.reserves ?? [])].some(member => member.id === id);
 }
 
 export function recruitCompanion(save, id) {
   if (!canRecruit(save, id)) return save;
   const member = {...createLeader(recruits.get(id).classId), id, order: 'focus'};
   return {...save, party: [...save.party, member]};
+}
+
+export function canManageReserves(save) {
+  return save.checkpointId === 'frost-shelter' && hasRescuedWhitepinePatrol(save);
+}
+
+export function moveCompanionToReserve(save, id) {
+  const member = save.party.find(candidate => candidate.id === id);
+  if (!canManageReserves(save) || !recruits.has(id) || !member || member === save.party[0]) return save;
+  return {
+    ...save,
+    party: save.party.filter(candidate => candidate !== member),
+    reserves: [...(save.reserves ?? []), member],
+  };
+}
+
+export function activateReserve(save, id) {
+  const member = save.reserves?.find(candidate => candidate.id === id);
+  if (!canManageReserves(save) || !member || save.party.length >= 4) return save;
+  return {
+    ...save,
+    party: [...save.party, member],
+    reserves: save.reserves.filter(candidate => candidate !== member),
+  };
 }
 
 export function setPartyOrder(save, id, order) {
@@ -531,7 +557,8 @@ export function awakeningAction(save, action) {
   if (usingAbility && remainingUses === 0) return save;
   const abilityUses = remainingUses - Number(usingAbility);
   const support = companions.filter(member => member.hp > 0);
-  const focus = support.filter(member => member.order === 'focus').length * 2;
+  const focus = support.filter(member => member.order === 'focus')
+    .reduce((damage, member) => damage + (classes.get(member.classId).focus ?? 2), 0);
   const protection = support.filter(member => member.order === 'defend').length * 2;
   const armor = save.encounter.exposed === true ? 0 : (enemy.armor ?? 0);
   const damage = guarding ? 0 : Math.max(1, focus + leaderAttackPower(save) +

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { awakeningAction, buildCitadelInfirmary, campaignEnemies, equipFrostMantle, frostAttackBonus, createLeader, forgeEmberEdge, isEnemyCharging, recruitCompanion, repairMarchesBridge, restAtCitadel, restAtFrostShelter, setPartyOrder, tradeForStormvaultMap } from './campaign-model.mjs';
+import { activateReserve, awakeningAction, buildCitadelInfirmary, campaignEnemies, equipFrostMantle, frostAttackBonus, createLeader, forgeEmberEdge, isEnemyCharging, moveCompanionToReserve, recruitCompanion, repairMarchesBridge, restAtCitadel, restAtFrostShelter, setPartyOrder, tradeForStormvaultMap } from './campaign-model.mjs';
 
 function campaign(classId = 'guardian') {
   return { checkpointId: 'awakening-start', party: [createLeader(classId)] };
@@ -268,6 +268,29 @@ test('Whitepine rescue returns to the shelter on victory or retreat, and the man
   assert.equal(rescued.quests['whitepine-patrol'].status, 'completed');
   assert.equal(rescued.party[0].xp, 140);
   assert.equal(awakeningAction(rescued, 'enter-hollow'), rescued);
+});
+
+test('rescuing Sable unlocks shelter reserves without losing companion progress', () => {
+  const start = recruitCompanion(recruitCompanion(recruitCompanion(campaign(), 'tamsin'), 'ilya'), 'oren');
+  const shelter = {...start, checkpointId: 'frost-shelter', quests: {'whitepine-patrol': {status: 'completed'}}};
+  assert.equal(recruitCompanion(shelter, 'sable'), shelter);
+  assert.equal(moveCompanionToReserve(start, 'oren'), start);
+  assert.equal(moveCompanionToReserve(shelter, 'leader'), shelter);
+  const progress = {...shelter.party[3], level: 3, xp: 40, hp: 9, order: 'defend'};
+  const waiting = moveCompanionToReserve({...shelter, party: [...shelter.party.slice(0, 3), progress]}, 'oren');
+  assert.equal(waiting.reserves[0], progress);
+  assert.equal(recruitCompanion(waiting, 'oren'), waiting);
+  const recruited = recruitCompanion(waiting, 'sable');
+  assert.equal(recruited.party.at(-1).classId, 'ranger');
+  assert.equal(activateReserve(recruited, 'oren'), recruited);
+  const restored = activateReserve(moveCompanionToReserve(recruited, 'sable'), 'oren');
+  assert.equal(restored.party.at(-1), progress);
+  assert.equal(restored.reserves[0].id, 'sable');
+
+  const strike = party => awakeningAction({...shelter, party, checkpointId: 'hollow-encounter',
+    encounter: {enemyHp: 46, turn: 0, abilityUses: 2}}, 'strike').encounter.damage;
+  assert.equal(strike([shelter.party[0], recruited.party.at(-1)]),
+    strike([shelter.party[0], shelter.party[1]]) + 1);
 });
 
 test('defeat awards no XP and retry restores the starting encounter', () => {

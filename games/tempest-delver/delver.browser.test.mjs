@@ -463,6 +463,22 @@ test('Awakening resumes a fight after reload and awards the level once', async (
     await page.getByText(/Whitepine patrol rescued/).waitFor();
     assert.equal(await page.getByRole('button', {name: 'Search Whitepine Hollow'}).isVisible(), false);
     assert.deepEqual(await savedCampaign(page), rescued);
+    await page.getByRole('button', {name: 'Recruit Sable'}).click();
+    await page.getByLabel('Sable order').selectOption('defend');
+    await page.waitForFunction(() => JSON.parse(localStorage.getItem('sohstx.tempest-delver.campaign'))
+      .party.some(member => member.id === 'sable' && member.order === 'defend'));
+    await page.getByRole('button', {name: 'Reserve Sable'}).click();
+    await page.getByText(/Sable.*Level 1.*reserve/).waitFor();
+    const reserved = await savedCampaign(page);
+    assert.equal(reserved.reserves[0].order, 'defend');
+    await page.reload();
+    await openCampaign();
+    await page.getByRole('button', {name: 'Activate Sable'}).click();
+    await page.getByLabel('Sable order').waitFor();
+    assert.equal(await page.getByLabel('Sable order').inputValue(), 'defend');
+    const activated = await savedCampaign(page);
+    assert.deepEqual(activated.party.at(-1), reserved.reserves[0]);
+    assert.deepEqual(activated.reserves, []);
     assert.deepEqual(await save(page), legacy);
   }, context => seed(context));
 });

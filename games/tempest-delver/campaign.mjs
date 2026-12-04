@@ -11,6 +11,7 @@ import {
   canEquipFrostMantle, canRestAtFrostShelter, canVisitFrostShelter, equipFrostMantle,
   frostMantle, hasFrostMantle, restAtFrostShelter,
   canEnterWhitepineHollow, hasRescuedWhitepinePatrol,
+  activateReserve, canManageReserves, moveCompanionToReserve,
   canEnterWatchtower, canRepairMarchesBridge, hasMarchesBridge, repairMarchesBridge,
   restAtCitadel, tradeForStormvaultMap,
 } from './campaign-model.mjs';
@@ -65,30 +66,45 @@ for (const [id, {name, classId}] of recruits) {
   for (const [value, label] of partyOrders) order.add(new Option(label, value));
   order.addEventListener('change', () => updateCampaign(save => setPartyOrder(save, id, order.value)));
   orderLabel.append(order);
-  row.append(title, recruit, orderLabel);
+  const reserve = document.createElement('button');
+  reserve.type = 'button';
+  reserve.textContent = 'Reserve ' + name;
+  reserve.addEventListener('click', () => updateCampaign(save => moveCompanionToReserve(save, id)));
+  const activate = document.createElement('button');
+  activate.type = 'button';
+  activate.textContent = 'Activate ' + name;
+  activate.addEventListener('click', () => updateCampaign(save => activateReserve(save, id)));
+  row.append(title, recruit, orderLabel, reserve, activate);
   roster.append(row);
-  recruitControls.set(id, {row, title, recruit, orderLabel, order});
+  recruitControls.set(id, {row, title, recruit, orderLabel, order, reserve, activate});
 }
 
 function renderParty(save) {
   partySize.textContent = save.party.length + ' of 4 party members, including your leader';
-  for (const [id, {row, title, recruit, orderLabel, order}] of recruitControls) {
+  const canManage = canManageReserves(save);
+  for (const [id, {row, title, recruit, orderLabel, order, reserve, activate}] of recruitControls) {
     const member = save.party.find(candidate => candidate.id === id);
+    const waiting = save.reserves?.find(candidate => candidate.id === id);
+    const rosterMember = member ?? waiting;
     const available = canRecruit(save, id);
-    row.hidden = !member && !available;
+    row.hidden = !rosterMember && !available;
     recruit.hidden = !available;
-    title.hidden = !member;
+    title.hidden = !rosterMember;
     orderLabel.hidden = !member;
-    if (member) {
+    reserve.hidden = !canManage || !member;
+    activate.hidden = !canManage || !waiting;
+    activate.disabled = save.party.length >= 4;
+    if (rosterMember) {
       const {name, classId} = recruits.get(id);
-      title.textContent = name + ' · ' + classes.get(classId).name + ' · Level ' + member.level;
-      order.value = member.order;
+      title.textContent = name + ' · ' + classes.get(classId).name + ' · Level ' + rosterMember.level + (waiting ? ' (reserve)' : '');
+      if (member) order.value = member.order;
     }
   }
   partyPanel.hidden = false;
 }
 
-for (const [id, {name, health, power, guard}] of classes) {
+for (const [id, {name, health, power, guard, recruitOnly}] of classes) {
+  if (recruitOnly) continue;
   classPicker.add(new Option(name + ' · HP ' + health + ' · Power ' + power + ' · Guard ' + guard, id));
 }
 
@@ -122,9 +138,14 @@ function loadCampaign() {
       return;
     }
 
-    const companions = Array.isArray(save.party) ? save.party.slice(1) : [];
+    const reserves = save.reserves === undefined ? [] : save.reserves;
+    if (!Array.isArray(save.party) || save.party.length > 4 || !Array.isArray(reserves)) {
+      status.textContent = 'The campaign party could not be loaded.';
+      return;
+    }
+    const companions = [...save.party.slice(1), ...reserves];
     const ids = new Set([leader.id, ...companions.map(member => member?.id)]);
-    if (!Array.isArray(save.party) || save.party.length > 4 || ids.size !== save.party.length ||
+    if (ids.size !== companions.length + 1 ||
         companions.some(member => !recruits.has(member?.id) ||
           recruits.get(member.id).classId !== member.classId || !partyOrders.has(member.order) ||
           !Number.isSafeInteger(member.level) || member.level < 1 ||
@@ -309,7 +330,8 @@ function updateCampaign(change) {
 form.addEventListener('submit', event => {
   event.preventDefault();
   const classId = classPicker.value;
-  if (!classes.has(classId)) return;
+  const startingClass = classes.get(classId);
+  if (!startingClass || startingClass.recruitOnly) return;
 
   updateCampaign(previous => {
     if (previous !== null) return previous;
