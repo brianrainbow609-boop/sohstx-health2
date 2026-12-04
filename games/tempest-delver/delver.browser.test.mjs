@@ -283,11 +283,13 @@ test('Awakening resumes a fight after reload and awards the level once', async (
     await page.waitForFunction(() => document.querySelector('#campaign-report').textContent.includes('HP 3/21'));
     await page.locator('#campaign-encounter').getByRole('button', {name: 'Strike'}).click();
     await page.getByText('Sentinel defeated. 20 total XP.').waitFor();
+    await page.getByText('Inventory: Stormglass Shard', {exact: true}).waitFor();
     const cleared = await savedCampaign(page);
     assert.equal(cleared.party[0].level, 2);
     await page.reload();
     await openCampaign();
     await page.getByText('Sentinel defeated. 20 total XP.').waitFor();
+    await page.getByText('Inventory: Stormglass Shard', {exact: true}).waitFor();
     assert.deepEqual(await savedCampaign(page), cleared);
     assert.deepEqual(await save(page), legacy);
   }, context => seed(context));

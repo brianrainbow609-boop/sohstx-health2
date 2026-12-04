@@ -34,6 +34,22 @@ export function setPartyOrder(save, id, order) {
 }
 
 export const firstEnemy = {name: 'Stormbound Sentinel', health: 21, power: 7};
+export const sentinelReward = Object.freeze({
+  id: 'awakening-sentinel-reward',
+  itemId: 'stormglass-shard',
+  name: 'Stormglass Shard',
+});
+
+export function hasSentinelReward(save) {
+  return Array.isArray(save.inventory) && save.inventory.some(item => item?.id === sentinelReward.id);
+}
+
+function grantSentinelReward(save) {
+  if (hasSentinelReward(save) || (save.inventory !== undefined && !Array.isArray(save.inventory))) return save;
+  const {id, itemId} = sentinelReward;
+  return {...save, inventory: [...(save.inventory ?? []), {id, itemId}]};
+}
+
 const victoryXp = 20;
 const healthPerLevel = 4;
 export const startingAbilityUses = 2;
@@ -54,6 +70,8 @@ export function awakeningAction(save, action) {
   const [leader, ...companions] = save.party;
   const startingClass = classes.get(leader.classId);
   const checkpoint = save.checkpointId;
+  if (checkpoint === 'awakening-cleared' && action === 'claim-reward') return grantSentinelReward(save);
+
   if ((checkpoint === 'awakening-start' && action === 'enter') ||
       (checkpoint === 'awakening-defeated' && action === 'retry')) {
     return {
@@ -85,12 +103,12 @@ export function awakeningAction(save, action) {
       const level = Math.max(member.level, 1 + Math.floor(xp / victoryXp));
       return {...member, xp, level, hp: member.hp + (level - member.level) * healthPerLevel};
     });
-    return {
+    return grantSentinelReward({
       ...save,
       checkpointId: 'awakening-cleared',
       encounter: {enemyHp, damage, retaliation: 0, abilityUses},
       party,
-    };
+    });
   }
 
   const attackPower = firstEnemy.power + (charged ? 4 : 0);

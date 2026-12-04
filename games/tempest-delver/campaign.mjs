@@ -1,6 +1,6 @@
 import {
-  awakeningAction, canRecruit, classes, createLeader, firstEnemy, isSentinelCharging, maxHealth,
-  partyOrders, recruitCompanion, recruits, setPartyOrder, startingAbilityUses,
+  awakeningAction, canRecruit, classes, createLeader, firstEnemy, hasSentinelReward, isSentinelCharging, maxHealth,
+  partyOrders, recruitCompanion, recruits, sentinelReward, setPartyOrder, startingAbilityUses,
 } from './campaign-model.mjs';
 
 const key = 'sohstx.tempest-delver.campaign';
@@ -10,6 +10,7 @@ const classPicker = document.getElementById('campaign-class');
 const status = document.getElementById('campaign-status');
 const encounter = document.getElementById('campaign-encounter');
 const report = document.getElementById('campaign-report');
+const reward = document.getElementById('campaign-reward');
 const actions = [...encounter.querySelectorAll('button')];
 const ability = actions.find(button => button.value === 'ability');
 const partyPanel = document.getElementById('campaign-party');
@@ -101,6 +102,9 @@ function loadCampaign() {
     status.textContent = startingClass.name + ' · Level ' + leader.level + ' · Awakening';
     const checkpoint = save.checkpointId;
     const available = [];
+    const rewardCollected = hasSentinelReward(save);
+    reward.hidden = !rewardCollected;
+    reward.textContent = rewardCollected ? 'Inventory: ' + sentinelReward.name : '';
     if (checkpoint === 'awakening-start') {
       report.textContent = 'A stormbound sentinel blocks the path out of the ruins.';
       available.push('enter');
@@ -127,6 +131,9 @@ function loadCampaign() {
       available.push('retry');
     } else if (checkpoint === 'awakening-cleared') {
       report.textContent = 'Sentinel defeated. ' + leader.xp + ' total XP.';
+      if (!rewardCollected && (save.inventory === undefined || Array.isArray(save.inventory))) {
+        available.push('claim-reward');
+      }
     } else {
       report.textContent = 'This campaign checkpoint requires a compatible version.';
     }

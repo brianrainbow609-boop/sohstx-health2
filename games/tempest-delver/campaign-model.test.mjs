@@ -17,6 +17,12 @@ test('old campaign saves can start Awakening and victory advances XP once', () =
   assert.equal(next.checkpointId, 'awakening-cleared');
   assert.equal(next.party[0].level, 2);
   assert.equal(next.party[0].xp, 20);
+  assert.deepEqual(next.inventory, [{id: 'awakening-sentinel-reward', itemId: 'stormglass-shard'}]);
+  assert.equal(awakeningAction(next, 'claim-reward'), next);
+  const priorVictory = {...next, inventory: [{id: 'old-item', itemId: 'old-item'}]};
+  const claimed = awakeningAction(priorVictory, 'claim-reward');
+  assert.deepEqual(claimed.inventory, [...priorVictory.inventory, ...next.inventory]);
+  assert.equal(claimed.party, priorVictory.party);
   assert.equal(next.party[0].hp, 31);
   assert.equal(awakeningAction(next, 'ability'), next);
   assert.equal(awakeningAction(next, 'enter'), next);
@@ -28,6 +34,8 @@ test('defeat awards no XP and retry restores the starting encounter', () => {
   next = awakeningAction(next, 'strike');
   assert.equal(next.checkpointId, 'awakening-defeated');
   assert.equal(next.party[0].xp, 0);
+  assert.equal(awakeningAction(next, 'claim-reward'), next);
+  assert.equal(next.inventory, undefined);
   assert.equal(awakeningAction(next, 'strike'), next);
   next = awakeningAction(next, 'retry');
   assert.equal(next.party[0].hp, 20);
