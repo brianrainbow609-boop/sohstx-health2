@@ -5,6 +5,7 @@ import {
   partyOrders, recruitCompanion, recruits, sentinelReward, setPartyOrder, startingAbilityUses,
   buildCitadelInfirmary, campaignEnemies, canBuildCitadelInfirmary, canEnterCinderPass,
   canRestAtCitadel, cinderReward, hasCinderReward, hasCitadelInfirmary,
+  ashReward, canEnterAshGate, hasAshReward,
   canForgeEmberEdge, emberEdge, forgeEmberEdge, hasEmberEdge, leaderAttackPower,
   restAtCitadel, tradeForStormvaultMap,
 } from './campaign-model.mjs';
@@ -132,6 +133,7 @@ function loadCampaign() {
     if (hasCinderReward(save)) inventory.push(cinderReward.name);
     const forged = hasEmberEdge(save);
     if (forged) inventory.push(emberEdge.name);
+    if (hasAshReward(save)) inventory.push(ashReward.name);
     const enemy = campaignEnemies.get(checkpoint?.split('-')[0]);
     reward.hidden = inventory.length === 0;
     reward.textContent = 'Inventory: ' + inventory.join(', ');
@@ -149,7 +151,10 @@ function loadCampaign() {
         const warning = isEnemyCharging(save.encounter, enemy)
           ? 'The ' + enemy.name.split(' ').at(-1) + ' is charging a heavy strike. Guard to reduce damage. '
           : '';
-        report.textContent = exchange + warning + enemy.name + ' · HP ' + save.encounter.enemyHp + '/' +
+        const armor = enemy.armor
+          ? (save.encounter.exposed ? 'The Keeper is exposed for your next attack. ' : 'Armor absorbs 3 damage. Guard the charged strike to create an opening. ')
+          : '';
+        report.textContent = exchange + warning + armor + enemy.name + ' · HP ' + save.encounter.enemyHp + '/' +
           enemy.health + ' · Your HP ' + leader.hp + '/' + maxHealth(leader);
         const uses = save.encounter.abilityUses ?? startingAbilityUses;
         ability.textContent = startingClass.ability + ' (' + uses + ' left)';
@@ -165,11 +170,17 @@ function loadCampaign() {
     } else if (checkpoint === 'cinder-defeated') {
       report.textContent = 'The Revenant defeated your party. Return to the Citadel to recover.';
       available.push('retreat-cinder');
-    } else if (checkpoint === 'stormvault-cleared' || checkpoint === 'cinder-cleared') {
+    } else if (checkpoint === 'ash-defeated') {
+      report.textContent = 'The Keeper held the Ash Gate. Return to the Citadel to recover.';
+      available.push('retreat-ash');
+    } else if (['stormvault-cleared', 'cinder-cleared', 'ash-cleared'].includes(checkpoint)) {
       const built = hasCitadelInfirmary(save);
       const canBuild = canBuildCitadelInfirmary(save);
       const canRest = canRestAtCitadel(save);
-      report.textContent = checkpoint === 'cinder-cleared' ? 'Cinder Pass cleared.' : 'Stormvault cleared.';
+      const result = {'stormvault-cleared': 'Stormvault cleared.', 'cinder-cleared': 'Cinder Pass cleared.',
+        'ash-cleared': 'Ash Gate secured. The Citadel has its first route beyond the pass.'};
+      report.textContent = result[checkpoint];
+      if (canEnterAshGate(save)) available.push('enter-ash');
       if (canEnterCinderPass(save)) available.push('enter-cinder');
       citadel.hidden = !built && !canBuild;
       build.hidden = !canBuild;

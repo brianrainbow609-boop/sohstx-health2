@@ -17,7 +17,7 @@ export const partyOrders = new Map([
 
 export function canRecruit(save, id) {
   return recruits.has(id) &&
-    ['awakening-start', 'awakening-defeated', 'awakening-cleared', 'stormvault-defeated', 'stormvault-cleared', 'cinder-cleared'].includes(save.checkpointId) &&
+    ['awakening-start', 'awakening-defeated', 'awakening-cleared', 'stormvault-defeated', 'stormvault-cleared', 'cinder-cleared', 'ash-cleared'].includes(save.checkpointId) &&
     save.party.length < 4 && !save.party.some(member => member.id === id);
 }
 
@@ -36,10 +36,12 @@ export function setPartyOrder(save, id, order) {
 export const firstEnemy = {name: 'Stormbound Sentinel', health: 21, power: 7};
 const stormvaultEnemy = {name: 'Stormvault Warden', health: 30, power: 9};
 const cinderEnemy = {name: 'Cinder Revenant', health: 30, power: 10, repeatCharge: true};
+const ashEnemy = {name: 'Ash Gate Keeper', health: 38, power: 11, repeatCharge: true, armor: 3};
 export const campaignEnemies = new Map([
   ['awakening', firstEnemy],
   ['stormvault', stormvaultEnemy],
   ['cinder', cinderEnemy],
+  ['ash', ashEnemy],
 ]);
 
 export const cinderReward = Object.freeze({
@@ -48,6 +50,28 @@ export const cinderReward = Object.freeze({
   name: 'Cinder Sigil',
 });
 const cinderQuestId = 'cinder-pass';
+const ashQuestId = 'ash-gate';
+
+export const ashReward = Object.freeze({id: 'ash-gate-reward', itemId: 'ash-gate-seal', name: 'Ash Gate Seal'});
+
+export function hasAshReward(save) {
+  return Array.isArray(save.inventory) && save.inventory.some(item => item?.id === ashReward.id);
+}
+
+export function canEnterAshGate(save) {
+  return save.checkpointId === 'cinder-cleared' && hasCitadelInfirmary(save) &&
+    hasEmberEdge(save) && save.party[0]?.equipment?.weapon === emberEdge.id && save.party[0].hp > 0 &&
+    save.quests?.[ashQuestId]?.status !== 'completed';
+}
+
+function completeAshGate(save) {
+  const {id, itemId} = ashReward;
+  return {
+    ...save,
+    inventory: hasAshReward(save) ? save.inventory : [...save.inventory, {id, itemId}],
+    quests: {...save.quests, [ashQuestId]: {status: 'completed'}},
+  };
+}
 
 export const emberEdge = Object.freeze({
   id: 'citadel-ember-edge',
@@ -156,7 +180,7 @@ export function buildCitadelInfirmary(save) {
 }
 
 export function canRestAtCitadel(save) {
-  return ['stormvault-cleared', 'cinder-cleared'].includes(save.checkpointId) && hasCitadelInfirmary(save) &&
+  return ['stormvault-cleared', 'cinder-cleared', 'ash-cleared'].includes(save.checkpointId) && hasCitadelInfirmary(save) &&
     save.party.some(member => member.hp < maxHealth(member));
 }
 
@@ -236,6 +260,19 @@ export function awakeningAction(save, action) {
     return {...save, checkpointId: 'stormvault-cleared'};
   }
 
+  if (checkpoint === 'ash-defeated' && action === 'retreat-ash') {
+    return {...save, checkpointId: 'cinder-cleared'};
+  }
+
+  if (action === 'enter-ash' && canEnterAshGate(save)) {
+    return {
+      ...save,
+      checkpointId: 'ash-encounter',
+      encounter: {enemyHp: ashEnemy.health, abilityUses: startingAbilityUses, turn: 0},
+      quests: {...save.quests, [ashQuestId]: {status: 'active'}},
+    };
+  }
+
   const enteringVault = action === 'enter-stormvault' && canEnterStormvault(save);
   if (action === 'enter-cinder' && canEnterCinderPass(save)) {
     return {
@@ -250,7 +287,7 @@ export function awakeningAction(save, action) {
   const enemy = campaignEnemies.get(area);
   if (!enemy) return save;
   if (enteringVault || (checkpoint === 'awakening-start' && action === 'enter') ||
-      (area !== 'cinder' && checkpoint === area + '-defeated' && action === 'retry')) {
+      (['awakening', 'stormvault'].includes(area) && checkpoint === area + '-defeated' && action === 'retry')) {
     return {
       ...save,
       checkpointId: area + '-encounter',
@@ -271,8 +308,9 @@ export function awakeningAction(save, action) {
   const support = companions.filter(member => member.hp > 0);
   const focus = support.filter(member => member.order === 'focus').length * 2;
   const protection = support.filter(member => member.order === 'defend').length * 2;
-  const damage = guarding ? 0 : focus + leaderAttackPower(save) +
-    (usingAbility ? startingClass.bonus : 0);
+  const armor = save.encounter.exposed === true ? 0 : (enemy.armor ?? 0);
+  const damage = guarding ? 0 : Math.max(1, focus + leaderAttackPower(save) +
+    (usingAbility ? startingClass.bonus : 0) - armor);
   const enemyHp = Math.max(0, save.encounter.enemyHp - damage);
   if (enemyHp === 0) {
     const party = save.party.map(member => {
@@ -286,6 +324,7 @@ export function awakeningAction(save, action) {
       encounter: {enemyHp, damage, retaliation: 0, abilityUses},
       party,
     };
+    if (area === 'ash') return completeAshGate(cleared);
     if (area === 'cinder') return completeCinderPass(cleared);
     if (area === 'stormvault') return completeStormvault(cleared);
     return grantSentinelReward(cleared);
@@ -295,10 +334,12 @@ export function awakeningAction(save, action) {
   const mitigation = protection + (usingAbility ? startingClass.ward : 0) + (guarding ? 6 : 0);
   const retaliation = Math.max(0, Math.max(1, attackPower - startingClass.guard) - mitigation);
   const hp = Math.max(0, leader.hp - retaliation);
+  const encounter = {enemyHp, damage, retaliation, abilityUses, turn: turn + 1};
+  if (enemy.armor && charged && guarding) encounter.exposed = true;
   return {
     ...save,
     checkpointId: hp === 0 ? area + '-defeated' : checkpoint,
-    encounter: {enemyHp, damage, retaliation, abilityUses, turn: turn + 1},
+    encounter,
     party: [{...leader, hp}, ...companions],
   };
 }

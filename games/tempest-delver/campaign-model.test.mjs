@@ -139,6 +139,29 @@ test('forging spends the Cinder Sigil once and the equipped weapon adds strike d
   assert.equal(strike({...forged, inventory: [map]}).encounter.damage, 4);
 });
 
+test('Ash Gate armor rewards guarding a charge and pays out only once', () => {
+  const start = {...campaign(), checkpointId: 'cinder-cleared', citadel: {infirmary: 1},
+    inventory: [{id: 'cinder-pass-reward', itemId: 'cinder-sigil'}],
+    party: [{id: 'leader', classId: 'guardian', level: 4, xp: 60, hp: 44}]};
+  assert.equal(awakeningAction(start, 'enter-ash'), start);
+  let fight = awakeningAction(forgeEmberEdge(start), 'enter-ash');
+  assert.equal(fight.checkpointId, 'ash-encounter');
+  const first = awakeningAction(fight, 'strike');
+  assert.equal(first.encounter.damage, 6);
+  const second = awakeningAction(first, 'strike');
+  assert.equal(awakeningAction(second, 'strike').encounter.exposed, undefined);
+  const guarded = awakeningAction(second, 'guard');
+  assert.equal(guarded.encounter.exposed, true);
+  fight = awakeningAction(guarded, 'ability');
+  assert.equal(fight.encounter.damage, 12);
+  assert.equal(fight.encounter.exposed, undefined);
+  for (const action of ['ability', 'guard', 'strike']) fight = awakeningAction(fight, action);
+  assert.equal(fight.checkpointId, 'ash-cleared');
+  assert.equal(fight.quests['ash-gate'].status, 'completed');
+  assert.deepEqual(fight.inventory.at(-1), {id: 'ash-gate-reward', itemId: 'ash-gate-seal'});
+  assert.equal(awakeningAction(fight, 'enter-ash'), fight);
+});
+
 test('defeat awards no XP and retry restores the starting encounter', () => {
   let next = awakeningAction(campaign('mage'), 'enter');
   next.party[0].hp = 1;

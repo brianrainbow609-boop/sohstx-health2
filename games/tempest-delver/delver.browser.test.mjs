@@ -358,6 +358,26 @@ test('Awakening resumes a fight after reload and awards the level once', async (
     await page.getByText('Ember Edge equipped. Strike power: 9.', {exact: true}).waitFor();
     assert.equal(await page.getByRole('button', {name: 'Forge Ember Edge with Cinder Sigil'}).isVisible(), false);
     assert.deepEqual(await savedCampaign(page), forged);
+    await page.getByRole('button', {name: 'Approach Ash Gate'}).click();
+    await page.getByText(/Ash Gate Keeper .* HP 38\/38/).waitFor();
+    for (const report of [/HP 32\/38/, /The Keeper is charging/]) {
+      await page.getByRole('button', {name: 'Strike', exact: true}).click();
+      await page.getByText(report).waitFor();
+    }
+    await page.getByRole('button', {name: 'Guard', exact: true}).click();
+    await page.getByText(/The Keeper is exposed/).waitFor();
+    await page.reload();
+    await openCampaign();
+    await page.getByText(/The Keeper is exposed/).waitFor();
+    await page.getByRole('button', {name: /Shield Bash/}).click();
+    await page.getByText(/Dealt 12 damage/).waitFor();
+    await page.getByRole('button', {name: /Shield Bash/}).click();
+    await page.getByText(/The Keeper is charging/).waitFor();
+    await page.getByRole('button', {name: 'Guard', exact: true}).click();
+    await page.getByText(/The Keeper is exposed/).waitFor();
+    await page.getByRole('button', {name: 'Strike', exact: true}).click();
+    await page.getByText(/Ash Gate secured/).waitFor();
+    assert.equal((await savedCampaign(page)).quests['ash-gate'].status, 'completed');
     assert.deepEqual(await save(page), legacy);
   }, context => seed(context));
 });
