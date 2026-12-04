@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { awakeningAction, createLeader } from './campaign-model.mjs';
+import { awakeningAction, createLeader, recruitCompanion, setPartyOrder } from './campaign-model.mjs';
 
 function campaign(classId = 'guardian') {
   return { checkpointId: 'awakening-start', party: [createLeader(classId)] };
@@ -42,4 +42,33 @@ test('each class can clear the first encounter with its ability', () => {
     for (let turn = 0; turn < 3; turn++) next = awakeningAction(next, 'strike');
     assert.equal(next.checkpointId, 'awakening-cleared', classId);
   }
+});
+
+test('recruitment allows three distinct companions and closes during combat', () => {
+  const original = campaign();
+  const first = recruitCompanion(original, 'tamsin');
+  assert.equal(original.party.length, 1);
+  assert.equal(first.party.length, 2);
+  assert.equal(recruitCompanion(first, 'tamsin'), first);
+  const fighting = awakeningAction(first, 'enter');
+  assert.equal(recruitCompanion(fighting, 'ilya'), fighting);
+  const full = recruitCompanion(recruitCompanion(first, 'ilya'), 'oren');
+  assert.equal(full.party.length, 4);
+  assert.equal(recruitCompanion(full, 'unknown'), full);
+});
+
+test('changing a companion order changes the next exchange without spending a turn', () => {
+  const recruited = recruitCompanion(campaign(), 'tamsin');
+  const fighting = awakeningAction(recruited, 'enter');
+  const focused = setPartyOrder(fighting, 'tamsin', 'focus');
+  const defensive = setPartyOrder(fighting, 'tamsin', 'defend');
+  assert.equal(focused.encounter, fighting.encounter);
+  assert.equal(setPartyOrder(focused, 'leader', 'defend'), focused);
+  assert.equal(setPartyOrder(focused, 'tamsin', 'unknown'), focused);
+  const attack = awakeningAction(focused, 'strike');
+  const protect = awakeningAction(defensive, 'strike');
+  assert.equal(attack.encounter.enemyHp, 15);
+  assert.equal(attack.party[0].hp, 31);
+  assert.equal(protect.encounter.enemyHp, 17);
+  assert.equal(protect.party[0].hp, 32);
 });

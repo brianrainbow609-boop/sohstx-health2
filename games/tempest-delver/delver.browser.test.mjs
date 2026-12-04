@@ -1,4 +1,4 @@
-﻿import assert from 'node:assert/strict';
+import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
@@ -235,6 +235,7 @@ test('a campaign leader survives reload alongside an existing expedition', async
     await page.getByText('Campaign', {exact: true}).click();
     await page.getByLabel('Starting class').selectOption('guardian');
     await page.getByRole('button', {name: 'Begin campaign'}).click();
+    await page.getByText('Guardian · Level 1 · Awakening', {exact: true}).waitFor();
     const campaign = await page.evaluate(key => JSON.parse(localStorage.getItem(key)), campaignKey);
     assert.equal(campaign.schemaVersion, 1);
     assert.equal(campaign.chapterId, 'awakening');
@@ -288,6 +289,35 @@ test('Awakening resumes a fight after reload and awards the level once', async (
     await openCampaign();
     await page.getByText('Sentinel defeated. 20 total XP.').waitFor();
     assert.deepEqual(await savedCampaign(page), cleared);
+    assert.deepEqual(await save(page), legacy);
+  }, context => seed(context));
+});
+
+test('party recruitment and orders persist and affect Awakening combat', async () => {
+  await session({viewport: {width: 390, height: 844}}, async page => {
+    const openCampaign = () => page.getByText('Campaign', {exact: true}).click();
+    const campaign = page.locator('.campaign');
+    await openCampaign();
+    await campaign.getByLabel('Starting class').selectOption('guardian');
+    await campaign.getByRole('button', {name: 'Begin campaign'}).click();
+    await campaign.getByRole('button', {name: 'Recruit Tamsin'}).click();
+    await campaign.getByLabel('Tamsin order').selectOption('defend');
+    await page.waitForFunction(() => {
+      const data = JSON.parse(localStorage.getItem('sohstx.tempest-delver.campaign'));
+      return data.party[1]?.order === 'defend';
+    });
+    await page.reload();
+    await openCampaign();
+    assert.equal(await campaign.getByLabel('Tamsin order').inputValue(), 'defend');
+    assert.equal(await page.locator('#campaign-party-size').textContent(), '2 of 4 party members, including your leader');
+    await campaign.getByRole('button', {name: 'Enter the ruins'}).click();
+    await campaign.getByRole('button', {name: 'Strike', exact: true}).click();
+    await page.waitForFunction(() => document.querySelector('#campaign-report').textContent.includes('HP 17/21 · Your HP 32/32'));
+    assert.equal(await campaign.getByRole('button', {name: 'Recruit Ilya'}).isVisible(), false);
+    await campaign.getByLabel('Tamsin order').selectOption('focus');
+    await page.waitForFunction(() => JSON.parse(localStorage.getItem('sohstx.tempest-delver.campaign')).party[1].order === 'focus');
+    await campaign.getByRole('button', {name: 'Strike', exact: true}).click();
+    await page.waitForFunction(() => document.querySelector('#campaign-report').textContent.includes('HP 11/21 · Your HP 31/32'));
     assert.deepEqual(await save(page), legacy);
   }, context => seed(context));
 });

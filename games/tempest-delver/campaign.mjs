@@ -1,4 +1,7 @@
-import { awakeningAction, classes, createLeader, firstEnemy, maxHealth, startingAbilityUses } from './campaign-model.mjs';
+import {
+  awakeningAction, canRecruit, classes, createLeader, firstEnemy, maxHealth,
+  partyOrders, recruitCompanion, recruits, setPartyOrder, startingAbilityUses,
+} from './campaign-model.mjs';
 
 const key = 'sohstx.tempest-delver.campaign';
 const schemaVersion = 1;
@@ -9,7 +12,47 @@ const encounter = document.getElementById('campaign-encounter');
 const report = document.getElementById('campaign-report');
 const actions = [...encounter.querySelectorAll('button')];
 const ability = actions.find(button => button.value === 'ability');
+const partyPanel = document.getElementById('campaign-party');
+const partySize = document.getElementById('campaign-party-size');
+const roster = document.getElementById('campaign-roster');
+const recruitControls = new Map();
 let rawSave;
+
+for (const [id, {name, classId}] of recruits) {
+  const row = document.createElement('li');
+  const title = document.createElement('span');
+  const recruit = document.createElement('button');
+  recruit.type = 'button';
+  recruit.textContent = 'Recruit ' + name + ' · ' + classes.get(classId).name;
+  recruit.addEventListener('click', () => updateCampaign(save => recruitCompanion(save, id)));
+  const orderLabel = document.createElement('label');
+  orderLabel.append(name + ' order ');
+  const order = document.createElement('select');
+  for (const [value, label] of partyOrders) order.add(new Option(label, value));
+  order.addEventListener('change', () => updateCampaign(save => setPartyOrder(save, id, order.value)));
+  orderLabel.append(order);
+  row.append(title, recruit, orderLabel);
+  roster.append(row);
+  recruitControls.set(id, {row, title, recruit, orderLabel, order});
+}
+
+function renderParty(save) {
+  partySize.textContent = save.party.length + ' of 4 party members, including your leader';
+  for (const [id, {row, title, recruit, orderLabel, order}] of recruitControls) {
+    const member = save.party.find(candidate => candidate.id === id);
+    const available = canRecruit(save, id);
+    row.hidden = !member && !available;
+    recruit.hidden = !available;
+    title.hidden = !member;
+    orderLabel.hidden = !member;
+    if (member) {
+      const {name, classId} = recruits.get(id);
+      title.textContent = name + ' · ' + classes.get(classId).name + ' · Level ' + member.level;
+      order.value = member.order;
+    }
+  }
+  partyPanel.hidden = false;
+}
 
 for (const [id, {name, health, power, guard}] of classes) {
   classPicker.add(new Option(name + ' · HP ' + health + ' · Power ' + power + ' · Guard ' + guard, id));
@@ -18,6 +61,7 @@ for (const [id, {name, health, power, guard}] of classes) {
 function loadCampaign() {
   form.hidden = true;
   encounter.hidden = true;
+  partyPanel.hidden = true;
   try {
     rawSave = localStorage.getItem(key);
     if (rawSave === null) {
@@ -41,6 +85,19 @@ function loadCampaign() {
       return;
     }
 
+    const companions = Array.isArray(save.party) ? save.party.slice(1) : [];
+    const ids = new Set([leader.id, ...companions.map(member => member?.id)]);
+    if (!Array.isArray(save.party) || save.party.length > 4 || ids.size !== save.party.length ||
+        companions.some(member => !recruits.has(member?.id) ||
+          recruits.get(member.id).classId !== member.classId || !partyOrders.has(member.order) ||
+          !Number.isSafeInteger(member.level) || member.level < 1 ||
+          !Number.isSafeInteger(member.xp) || member.xp < 0 ||
+          !Number.isSafeInteger(member.hp) || member.hp < 0 || member.hp > maxHealth(member))) {
+      status.textContent = 'The campaign party could not be loaded.';
+      return;
+    }
+
+    renderParty(save);
     status.textContent = startingClass.name + ' · Level ' + leader.level + ' · Awakening';
     const checkpoint = save.checkpointId;
     const available = [];

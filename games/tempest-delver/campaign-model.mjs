@@ -4,6 +4,35 @@ export const classes = new Map([
   ['mage', {name: 'Mage', health: 20, power: 8, guard: 2, ability: 'Storm Spark', bonus: 4, ward: 0}],
 ]);
 
+export const recruits = new Map([
+  ['tamsin', {name: 'Tamsin', classId: 'warrior'}],
+  ['ilya', {name: 'Ilya', classId: 'guardian'}],
+  ['oren', {name: 'Oren', classId: 'mage'}],
+]);
+
+export const partyOrders = new Map([
+  ['focus', 'Focus fire'],
+  ['defend', 'Defend leader'],
+]);
+
+export function canRecruit(save, id) {
+  return recruits.has(id) &&
+    ['awakening-start', 'awakening-defeated', 'awakening-cleared'].includes(save.checkpointId) &&
+    save.party.length < 4 && !save.party.some(member => member.id === id);
+}
+
+export function recruitCompanion(save, id) {
+  if (!canRecruit(save, id)) return save;
+  const member = {...createLeader(recruits.get(id).classId), id, order: 'focus'};
+  return {...save, party: [...save.party, member]};
+}
+
+export function setPartyOrder(save, id, order) {
+  const member = save.party.find(candidate => candidate.id === id);
+  if (!recruits.has(id) || !member || !partyOrders.has(order) || member.order === order) return save;
+  return {...save, party: save.party.map(candidate => candidate === member ? {...member, order} : candidate)};
+}
+
 export const firstEnemy = {name: 'Stormbound Sentinel', health: 21, power: 7};
 const victoryXp = 20;
 const healthPerLevel = 4;
@@ -37,22 +66,26 @@ export function awakeningAction(save, action) {
   const remainingUses = save.encounter.abilityUses ?? startingAbilityUses;
   if (usingAbility && remainingUses === 0) return save;
   const abilityUses = remainingUses - Number(usingAbility);
-  const damage = startingClass.power + leader.level - 1 + (usingAbility ? startingClass.bonus : 0);
+  const support = companions.filter(member => member.hp > 0);
+  const focus = support.filter(member => member.order === 'focus').length * 2;
+  const protection = support.filter(member => member.order === 'defend').length * 2;
+  const damage = focus + startingClass.power + leader.level - 1 + (usingAbility ? startingClass.bonus : 0);
   const enemyHp = Math.max(0, save.encounter.enemyHp - damage);
   if (enemyHp === 0) {
-    const xp = leader.xp + victoryXp;
-    const level = Math.max(leader.level, 1 + Math.floor(xp / victoryXp));
-    const winner = {...leader, xp, level};
-    winner.hp += (level - leader.level) * healthPerLevel;
+    const party = save.party.map(member => {
+      const xp = member.xp + victoryXp;
+      const level = Math.max(member.level, 1 + Math.floor(xp / victoryXp));
+      return {...member, xp, level, hp: member.hp + (level - member.level) * healthPerLevel};
+    });
     return {
       ...save,
       checkpointId: 'awakening-cleared',
       encounter: {enemyHp, damage, retaliation: 0, abilityUses},
-      party: [winner, ...companions],
+      party,
     };
   }
 
-  const retaliation = Math.max(0, Math.max(1, firstEnemy.power - startingClass.guard) - (usingAbility ? startingClass.ward : 0));
+  const retaliation = Math.max(0, Math.max(1, firstEnemy.power - startingClass.guard) - protection - (usingAbility ? startingClass.ward : 0));
   const hp = Math.max(0, leader.hp - retaliation);
   return {
     ...save,
