@@ -1,3 +1,6 @@
+import { drownedReward, leaveDrownedArchive, visitDrownedArchive } from './campaign-archive.mjs?v=34';
+export { drownedReward };
+
 export const classes = new Map([
   ['warrior', {name: 'Warrior', health: 26, power: 7, guard: 3, ability: 'Heavy Slash', bonus: 3, ward: 0}],
   ['guardian', {name: 'Guardian', health: 32, power: 4, guard: 6, ability: 'Shield Bash', bonus: 3, ward: 3}],
@@ -399,7 +402,6 @@ const tidegateQuestId = 'sunken-tidegate';
 const drownedQuestId = 'sunken-gatekeeper';
 export const spireReward = Object.freeze({id: 'frostspire-ridge-crest', itemId: 'ridge-crest', name: 'Ridge Crest'});
 export const summitReward = Object.freeze({id: 'frostspire-summit-star', itemId: 'summit-star', name: 'Summit Star'});
-export const drownedReward = Object.freeze({id: 'sunken-floodmark-compass', itemId: 'floodmark-compass', name: 'Floodmark Compass'});
 
 export function hasFloodmarkCompass(save) {
   return hasInventoryItem(save, drownedReward);
@@ -792,6 +794,8 @@ function secureWatchtower(save) {
 }
 
 export function awakeningAction(save, action) {
+  if (action === 'visit-archive') return visitDrownedArchive(save);
+  if (action === 'leave-archive') return leaveDrownedArchive(save);
   if (action === 'travel-sunken' && canTravelSunkenQuay(save)) {
     return {...save, chapterId: 'sunken', checkpointId: 'sunken-quay',
       quests: {...save.quests, 'sunken-quay': {status: 'discovered'}}};

@@ -170,6 +170,9 @@ test('390px Android emulation supports joystick, turn and combat taps, plus an o
     assert.ok(await page.locator('#actors').isVisible());
     await page.reload();
     await view(page,'classic');
+    await page.getByRole('link', {name: 'Play the campaign'}).tap();
+    await page.getByRole('button', {name: 'Begin campaign'}).tap();
+    await page.getByText('A stormbound sentinel blocks the path out of the ruins.').waitFor();
   });
 });
 
@@ -671,6 +674,28 @@ test('Awakening resumes a fight after reload and awards the level once', async (
     assert.equal(sunken.chapterId, 'sunken');
     assert.equal(sunken.quests['sunken-gatekeeper'].status, 'completed');
     assert.equal(sunken.inventory.at(-1).itemId, 'floodmark-compass');
+    await page.getByRole('button', {name: 'Use the compass to enter the archive'}).click();
+    const map = page.getByRole('group', {name: 'Archive map'});
+    await map.waitFor();
+    assert.equal(await map.getByRole('button', {name: 'Quay stair'}).getAttribute('aria-current'), 'location');
+    assert.equal(await map.getByRole('button', {name: 'Flooded'}).first().isEnabled(), false);
+    await map.getByRole('button', {name: 'Map gallery'}).click();
+    await page.getByText(/You are in the Map gallery/).waitFor();
+    await page.reload();
+    await openCampaign();
+    await page.getByText(/You are in the Map gallery/).waitFor();
+    await map.press('ArrowDown');
+    await page.getByText(/You are in the Stone landing/).waitFor();
+    for (const room of ['Silt hall', 'Vault door', 'Record room', 'Archive vault']) {
+      await map.getByRole('button', {name: room, exact: true}).click();
+      await page.getByText(new RegExp('You are in the ' + room)).waitFor();
+    }
+    const archive = await savedCampaign(page);
+    assert.equal(archive.inventory.at(-1).itemId, 'tidebound-codex');
+    await page.getByRole('button', {name: 'Leave the archive for the quay'}).click();
+    await page.getByRole('button', {name: 'Use the compass to enter the archive'}).click();
+    await page.getByText(/You are in the Archive vault/).waitFor();
+    assert.deepEqual(await savedCampaign(page), archive);
     assert.deepEqual(await save(page), legacy);
   }, context => seed(context));
 });

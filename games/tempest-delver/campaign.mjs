@@ -24,8 +24,9 @@ import {
   hasFloodmarkCompass, hasOpenedTidegate, restAtSunkenQuay, sunkenTide,
   canEnterWatchtower, canRepairMarchesBridge, hasMarchesBridge, repairMarchesBridge,
   restAtCitadel, tradeForStormvaultMap,
-} from './campaign-model.mjs?v=33';
-import { campaignRosterProblem, campaignSchemaVersion, maxCampaignBackupBytes, parseCampaignBackup } from './campaign-backup.mjs?v=33';
+} from './campaign-model.mjs?v=34';
+import { campaignRosterProblem, campaignSchemaVersion, maxCampaignBackupBytes, parseCampaignBackup } from './campaign-backup.mjs?v=34';
+import { archiveCodex, archiveCompleted, archivePosition, archiveTiles, archiveWidth, canMoveInArchive, canVisitDrownedArchive, moveInArchive } from './campaign-archive.mjs?v=34';
 
 const campaignPanel = document.getElementById('campaign');
 function openCampaignFromLink() {
@@ -79,6 +80,28 @@ summitRest.addEventListener('click', () => updateCampaign(restAtSummit));
 const sunkenQuay = document.getElementById('campaign-quay');
 const quayRest = document.getElementById('campaign-quay-rest');
 quayRest.addEventListener('click', () => updateCampaign(restAtSunkenQuay));
+const archive = document.getElementById('campaign-archive');
+const archiveGrid = document.getElementById('campaign-archive-grid');
+const archiveButtons = archiveTiles.map((name, index) => {
+  const tile = document.createElement('button');
+  tile.type = 'button';
+  tile.textContent = name ?? 'Flooded';
+  if (!name) tile.className = 'archive-flooded';
+  tile.addEventListener('click', () => {
+    archiveGrid.focus({preventScroll: true});
+    updateCampaign(save => moveInArchive(save, index));
+  });
+  archiveGrid.append(tile);
+  return tile;
+});
+const archiveDirections = {ArrowLeft: -1, ArrowRight: 1, ArrowUp: -archiveWidth, ArrowDown: archiveWidth};
+archiveGrid.addEventListener('keydown', event => {
+  const direction = archiveDirections[event.key];
+  if (!direction) return;
+  event.preventDefault();
+  event.stopPropagation();
+  updateCampaign(save => moveInArchive(save, archivePosition(save) + direction));
+});
 kilnRest.addEventListener('click', () => updateCampaign(restAtKiln));
 kilnSalvage.addEventListener('click', () => updateCampaign(salvageKiln));
 kilnForge.addEventListener('click', () => updateCampaign(forgeKilnLining));
@@ -192,6 +215,7 @@ function renderJournal(save) {
     ['Reach the Sunken Empire quay', save.quests?.['sunken-quay']?.status === 'discovered'],
     ['Open the tidegate', hasOpenedTidegate(save)],
     ['Recover the Floodmark Compass', complete('sunken-gatekeeper')],
+    ['Recover the Tidebound Codex', archiveCompleted(save)],
   ];
   const next = objectives.findIndex(([, done]) => !done);
   journalList.replaceChildren();
@@ -206,6 +230,7 @@ function renderJournal(save) {
 }
 
 function loadCampaign() {
+  const restoreArchiveFocus = document.activeElement === archiveGrid;
   form.hidden = true;
   encounter.hidden = true;
   partyPanel.hidden = true;
@@ -215,6 +240,7 @@ function loadCampaign() {
   kiln.hidden = true;
   summitCamp.hidden = true;
   sunkenQuay.hidden = true;
+  archive.hidden = true;
   journal.hidden = true;
   try {
     rawSave = localStorage.getItem(key);
@@ -265,9 +291,11 @@ function loadCampaign() {
     if (hasRidgeCrest(save)) inventory.push(spireReward.name);
     if (hasSummitStar(save)) inventory.push(summitReward.name);
     if (hasFloodmarkCompass(save)) inventory.push(drownedReward.name);
+    if (archiveCompleted(save)) inventory.push(archiveCodex.name);
     const hasMantle = hasFrostMantle(save);
     if (hasMantle) inventory.push(frostMantle.name);
     const enemy = campaignEnemies.get(checkpoint?.split('-')[0]);
+    archive.hidden = checkpoint !== 'drowned-archive';
     reward.hidden = inventory.length === 0;
     reward.textContent = 'Inventory: ' + inventory.join(', ');
     if (checkpoint === 'awakening-start') {
@@ -386,6 +414,18 @@ function loadCampaign() {
       available.push('leave-sunken');
       if (!hasOpenedTidegate(save)) available.push('check-tidegate');
       if (canEnterDrownedGate(save)) available.push('enter-drowned');
+      if (canVisitDrownedArchive(save)) available.push('visit-archive');
+    } else if (checkpoint === 'drowned-archive') {
+      const position = archivePosition(save);
+      report.textContent = 'Drowned Archive. You are in the ' + archiveTiles[position] + '.' +
+        (archiveCompleted(save) ? ' The Tidebound Codex is recovered.' : ' Follow the dry rooms to the vault.');
+      archiveButtons.forEach((tile, index) => {
+        tile.disabled = !canMoveInArchive(save, index);
+        if (index === position) tile.setAttribute('aria-current', 'location');
+        else tile.removeAttribute('aria-current');
+      });
+      if (restoreArchiveFocus) archiveGrid.focus({preventScroll: true});
+      available.push('leave-archive');
     } else if (checkpoint === 'sunken-tidegate') {
       const tide = sunkenTide(save);
       report.textContent = 'The tide is ' + tide + '. The gate can only be opened at low tide.';

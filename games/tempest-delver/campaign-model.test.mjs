@@ -1,11 +1,30 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { parseCampaignBackup } from './campaign-backup.mjs';
+import { archiveCompleted, archivePosition, moveInArchive } from './campaign-archive.mjs';
 import { activateReserve, awakeningAction, buildCitadelInfirmary, campaignEnemies, equipFrostMantle, frostAttackBonus, frostSignalOrder, createLeader, forgeEmberEdge, isEnemyCharging, moveCompanionToReserve, recruitCompanion, repairMarchesBridge, restAtCitadel, restAtFrostShelter, setPartyOrder, tradeForStormvaultMap } from './campaign-model.mjs';
 
 function campaign(classId = 'guardian') {
   return { checkpointId: 'awakening-start', party: [createLeader(classId)] };
 }
+
+test('the Drowned Archive saves a dry route and awards the Codex only once', () => {
+  const quay = {...campaign(), checkpointId: 'sunken-quay', inventory: []};
+  assert.equal(awakeningAction(quay, 'visit-archive'), quay);
+  const opened = awakeningAction({...quay, inventory: [
+    {id: 'sunken-floodmark-compass', itemId: 'floodmark-compass'},
+  ]}, 'visit-archive');
+  assert.equal(moveInArchive(opened, 2), opened);
+  const gallery = moveInArchive(opened, 1);
+  assert.equal(moveInArchive(gallery, 2), gallery);
+  const resumed = awakeningAction(awakeningAction(gallery, 'leave-archive'), 'visit-archive');
+  assert.equal(archivePosition(resumed), 1);
+  const recovered = [5, 6, 10, 14, 15].reduce(moveInArchive, resumed);
+  assert.equal(archivePosition(recovered), 15);
+  assert.equal(archiveCompleted(recovered), true);
+  assert.equal(recovered.inventory.at(-1).itemId, 'tidebound-codex');
+  assert.equal(moveInArchive(moveInArchive(recovered, 14), 15).inventory, recovered.inventory);
+});
 
 test('the Sunken tidegate opens only at low tide and the Gatekeeper rises with the water', () => {
   const start = {...campaign(), checkpointId: 'summit-camp', chapterId: 'frostspire',

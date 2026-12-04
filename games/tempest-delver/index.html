@@ -81,6 +81,8 @@
       <button type="button" value="leave-tidegate" hidden>Return to the Sunken Quay</button>
       <button type="button" value="enter-drowned" hidden>Face the Drowned Gatekeeper</button>
       <button type="button" value="retreat-drowned" hidden>Return to the Sunken Quay</button>
+      <button type="button" value="visit-archive" hidden>Use the compass to enter the archive</button>
+      <button type="button" value="leave-archive" hidden>Leave the archive for the quay</button>
       <button type="button" value="strike" hidden>Strike</button>
       <button type="button" value="guard" hidden>Guard</button>
       <button type="button" value="ability" hidden></button>
@@ -133,6 +135,11 @@
     <h3 id="campaign-quay-title">Sunken Quay</h3>
     <button id="campaign-quay-rest" type="button">Rest at the quay</button>
   </section>
+  <section id="campaign-archive" aria-labelledby="campaign-archive-title" hidden>
+    <h3 id="campaign-archive-title">Archive map</h3>
+    <p id="campaign-archive-help">Choose an adjacent dry room or use the arrow keys on the focused map.</p>
+    <div id="campaign-archive-grid" role="group" aria-labelledby="campaign-archive-title" aria-describedby="campaign-archive-help" tabindex="0"></div>
+  </section>
   <details>
     <summary>Campaign backup</summary>
     <div class="campaign-backup-actions">
@@ -144,6 +151,6 @@
     <p id="campaign-backup-status" role="status"></p>
   </details>
 </details>
-<script type="module" src="campaign.mjs?v=33"></script>
+<script type="module" src="campaign.mjs?v=34"></script>
 <footer>Tempest Delver · An unofficial Slime fan game</footer></main>
 <dialog id="tree"><div class="dialoghead"><h2>Evolution tree</h2><button id="close">Close</button></div><p>Spend magic gems on traits that survive reincarnation.</p><div id="traits"></div></dialog></body></html>
