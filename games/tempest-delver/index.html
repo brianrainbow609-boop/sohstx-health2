@@ -69,6 +69,10 @@
       <button type="button" value="retreat-foundry" hidden>Return to the Kiln Outpost</button>
       <button type="button" value="travel-spire" hidden>Present the Writ and climb to Frostspire</button>
       <button type="button" value="retreat-spire" hidden>Return to the Kiln Outpost</button>
+      <button type="button" value="visit-summit" hidden>Take the Ridge Crest to Upper Frostspire Camp</button>
+      <button type="button" value="enter-summit" hidden>Climb to the summit</button>
+      <button type="button" value="retreat-summit" hidden>Return to Upper Frostspire Camp</button>
+      <button type="button" value="leave-summit" hidden>Return to the Kiln Outpost</button>
       <button type="button" value="strike" hidden>Strike</button>
       <button type="button" value="guard" hidden>Guard</button>
       <button type="button" value="ability" hidden></button>
@@ -113,7 +117,21 @@
     <summary>Campaign journal</summary>
     <ol id="campaign-journal-list"></ol>
   </details>
+  <section id="campaign-summit" aria-labelledby="campaign-summit-title" hidden>
+    <h3 id="campaign-summit-title">Upper Frostspire Camp</h3>
+    <button id="campaign-summit-rest" type="button">Rest at the upper camp</button>
+  </section>
+  <details>
+    <summary>Campaign backup</summary>
+    <div class="campaign-backup-actions">
+      <button id="campaign-backup-export" type="button" disabled>Download campaign backup</button>
+      <label for="campaign-backup-file">Load campaign backup</label>
+      <input id="campaign-backup-file" type="file" accept=".json,application/json">
+      <button id="campaign-backup-apply" type="button" hidden>Restore campaign</button>
+    </div>
+    <p id="campaign-backup-status" role="status"></p>
+  </details>
 </details>
-<script type="module" src="campaign.mjs?v=31"></script>
+<script type="module" src="campaign.mjs?v=32"></script>
 <footer>Tempest Delver · An unofficial Slime fan game</footer></main>
 <dialog id="tree"><div class="dialoghead"><h2>Evolution tree</h2><button id="close">Close</button></div><p>Spend magic gems on traits that survive reincarnation.</p><div id="traits"></div></dialog></body></html>

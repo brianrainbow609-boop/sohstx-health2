@@ -71,6 +71,7 @@ const northEnemy = {name: 'Glacier Sentinel', health: 52, power: 12, frost: true
 const ashlandsEnemy = {name: 'Ashhorn Ram', health: 58, power: 12, repeatCharge: true, heat: true};
 const foundryEnemy = {name: 'Foundry Engine', health: 64, power: 13, repeatCharge: true, heat: true, armor: 2};
 const spireEnemy = {name: 'Frostspire Colossus', health: 72, power: 13, repeatCharge: true, frost: true, armor: 3, enrage: 3};
+const summitEnemy = {name: 'Summit Eidolon', health: 82, power: 13, repeatCharge: true, frost: true, ward: 5};
 export const campaignEnemies = new Map([
   ['awakening', firstEnemy],
   ['stormvault', stormvaultEnemy],
@@ -84,6 +85,7 @@ export const campaignEnemies = new Map([
   ['ashlands', ashlandsEnemy],
   ['foundry', foundryEnemy],
   ['spire', spireEnemy],
+  ['summit', summitEnemy],
 ]);
 
 export const cinderReward = Object.freeze({
@@ -390,7 +392,44 @@ const ashlandsQuestId = 'ashlands-crossing';
 const salvageQuestId = 'kiln-salvage';
 const foundryQuestId = 'kiln-foundry';
 const spireQuestId = 'frostspire-trailhead';
+const summitQuestId = 'frostspire-summit';
 export const spireReward = Object.freeze({id: 'frostspire-ridge-crest', itemId: 'ridge-crest', name: 'Ridge Crest'});
+export const summitReward = Object.freeze({id: 'frostspire-summit-star', itemId: 'summit-star', name: 'Summit Star'});
+
+export function hasSummitStar(save) {
+  return hasInventoryItem(save, summitReward);
+}
+
+export function canVisitSummitCamp(save) {
+  return save.checkpointId === 'kiln-outpost' && hasRidgeCrest(save);
+}
+
+export function canRestAtSummit(save) {
+  return save.checkpointId === 'summit-camp' && save.party.some(member => member.hp < maxHealth(member));
+}
+
+export function restAtSummit(save) {
+  return canRestAtSummit(save) ? restorePartyHealth(save) : save;
+}
+
+export function canEnterSummit(save) {
+  return save.checkpointId === 'summit-camp' && hasRidgeCrest(save) && save.party[0]?.hp > 0 &&
+    save.quests?.[summitQuestId]?.status !== 'completed';
+}
+
+export function enemyWard(encounter, enemy) {
+  if (!enemy.ward) return null;
+  return (encounter.turn ?? 0) % 2 === 0 ? 'strike' : 'ability';
+}
+
+function secureSummit(save) {
+  const {id, itemId} = summitReward;
+  return {
+    ...save, checkpointId: 'summit-camp',
+    inventory: hasSummitStar(save) ? save.inventory : [...save.inventory, {id, itemId}],
+    quests: {...save.quests, [summitQuestId]: {status: 'completed'}},
+  };
+}
 
 export function hasRidgeCrest(save) {
   return hasInventoryItem(save, spireReward);
@@ -700,6 +739,18 @@ function secureWatchtower(save) {
 }
 
 export function awakeningAction(save, action) {
+  if (action === 'visit-summit' && canVisitSummitCamp(save)) {
+    return {...save, checkpointId: 'summit-camp', quests: {...save.quests, 'summit-camp': {status: 'discovered'}}};
+  }
+  if (action === 'leave-summit' && save.checkpointId === 'summit-camp') return {...save, checkpointId: 'kiln-outpost'};
+  if (action === 'retreat-summit' && save.checkpointId === 'summit-defeated') return {...save, checkpointId: 'summit-camp'};
+  if (action === 'enter-summit' && canEnterSummit(save)) {
+    return {
+      ...save, checkpointId: 'summit-encounter',
+      encounter: {enemyHp: summitEnemy.health, abilityUses: startingAbilityUses, turn: 0},
+      quests: {...save.quests, [summitQuestId]: {status: 'active'}},
+    };
+  }
   if (action === 'travel-spire' && canTravelFrostspire(save)) {
     return {
       ...save, chapterId: 'frostspire', checkpointId: 'spire-encounter',
@@ -867,8 +918,9 @@ export function awakeningAction(save, action) {
   const enraged = isEnemyEnraged(save.encounter, enemy);
   const armor = save.encounter.exposed === true || enraged ? 0 : (enemy.armor ?? 0);
   const adaptation = save.encounter.lastAttack === action ? (enemy.adaptation ?? 0) : 0;
+  const ward = enemyWard(save.encounter, enemy) === action ? enemy.ward : 0;
   const damage = guarding ? 0 : Math.max(1, focus + leaderAttackPower(save) +
-    (usingAbility ? startingClass.bonus : 0) - armor - adaptation);
+    (usingAbility ? startingClass.bonus : 0) - armor - adaptation - ward);
   const enemyHp = Math.max(0, save.encounter.enemyHp - damage);
   if (enemyHp === 0) {
     const party = save.party.map(member => {
@@ -882,6 +934,7 @@ export function awakeningAction(save, action) {
       encounter: {enemyHp, damage, retaliation: 0, abilityUses},
       party,
     };
+    if (area === 'summit') return secureSummit(cleared);
     if (area === 'spire') return secureFrostspire(cleared);
     if (area === 'foundry') return secureFoundry(cleared);
     if (area === 'ashlands') return secureAshlandsCrossing(cleared);

@@ -1,10 +1,45 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { parseCampaignBackup } from './campaign-backup.mjs';
 import { activateReserve, awakeningAction, buildCitadelInfirmary, campaignEnemies, equipFrostMantle, frostAttackBonus, frostSignalOrder, createLeader, forgeEmberEdge, isEnemyCharging, moveCompanionToReserve, recruitCompanion, repairMarchesBridge, restAtCitadel, restAtFrostShelter, setPartyOrder, tradeForStormvaultMap } from './campaign-model.mjs';
 
 function campaign(classId = 'guardian') {
   return { checkpointId: 'awakening-start', party: [createLeader(classId)] };
 }
+
+test('Upper Frostspire Camp supports recovery and the Eidolon alternates wards', async () => {
+  const {restAtSummit} = await import('./campaign-model.mjs');
+  const start = {...campaign(), checkpointId: 'kiln-outpost', inventory: [
+    {id: 'frostspire-ridge-crest', itemId: 'ridge-crest'},
+  ], party: [{id: 'leader', classId: 'guardian', level: 12, xp: 220, hp: 1}]};
+  const camp = awakeningAction(start, 'visit-summit');
+  assert.equal(camp.quests['summit-camp'].status, 'discovered');
+  const down = awakeningAction(awakeningAction(camp, 'enter-summit'), 'strike');
+  assert.equal(awakeningAction(down, 'retreat-summit').checkpointId, 'summit-camp');
+  const rested = restAtSummit(awakeningAction(down, 'retreat-summit'));
+  assert.equal(rested.party[0].hp, 76);
+  const entered = awakeningAction(rested, 'enter-summit');
+  assert.equal(awakeningAction(entered, 'strike').encounter.damage, 10);
+  const cast = awakeningAction(entered, 'ability');
+  assert.equal(cast.encounter.damage, 18);
+  assert.equal(awakeningAction(cast, 'ability').encounter.damage, 13);
+  const won = ['strike', 'guard', 'strike', 'ability', 'strike', 'strike'].reduce(awakeningAction, cast);
+  assert.equal(won.checkpointId, 'summit-camp');
+  assert.equal(won.quests['frostspire-summit'].status, 'completed');
+  assert.equal(won.inventory.at(-1).itemId, 'summit-star');
+  assert.equal(awakeningAction(won, 'enter-summit'), won);
+});
+
+test('campaign backups round-trip an encounter and reject an incompatible or duplicated roster', () => {
+  const start = {...campaign(), schemaVersion: 1, seed: 17, chapterId: 'awakening', inventory: [], quests: {}, citadel: {}};
+  assert.deepEqual(parseCampaignBackup(JSON.stringify(start)), start);
+  const battle = awakeningAction(start, 'enter');
+  assert.deepEqual(parseCampaignBackup(JSON.stringify(battle)), battle);
+  const joined = recruitCompanion(start, 'tamsin');
+  assert.throws(() => parseCampaignBackup(JSON.stringify({...joined, reserves: [joined.party[1]]})), /party/);
+  assert.throws(() => parseCampaignBackup(JSON.stringify({...start, schemaVersion: 2})), /version/);
+  assert.throws(() => parseCampaignBackup(JSON.stringify({...battle, encounter: {enemyHp: 99}})), /invalid campaign progress/);
+});
 
 test('old campaign saves can start Awakening and victory advances XP once', () => {
   const original = campaign();

@@ -19,9 +19,11 @@ import {
   canEnterFoundry, canForgeKilnLining, canRestAtKiln, canSalvageKiln, canVisitKilnOutpost,
   forgeKilnLining, foundryReward, guardCooling, hasFoundryWrit, hasKilnLining, kilnLining, restAtKiln, salvageKiln,
   canTravelFrostspire, hasRidgeCrest, isEnemyEnraged, spireReward,
+  canEnterSummit, canRestAtSummit, canVisitSummitCamp, enemyWard, hasSummitStar, restAtSummit, summitReward,
   canEnterWatchtower, canRepairMarchesBridge, hasMarchesBridge, repairMarchesBridge,
   restAtCitadel, tradeForStormvaultMap,
-} from './campaign-model.mjs?v=31';
+} from './campaign-model.mjs?v=32';
+import { campaignRosterProblem, campaignSchemaVersion, maxCampaignBackupBytes, parseCampaignBackup } from './campaign-backup.mjs?v=32';
 
 const campaignPanel = document.getElementById('campaign');
 function openCampaignFromLink() {
@@ -34,7 +36,7 @@ window.addEventListener('hashchange', () => {
 if (location.hash === '#campaign') openCampaignFromLink();
 
 const key = 'sohstx.tempest-delver.campaign';
-const schemaVersion = 1;
+const schemaVersion = campaignSchemaVersion;
 const form = document.getElementById('campaign-start');
 const classPicker = document.getElementById('campaign-class');
 const status = document.getElementById('campaign-status');
@@ -69,6 +71,9 @@ const kilnSalvage = document.getElementById('campaign-kiln-salvage');
 const kilnForge = document.getElementById('campaign-kiln-forge');
 const journal = document.getElementById('campaign-journal');
 const journalList = document.getElementById('campaign-journal-list');
+const summitCamp = document.getElementById('campaign-summit');
+const summitRest = document.getElementById('campaign-summit-rest');
+summitRest.addEventListener('click', () => updateCampaign(restAtSummit));
 kilnRest.addEventListener('click', () => updateCampaign(restAtKiln));
 kilnSalvage.addEventListener('click', () => updateCampaign(salvageKiln));
 kilnForge.addEventListener('click', () => updateCampaign(forgeKilnLining));
@@ -80,7 +85,13 @@ const leaderStats = document.getElementById('campaign-leader-stats');
 const leaderGear = document.getElementById('campaign-leader-gear');
 const roster = document.getElementById('campaign-roster');
 const recruitControls = new Map();
+const backupFile = document.getElementById('campaign-backup-file');
+const exportBackup = document.getElementById('campaign-backup-export');
+const applyBackup = document.getElementById('campaign-backup-apply');
+const backupStatus = document.getElementById('campaign-backup-status');
 let rawSave;
+let pendingBackup;
+let fileSelection = 0;
 
 for (const [id, {name, classId}] of recruits) {
   const row = document.createElement('li');
@@ -171,6 +182,8 @@ function renderJournal(save) {
     ['Find the Kiln Outpost', save.quests?.['kiln-outpost']?.status === 'discovered'],
     ['Secure the foundry', complete('kiln-foundry')],
     ['Reach the Frostspire trailhead', complete('frostspire-trailhead')],
+    ['Reach Upper Frostspire Camp', save.quests?.['summit-camp']?.status === 'discovered'],
+    ['Defeat the Summit Eidolon', complete('frostspire-summit')],
   ];
   const next = objectives.findIndex(([, done]) => !done);
   journalList.replaceChildren();
@@ -192,9 +205,11 @@ function loadCampaign() {
   citadel.hidden = true;
   shelter.hidden = true;
   kiln.hidden = true;
+  summitCamp.hidden = true;
   journal.hidden = true;
   try {
     rawSave = localStorage.getItem(key);
+    exportBackup.disabled = rawSave === null;
     if (rawSave === null) {
       status.textContent = 'Create a leader for Awakening.';
       form.hidden = false;
@@ -207,31 +222,13 @@ function loadCampaign() {
       return;
     }
 
-    const leader = save.party?.[0];
-    const startingClass = classes.get(leader?.classId);
-    if (!startingClass || !Number.isSafeInteger(leader.level) || leader.level < 1 ||
-        !Number.isSafeInteger(leader.xp) || leader.xp < 0 ||
-        !Number.isSafeInteger(leader.hp) || leader.hp < 0 || leader.hp > maxHealth(leader)) {
-      status.textContent = 'The campaign leader could not be loaded.';
+    const problem = campaignRosterProblem(save);
+    if (problem) {
+      status.textContent = problem;
       return;
     }
-
-    const reserves = save.reserves === undefined ? [] : save.reserves;
-    if (!Array.isArray(save.party) || save.party.length > 4 || !Array.isArray(reserves)) {
-      status.textContent = 'The campaign party could not be loaded.';
-      return;
-    }
-    const companions = [...save.party.slice(1), ...reserves];
-    const ids = new Set([leader.id, ...companions.map(member => member?.id)]);
-    if (ids.size !== companions.length + 1 ||
-        companions.some(member => !recruits.has(member?.id) ||
-          recruits.get(member.id).classId !== member.classId || !partyOrders.has(member.order) ||
-          !Number.isSafeInteger(member.level) || member.level < 1 ||
-          !Number.isSafeInteger(member.xp) || member.xp < 0 ||
-          !Number.isSafeInteger(member.hp) || member.hp < 0 || member.hp > maxHealth(member))) {
-      status.textContent = 'The campaign party could not be loaded.';
-      return;
-    }
+    const [leader] = save.party;
+    const startingClass = classes.get(leader.classId);
 
     renderParty(save);
     renderJournal(save);
@@ -257,6 +254,7 @@ function loadCampaign() {
     if (hasKilnLining(save)) inventory.push(kilnLining.name);
     if (hasFoundryWrit(save)) inventory.push(foundryReward.name);
     if (hasRidgeCrest(save)) inventory.push(spireReward.name);
+    if (hasSummitStar(save)) inventory.push(summitReward.name);
     const hasMantle = hasFrostMantle(save);
     if (hasMantle) inventory.push(frostMantle.name);
     const enemy = campaignEnemies.get(checkpoint?.split('-')[0]);
@@ -288,7 +286,9 @@ function loadCampaign() {
           ? 'Repeating your last ' + save.encounter.lastAttack + ' deals ' + enemy.adaptation + ' less damage. ' : '';
         const heat = enemy.heat ? 'Heat: ' + encounterHeat(save.encounter) + ' of 4. Guard cools it by up to ' + guardCooling(save) + '. ' : '';
         const phase = enraged ? 'The Colossus is enraged. Its armor has shattered, and its attack is up by 3. ' : '';
-        report.textContent = exchange + drained + warning + armor + frost + heat + adapted + phase + enemy.name + ' · HP ' + save.encounter.enemyHp + '/' +
+        const ward = enemyWard(save.encounter, enemy);
+        const wardStatus = ward ? 'Ward blocks ' + enemy.ward + ' damage from ' + (ward === 'strike' ? 'strikes' : 'abilities') + ' this turn. ' : '';
+        report.textContent = exchange + drained + warning + armor + frost + heat + adapted + phase + wardStatus + enemy.name + ' · HP ' + save.encounter.enemyHp + '/' +
           enemy.health + ' · Your HP ' + leader.hp + '/' + maxHealth(leader);
         const uses = save.encounter.abilityUses ?? startingAbilityUses;
         ability.textContent = startingClass.ability + ' (' + uses + ' left)';
@@ -356,6 +356,18 @@ function loadCampaign() {
       if (canEnterFoundry(save)) available.push('enter-foundry');
       if (canTravelFrostspire(save)) available.push('travel-spire');
       if (hasRidgeCrest(save)) report.textContent = 'Frostspire trailhead secured. The Ridge Crest is safe at the outpost.';
+      if (canVisitSummitCamp(save)) available.push('visit-summit');
+    } else if (checkpoint === 'summit-camp') {
+      report.textContent = hasSummitStar(save)
+        ? 'Frostspire summit secured. The Summit Star is safe at camp.'
+        : 'The Ridge Crest opened the upper camp. The Eidolon guards the summit above it.';
+      summitCamp.hidden = false;
+      summitRest.disabled = !canRestAtSummit(save);
+      available.push('leave-summit');
+      if (canEnterSummit(save)) available.push('enter-summit');
+    } else if (checkpoint === 'summit-defeated') {
+      report.textContent = 'The Eidolon drove you from the summit. Return to the upper camp to recover.';
+      available.push('retreat-summit');
     } else if (checkpoint === 'spire-defeated') {
       report.textContent = 'The Colossus held the trailhead. Return to the Kiln Outpost to recover.';
       available.push('retreat-spire');
@@ -445,31 +457,83 @@ function loadCampaign() {
   }
 }
 
-function updateCampaign(change) {
-  const expected = rawSave;
+function withCampaignLock(expected, write, onError) {
   const update = () => {
     try {
       if (localStorage.getItem(key) !== expected) {
         loadCampaign();
+        onError('The campaign changed in another tab. Try again.');
         return;
       }
-      const previous = JSON.parse(expected);
-      const next = change(previous);
-      if (next !== previous) window.SohStxStorage.write(localStorage, key, next);
+      write();
       loadCampaign();
     } catch {
-      status.textContent = 'The campaign could not be saved. Try again.';
+      onError('The campaign could not be saved. Try again.');
     }
   };
 
   if (navigator.locks) {
-    void navigator.locks.request(key, update).catch(() => {
-      status.textContent = 'The campaign could not be saved. Try again.';
-    });
+    void navigator.locks.request(key, update).catch(() => onError('The campaign could not be saved. Try again.'));
   } else {
     update();
   }
 }
+
+function updateCampaign(change) {
+  const expected = rawSave;
+  withCampaignLock(expected, () => {
+    const previous = JSON.parse(expected);
+    const next = change(previous);
+    if (next !== previous) window.SohStxStorage.write(localStorage, key, next);
+  }, message => { status.textContent = message; });
+}
+
+exportBackup.addEventListener('click', () => {
+  if (rawSave == null) return;
+  const url = URL.createObjectURL(new Blob([rawSave], {type: 'application/json'}));
+  const download = document.createElement('a');
+  download.href = url;
+  download.download = 'tempest-delver-campaign.json';
+  download.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+});
+
+backupFile.addEventListener('change', async () => {
+  const selection = ++fileSelection;
+  pendingBackup = undefined;
+  applyBackup.hidden = true;
+  backupStatus.textContent = '';
+  const [file] = backupFile.files;
+  if (!file) return;
+  if (file.size > maxCampaignBackupBytes) {
+    backupStatus.textContent = 'Choose a campaign backup smaller than 128 KB.';
+    return;
+  }
+  try {
+    const saved = parseCampaignBackup(await file.text());
+    if (selection !== fileSelection) return;
+    const expected = rawSave;
+    pendingBackup = {saved, expected};
+    applyBackup.textContent = expected === null ? 'Restore campaign' : 'Replace campaign with this backup';
+    backupStatus.textContent = 'Backup ready: level ' + saved.party[0].level + ' ' + classes.get(saved.party[0].classId).name + '.';
+    applyBackup.hidden = false;
+  } catch (error) {
+    if (selection !== fileSelection) return;
+    backupStatus.textContent = error instanceof SyntaxError ? 'This file is not valid JSON.' : error.message;
+  }
+});
+
+applyBackup.addEventListener('click', () => {
+  if (!pendingBackup) return;
+  const {saved, expected} = pendingBackup;
+  pendingBackup = undefined;
+  applyBackup.hidden = true;
+  backupFile.value = '';
+  withCampaignLock(expected, () => {
+    window.SohStxStorage.write(localStorage, key, saved);
+    backupStatus.textContent = 'Campaign restored.';
+  }, message => { backupStatus.textContent = message; });
+});
 
 form.addEventListener('submit', event => {
   event.preventDefault();

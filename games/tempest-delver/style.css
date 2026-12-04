@@ -31,6 +31,8 @@
 .campaign form:not([hidden]){display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .campaign select{min-height:44px;font:inherit}
 .campaign-actions{display:flex;flex-wrap:wrap;gap:8px}
+.campaign-backup-actions{display:grid;justify-items:start;gap:8px}
+.campaign-backup-actions input{max-width:100%;min-height:44px;font:inherit}
 
 #campaign-roster{list-style:none;padding:0;margin:0;display:grid;gap:8px}
 #campaign-roster li:not([hidden]){display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px}
