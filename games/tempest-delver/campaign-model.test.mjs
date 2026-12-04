@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { awakeningAction, buildCitadelInfirmary, createLeader, isEnemyCharging, recruitCompanion, restAtCitadel, setPartyOrder, tradeForStormvaultMap } from './campaign-model.mjs';
+import { awakeningAction, buildCitadelInfirmary, createLeader, forgeEmberEdge, isEnemyCharging, recruitCompanion, restAtCitadel, setPartyOrder, tradeForStormvaultMap } from './campaign-model.mjs';
 
 function campaign(classId = 'guardian') {
   return { checkpointId: 'awakening-start', party: [createLeader(classId)] };
@@ -118,6 +118,25 @@ test('Cinder Pass uses current health, lets a defeated party retreat and rewards
   assert.equal(fight.party[0].xp, 60);
   assert.equal(awakeningAction(fight, 'enter-cinder'), fight);
   assert.equal(restAtCitadel(fight).party[0].hp, 44);
+});
+
+test('forging spends the Cinder Sigil once and the equipped weapon adds strike damage', () => {
+  const start = campaign();
+  const sigil = {id: 'cinder-pass-reward', itemId: 'cinder-sigil'};
+  const map = {id: 'awakening-stormvault-map', itemId: 'stormvault-map'};
+  const cleared = {...start, checkpointId: 'cinder-cleared', inventory: [map, sigil],
+    citadel: {infirmary: 1}};
+  assert.equal(forgeEmberEdge({...cleared, checkpointId: 'cinder-encounter'}).inventory, cleared.inventory);
+  const forged = forgeEmberEdge(cleared);
+  assert.deepEqual(forged.inventory, [map, {id: 'citadel-ember-edge', itemId: 'ember-edge'}]);
+  assert.equal(forged.party[0].equipment.weapon, 'citadel-ember-edge');
+  assert.equal(forgeEmberEdge(forged), forged);
+
+  const strike = save => awakeningAction({...save, checkpointId: 'cinder-encounter',
+    encounter: {enemyHp: 30, abilityUses: 2, turn: 0}}, 'strike');
+  assert.equal(strike(cleared).encounter.damage, 4);
+  assert.equal(strike(forged).encounter.damage, 6);
+  assert.equal(strike({...forged, inventory: [map]}).encounter.damage, 4);
 });
 
 test('defeat awards no XP and retry restores the starting encounter', () => {

@@ -347,6 +347,17 @@ test('Awakening resumes a fight after reload and awards the level once', async (
     }
     await page.getByText('Inventory: Stormvault Map, Cinder Sigil', {exact: true}).waitFor();
     assert.equal((await savedCampaign(page)).quests['cinder-pass'].status, 'completed');
+    await page.getByRole('button', {name: 'Forge Ember Edge with Cinder Sigil'}).click();
+    await page.getByText('Ember Edge equipped. Strike power: 9.', {exact: true}).waitFor();
+    const forged = await savedCampaign(page);
+    assert.equal(forged.party[0].equipment.weapon, 'citadel-ember-edge');
+    assert.deepEqual(forged.inventory.at(-1), {id: 'citadel-ember-edge', itemId: 'ember-edge'});
+    assert.equal(forged.inventory.some(item => item.itemId === 'cinder-sigil'), false);
+    await page.reload();
+    await openCampaign();
+    await page.getByText('Ember Edge equipped. Strike power: 9.', {exact: true}).waitFor();
+    assert.equal(await page.getByRole('button', {name: 'Forge Ember Edge with Cinder Sigil'}).isVisible(), false);
+    assert.deepEqual(await savedCampaign(page), forged);
     assert.deepEqual(await save(page), legacy);
   }, context => seed(context));
 });

@@ -5,6 +5,7 @@ import {
   partyOrders, recruitCompanion, recruits, sentinelReward, setPartyOrder, startingAbilityUses,
   buildCitadelInfirmary, campaignEnemies, canBuildCitadelInfirmary, canEnterCinderPass,
   canRestAtCitadel, cinderReward, hasCinderReward, hasCitadelInfirmary,
+  canForgeEmberEdge, emberEdge, forgeEmberEdge, hasEmberEdge, leaderAttackPower,
   restAtCitadel, tradeForStormvaultMap,
 } from './campaign-model.mjs';
 
@@ -26,6 +27,9 @@ const build = document.getElementById('campaign-build-infirmary');
 const rest = document.getElementById('campaign-rest');
 build.addEventListener('click', () => updateCampaign(buildCitadelInfirmary));
 rest.addEventListener('click', () => updateCampaign(restAtCitadel));
+const forge = document.getElementById('campaign-forge');
+const equipment = document.getElementById('campaign-equipment');
+forge.addEventListener('click', () => updateCampaign(forgeEmberEdge));
 const actions = [...encounter.querySelectorAll('button')];
 const ability = actions.find(button => button.value === 'ability');
 const partyPanel = document.getElementById('campaign-party');
@@ -126,6 +130,8 @@ function loadCampaign() {
     if (mapped) inventory.push('Stormvault Map');
     if (hasCitadelReward(save)) inventory.push(citadelReward.name);
     if (hasCinderReward(save)) inventory.push(cinderReward.name);
+    const forged = hasEmberEdge(save);
+    if (forged) inventory.push(emberEdge.name);
     const enemy = campaignEnemies.get(checkpoint?.split('-')[0]);
     reward.hidden = inventory.length === 0;
     reward.textContent = 'Inventory: ' + inventory.join(', ');
@@ -169,6 +175,9 @@ function loadCampaign() {
       build.hidden = !canBuild;
       rest.hidden = !built;
       rest.disabled = !canRest;
+      forge.hidden = !canForgeEmberEdge(save);
+      equipment.hidden = !forged || leader.equipment?.weapon !== emberEdge.id;
+      equipment.textContent = emberEdge.name + ' equipped. Strike power: ' + leaderAttackPower(save) + '.';
       citadelStatus.textContent = built
         ? (canRest ? 'Infirmary built. Your party can rest here.' : 'Infirmary built. Your party is at full health.')
         : 'Use the Citadel Keystone to build an infirmary for your party.';

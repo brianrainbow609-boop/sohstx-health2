@@ -49,6 +49,42 @@ export const cinderReward = Object.freeze({
 });
 const cinderQuestId = 'cinder-pass';
 
+export const emberEdge = Object.freeze({
+  id: 'citadel-ember-edge',
+  itemId: 'ember-edge',
+  name: 'Ember Edge',
+  power: 2,
+});
+
+export function hasEmberEdge(save) {
+  return Array.isArray(save.inventory) &&
+    save.inventory.some(item => item?.id === emberEdge.id && item.itemId === emberEdge.itemId);
+}
+
+export function canForgeEmberEdge(save) {
+  const equipment = save.party[0]?.equipment;
+  return save.checkpointId === 'cinder-cleared' && hasCitadelInfirmary(save) &&
+    hasCinderReward(save) && !hasEmberEdge(save) && !equipment?.weapon &&
+    (equipment == null || (typeof equipment === 'object' && !Array.isArray(equipment)));
+}
+
+export function forgeEmberEdge(save) {
+  if (!canForgeEmberEdge(save)) return save;
+  const [leader, ...companions] = save.party;
+  const {id, itemId} = emberEdge;
+  return {
+    ...save,
+    inventory: [...save.inventory.filter(item => item?.id !== cinderReward.id), {id, itemId}],
+    party: [{...leader, equipment: {...leader.equipment, weapon: id}}, ...companions],
+  };
+}
+
+export function leaderAttackPower(save) {
+  const [leader] = save.party;
+  const weaponPower = leader.equipment?.weapon === emberEdge.id && hasEmberEdge(save) ? emberEdge.power : 0;
+  return classes.get(leader.classId).power + leader.level - 1 + weaponPower;
+}
+
 export function hasCinderReward(save) {
   return Array.isArray(save.inventory) && save.inventory.some(item => item?.id === cinderReward.id);
 }
@@ -235,7 +271,7 @@ export function awakeningAction(save, action) {
   const support = companions.filter(member => member.hp > 0);
   const focus = support.filter(member => member.order === 'focus').length * 2;
   const protection = support.filter(member => member.order === 'defend').length * 2;
-  const damage = guarding ? 0 : focus + startingClass.power + leader.level - 1 +
+  const damage = guarding ? 0 : focus + leaderAttackPower(save) +
     (usingAbility ? startingClass.bonus : 0);
   const enemyHp = Math.max(0, save.encounter.enemyHp - damage);
   if (enemyHp === 0) {
