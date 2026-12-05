@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#091017">
+  <title>SohStx Traffic Analytics</title>
+  <link rel="stylesheet" href="traffic.css">
+  <script src="snapshot.js" defer></script>
+  <script src="traffic.js" defer></script>
+</head>
+<body>
+  <header class="masthead">
+    <a href="../index.html" aria-label="SohStx home">SOH <span>//</span> STX</a>
+    <span>Traffic analytics</span>
+  </header>
+  <main>
+    <header class="intro">
+      <p class="period" id="period"></p>
+      <h1>Traffic analytics</h1>
+      <p>Audience and game activity on SohStx.com.</p>
+    </header>
+    <noscript>This snapshot requires JavaScript to display its charts and tables.</noscript>
+    <section class="metrics" aria-label="Audience and traffic totals">
+      <article><h2>Distinct browsers</h2><strong id="distinct"></strong><p>Opted-in browsers, excluding your phone and laptop.</p></article>
+      <article><h2>Returning browsers</h2><strong id="returning"></strong><p id="return-summary"></p></article>
+      <article><h2>HTTP requests</h2><strong id="requests"></strong><p>Cloudflare zone total, including assets and automated traffic.</p></article>
+    </section>
+    <section class="panel" aria-labelledby="traffic-heading">
+      <div class="section-head">
+        <div><h2 id="traffic-heading">Daily traffic</h2><p>Cloudflare edge counts · dates in UTC</p></div>
+        <div class="toggle" role="group" aria-label="Traffic metric">
+          <button type="button" data-metric="requests" aria-pressed="true">Requests</button>
+          <button type="button" data-metric="pageviews" aria-pressed="false">Edge pageviews</button>
+        </div>
+      </div>
+      <p class="chart-summary" id="chart-summary" aria-live="polite"></p>
+      <div id="traffic-chart" class="chart" aria-hidden="true"></div>
+      <details>
+        <summary>Daily figures</summary>
+        <table><thead><tr><th scope="col">Date</th><th scope="col">Requests</th><th scope="col">Edge pageviews</th></tr></thead><tbody id="traffic-rows"></tbody></table>
+      </details>
+    </section>
+    <div class="detail-grid">
+      <section class="panel" aria-labelledby="pages-heading">
+        <h2 id="pages-heading">Most viewed pages</h2><p>PostHog opt-in pageviews</p>
+        <ul id="top-pages" class="ranked"></ul>
+      </section>
+      <section class="panel" aria-labelledby="games-heading">
+        <h2 id="games-heading">Game activity</h2><p>PostHog opt-in events</p>
+        <dl id="game-events" class="events"></dl>
+        <h3>Starts by game</h3><ul id="game-starts" class="ranked"></ul>
+        <p class="note">Hector's Pool Hall includes one verified release-test start.</p>
+      </section>
+    </div>
+    <footer>
+      <p id="snapshot-note"></p>
+      <p>PostHog counts opted-in browser IDs. A returning browser was seen on an earlier Central calendar day during the stated lookback. Other owner browsers and release tests may be included. Game and page counts are recorded events.</p>
+      <p>Cloudflare edge counts describe requests and page loads. Human visit totals and referrers are unverified.</p>
+    </footer>
+  </main>
+</body>
+</html>
