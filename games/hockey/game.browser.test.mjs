@@ -154,11 +154,16 @@ test('mobile touch moves a skater and offline reload preserves settings and othe
     const manifest = await page.evaluate(async () => (await fetch('./manifest.webmanifest')).json());
     assert.equal(manifest.display, 'standalone');
     assert.deepEqual(manifest.icons.map(icon => icon.sizes), ['192x192', '512x512']);
+    const savedDifficulty = () => page.evaluate(key => JSON.parse(localStorage.getItem(key))?.data.difficulty, key);
+    assert.equal(await savedDifficulty(), 'ace', 'Ace is persisted before going offline');
     await context.setOffline(true);
     await page.reload();
     await page.getByRole('link', { name: 'Play SohStx Hockey' }).tap();
     await page.getByRole('button', { name: 'Play match' }).waitFor();
+    // The menu HTML is visible before the offline game module applies the saved profile.
+    await page.waitForFunction(() => document.querySelector('#difficulty')?.value === 'ace', null, { timeout: 8000 });
     assert.equal(await page.locator('#difficulty').inputValue(), 'ace');
+    assert.equal(await savedDifficulty(), 'ace', 'Offline startup did not overwrite Ace');
     await page.getByRole('button', { name: 'Play match' }).tap();
     await page.clock.runFor(1250);
     await page.getByText('Loose puck', { exact: true }).waitFor();
