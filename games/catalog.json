@@ -157,6 +157,16 @@
     "description": "Explore four tire shop levels and face the Tire Monster with ranged and melee combat.",
     "category": "action",
     "installable": false
+  },
+  {
+    "dir": "games/midnight-pancakes",
+    "title": "Midnight Pancakes",
+    "genre": "Arcade clicker",
+    "art": "midnight-pancakes",
+    "artUrl": "/games/art/midnight-pancakes.svg",
+    "artAlt": "A stack of pancakes under a glowing diner sign",
+    "description": "Flip pancakes after hours, serve a stack of five and earn a burner that flips for you.",
+    "category": "arcade",
+    "installable": false
   }
 ]
-
