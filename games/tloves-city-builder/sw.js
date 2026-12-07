@@ -1,4 +1,4 @@
-﻿const cacheName = 'tloves-city-v6';
+﻿const cacheName = 'tloves-city-v7';
 const shell = [
   './', './index.html', './city.html', './city.css', './city.mjs', './city-model.mjs', './city-economy.mjs', './city-art.mjs',
   './install.html', './icon192.png', './icon512.png', './manifest.webmanifest',

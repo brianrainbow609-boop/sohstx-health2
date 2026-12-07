@@ -1,10 +1,10 @@
 import { chromium } from 'playwright';
 import fs from 'node:fs';
+import { unpackCity } from '../tloves-city-builder/city-model.mjs';
 
 const games = JSON.parse(fs.readFileSync('games/catalog.json', 'utf8'));
 const base = process.env.GAME_QA_BASE_URL || 'http://127.0.0.1:4173';
 const interactions = {
-  'games/tloves-city-builder': ['#move', '#gather'],
   'games/tempest-delver': ['#research'],
   'games/tempest-chess': ['#undo'],
   island: ['#pause', '#speed'],
@@ -44,6 +44,37 @@ try {
       result.horizontalOverflow = result.mobileAudit.horizontalOverflow;
       if (result.horizontalOverflow) result.layoutWarning = 'Horizontal page overflow at 390px viewport';
       if (result.mobileAudit.undersizedControls) result.tapTargetWarning = result.mobileAudit.undersizedControls + ' visible controls below 40px';
+      if (game.dir === 'games/tloves-city-builder') {
+        await page.getByRole('heading', { name: 'TLoves City Builder 2.0' }).waitFor();
+        await page.locator('#tool-group').selectOption('roads');
+        await page.getByRole('button', { name: /^Road/ }).tap();
+        const map = page.locator('#map');
+        await map.scrollIntoViewIfNeeded();
+        const bounds = await map.boundingBox();
+        if (!bounds) throw new Error('City map not visible');
+        await map.tap({ position: { x: bounds.width / 2, y: bounds.height / 2 + 26 } });
+        await page.locator('#status').filter({ hasText: /^Road placed\.$/ }).waitFor({ timeout: 5000 });
+        const key = 'sohstx-game-tloves-city-v3';
+        const readCity = () => page.evaluate(key => JSON.parse(localStorage.getItem(key)), key);
+        const built = await readCity();
+        const city = unpackCity(built?.data);
+        if (city.cash !== 838 || Object.values(city.plots).filter(plot => plot.type === 'road').length !== 5) {
+          throw new Error('City Builder did not save exactly one new road and its cost');
+        }
+        await page.reload({ waitUntil: 'networkidle', timeout: 20000 });
+        await page.locator('#stats dd').first().waitFor();
+        if (JSON.stringify(await readCity()) !== JSON.stringify(built)) throw new Error('City road save did not survive reload');
+        result.reload = 'City Builder road and treasury restored after reload';
+        result.interactions.push('2.0 road placed, charged and reloaded');
+        await page.getByRole('link', { name: 'Classic Survival' }).tap();
+        await page.waitForURL(next => next.searchParams.get('mode') === 'survival');
+        await page.locator('#move').tap({ timeout: 5000 });
+        await page.locator('#msg').filter({ hasText: /Tap owned land/ }).waitFor({ timeout: 5000 });
+        await page.locator('#gather').tap({ timeout: 5000 });
+        await page.getByRole('button', { name: /End day/ }).tap();
+        await page.locator('#clock').filter({ hasText: /Day 2/ }).waitFor({ timeout: 5000 });
+        result.interactions.push('Classic Survival Move, Gather and End day exercised');
+      }
       if (game.dir === 'games/tempest-chess') {
         await page.locator('[data-square="e2"]').click();
         await page.locator('[data-square="e4"]').click();

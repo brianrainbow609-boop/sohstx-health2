@@ -35,7 +35,7 @@ button:disabled{opacity:.56;cursor:default}
 .tools small{color:var(--muted);display:block;margin-top:3px}
 ul,ol{padding-left:20px;margin:0}
 li+li{margin-top:5px}
-#tax{width:100%;accent-color:var(--gold)}
+#tax{width:100%;min-height:44px;accent-color:var(--gold)}
 #new-city input{width:120px;flex:1;min-width:0}
 #world{margin-top:6px}
 @media(max-width:760px){
@@ -50,6 +50,7 @@ li+li{margin-top:5px}
 .city{--panel:#1a3029;--border:#3c5649;--bg:#10221e;--gold:#f3c981}
 body.sohstx-game-shell{background:radial-gradient(ellipse at 25% 0,#284538 0,#10221e 54%)}
 .city>header nav{font-weight:600;font-size:.875rem}
+.city>header nav a[href="./?mode=survival"]{display:inline-flex;align-items:center;min-width:44px;min-height:44px}
 .title h1{letter-spacing:-.035em}
 .map-panel{border-radius:14px;box-shadow:0 10px 26px #0004}
 .map-stage{position:relative}
