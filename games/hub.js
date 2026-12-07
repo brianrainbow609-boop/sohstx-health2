@@ -44,14 +44,11 @@ function createFilter(label, genre, view, current) {
   return link;
 }
 
-function addFilters(genre, view) {
-  categoryNav.add(new Option('All genres', '', false, !genre));
-  for (const [id, label] of Object.entries(genreNames)) {
-    categoryNav.add(new Option(label, id, false, genre === id));
-  }
-  categoryNav.addEventListener('change', () => {
-    location.href = createFilter('', categoryNav.value, view, false).href;
-  });
+function addFilters(genre, view, categories) {
+  categoryNav.append(
+    createFilter('All genres', '', view, !genre),
+    ...categories.map(([id, label]) => createFilter(label, id, view, genre === id))
+  );
   viewNav.append(
     createFilter('Featured', genre, 'featured', view === 'featured'),
     createFilter('All games', genre, '', !view)
@@ -121,10 +118,13 @@ async function renderLibrary() {
   const catalogResponse = await catalogRequest;
   if (!catalogResponse.ok) throw new Error('Catalog unavailable');
   const games = await catalogResponse.json();
+  const declared = new Set(games.map(game => game.category));
+  const categories = Object.entries(genreNames).filter(([id]) => declared.has(id));
   const params = new URLSearchParams(location.search);
-  const genre = Object.hasOwn(genreNames, params.get('genre')) ? params.get('genre') : '';
+  const requestedGenre = params.get('genre');
+  const genre = categories.some(([id]) => id === requestedGenre) ? requestedGenre : '';
   const view = Object.hasOwn(filters, params.get('view')) ? params.get('view') : '';
-  addFilters(genre, view);
+  addFilters(genre, view, categories);
   function render() {
     let visible = genre ? games.filter(game => game.category === genre) : games;
     if (view === 'recent') {
