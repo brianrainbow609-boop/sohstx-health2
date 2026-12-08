@@ -168,5 +168,60 @@
     "description": "Flip pancakes after hours, serve a stack of five and earn a burner that flips for you.",
     "category": "arcade",
     "installable": false
+  },
+  {
+    "dir": "games/junkyard-switchboard",
+    "title": "Junkyard Switchboard",
+    "genre": "Circuit puzzle",
+    "art": "junkyard-switchboard",
+    "artUrl": "/games/art/junkyard-switchboard.svg",
+    "artAlt": "Copper wires connecting a battery to a conveyor",
+    "description": "Wire machines, recharge the battery, and get the conveyor moving.",
+    "category": "strategy",
+    "installable": false
+  },
+  {
+    "dir": "games/glass-lantern",
+    "title": "Glass Lantern",
+    "genre": "Mirror puzzle",
+    "art": "glass-lantern",
+    "artUrl": "/games/art/glass-lantern.svg",
+    "artAlt": "A bright beam bouncing between glass mirrors",
+    "description": "Turn mirrors to guide a beam and spot the first mirror in a loop.",
+    "category": "strategy",
+    "installable": false
+  },
+  {
+    "dir": "games/offline-idle",
+    "title": "Offline Idle",
+    "genre": "Idle resource game",
+    "art": "offline-idle",
+    "artUrl": "/games/art/offline-idle.svg",
+    "artAlt": "A clock beside a stack of resource coins",
+    "description": "Collect resources and see what you earned while you were away.",
+    "category": "arcade",
+    "installable": false
+  },
+  {
+    "dir": "games/rewind-crates",
+    "title": "Rewind Crates",
+    "genre": "Crate puzzle",
+    "art": "rewind-crates",
+    "artUrl": "/games/art/rewind-crates.svg",
+    "artAlt": "A wooden crate and a rewind arrow on a tiled floor",
+    "description": "Push crates into place and rewind your moves, even after a reload.",
+    "category": "strategy",
+    "installable": false
+  },
+  {
+    "dir": "games/word-burrow",
+    "title": "Word Burrow",
+    "genre": "Word maze",
+    "art": "word-burrow",
+    "artUrl": "/games/art/word-burrow.svg",
+    "artAlt": "A winding maze with letter tiles and a glowing exit",
+    "description": "Collect letters in order, undo a wrong turn, and find the exit.",
+    "category": "strategy",
+    "installable": false
   }
 ]
